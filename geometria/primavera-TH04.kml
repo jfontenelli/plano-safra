@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Fazenda Primavera: talhão TH04</name>
+    <Placemark>
+      <name>TH04</name>
+      <ExtendedData>
+        <Data name="fazenda"><value>Primavera</value></Data>
+        <Data name="area_ha"><value>127,2</value></Data>
+      </ExtendedData>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>-55.8131311,-12.7254973,0 -55.8029372,-12.7265425,0 -55.8035176,-12.7368705,0 -55.8137114,-12.7358253,0 -55.8131311,-12.7254973,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+  </Document>
+</kml>

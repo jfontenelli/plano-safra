@@ -73,7 +73,7 @@ Os ícones mostram o nome ao passar o mouse.
 ### Desenhar polígono
 
 1. Com um talhão sem polígono selecionado, clicar em **Desenhar polígono**. Os outros talhões ficam apagados.
-2. Embaixo do mapa, a faixa com a orientação: "**Desenhando T04** · Clique no mapa para marcar os vértices. Para salvar, clique no primeiro ponto. Esc cancela."
+2. Embaixo do mapa, a faixa com a orientação: "Clique no mapa para definir os vértices do polígono e finalize clicando no primeiro ponto. Pressione Esc para cancelar o desenho."
 3. Clicar no mapa para marcar cada vértice. A faixa fica à vista durante todo o desenho.
 4. Clicar no primeiro vértice fecha o polígono e já grava, sem passar pela edição; a faixa some e aparece o aviso "Polígono salvo". Para ajustar depois, **Editar**.
 5. **Esc** cancela o desenho, sem gravar.
@@ -103,7 +103,7 @@ Os ícones mostram o nome ao passar o mouse.
 
 ### Importar geometria
 
-Abre uma janela com o subtítulo "Escolha como deseja importar as geometrias." e duas abas: **Um talhão** (abre sempre nesta) e **Vários talhões**. **Trocar arquivo**, nas duas conferências, volta para a escolha do arquivo sem importar nada.
+Abre uma janela com o subtítulo "Escolha como deseja importar as geometrias." e duas abas: **Um talhão** (abre sempre nesta) e **Vários talhões**. **Trocar arquivo**, no rodapé das duas conferências (Trocar arquivo · Cancelar · Importar), abre de novo a escolha do arquivo (como clicar na área do arquivo) e não importa nada. Se o novo arquivo não servir, a conferência atual continua, com o aviso de erro.
 
 **Formatos aceitos:** "Shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ." O arquivo pode ser solto na área indicada ou escolhido.
 
@@ -116,22 +116,24 @@ Abre uma janela com o subtítulo "Escolha como deseja importar as geometrias." e
 
 #### Um talhão
 
-1. Campo **Talhão** (ex.: "T04 — 70 ha", com "· sem geometria" nos talhões sem polígono). Vem com o talhão selecionado no mapa ou, sem seleção, com o primeiro talhão sem geometria.
+1. Campo **Talhão** (ex.: "T04: 70 ha", com "· sem geometria" nos talhões sem polígono). Vem com o talhão selecionado no mapa ou, sem seleção, com o primeiro talhão sem geometria.
 2. Escolher o arquivo. **O arquivo precisa ter um polígono só.**
-3. **Prévia:** numa linha, Talhão (ainda dá para trocar) · Área cadastrada · Polígono atual (ou "Sem geometria") · Polígono do arquivo · Trocar arquivo. No mapa, os talhões cadastrados em cinza e o polígono do arquivo em verde, com o nome do talhão. Legenda "Talhão cadastrado · Talhão importado".
-4. Botão **Importar polígono** ou, se o talhão já tem polígono, **Substituir polígono**. Depois, o talhão fica selecionado e o aviso diz "Polígono do T04 importado" (ou "substituído").
+3. **Prévia:** numa linha, Talhão (ainda dá para trocar) · Área cadastrada · Polígono atual (ou "Sem geometria") · Polígono do arquivo. No mapa, os talhões cadastrados em cinza e o polígono do arquivo em verde, com o nome do talhão. Legenda "Talhão cadastrado · Talhão importado". Abaixo do + e −, o botão **Enquadrar** volta a mostrar o polígono do arquivo (e o atual do talhão, se houver).
+4. No rodapé, **Trocar arquivo** · **Cancelar** · **Importar**. Trocar arquivo abre de novo a escolha do arquivo; se o novo arquivo tiver mais de um polígono, a prévia atual continua e aparece o aviso de erro. Botão **Importar**: Se o talhão já tem polígono, aparece no rodapé, à esquerda de Cancelar e Importar, o aviso amarelo "Geometria já cadastrada. Ao importar, ela será substituída." Depois, o talhão fica selecionado e o aviso diz "Polígono do T04 importado" (ou "substituído").
+
+![Importar geometria: Um talhão](../img/talhoes-importar-um-anotado.png)
 
 #### Vários talhões
 
 1. Frase "As geometrias serão associadas aos talhões da Fazenda <fazenda> após conferência." e a escolha do arquivo.
-2. **Conferência**, numa janela do tamanho da tela. Numa linha: **Coluna com nome dos talhões** · "N polígonos encontrados · N ha" · Trocar arquivo. Embaixo, a tabela e o mapa lado a lado.
+2. **Conferência**, numa janela do tamanho da tela. Numa linha: **Coluna com nome dos talhões** · "N polígonos encontrados · N ha". Embaixo, a tabela e o mapa lado a lado.
 3. **Coluna com nome dos talhões:** lista com as colunas do arquivo, cada uma com três valores de exemplo, busca "Buscar coluna..." e a opção **Nenhum**. Escolher uma coluna liga de novo os polígonos aos talhões pelos nomes daquela coluna. **Nenhum** chama os polígonos de "Polígono 1, 2…" e não liga nenhum sozinho.
 4. **Tabela, uma linha por talhão do ERP Compass:** caixa de marcar · **Talhão no Compass** · **Área (ha)** · **Talhão no arquivo**. Ao lado do nome, a etiqueta **Sem geometria** (talhão ainda sem polígono) ou **Substitui** (talhão que já tem polígono e recebeu um do arquivo).
 5. **Talhão no arquivo:** lista com busca "Buscar talhão...", o grupo **Disponíveis** (nome e área) e o grupo **Já associados nesta importação** (com "no T05" ao lado). Escolher um polígono já associado passa a ligação para este talhão. **Nenhum talhão** desfaz a ligação.
-6. **Mapa da conferência:** polígonos do arquivo em amarelo (sem talhão) ou verde (ligados, com o nome do talhão); polígonos que os talhões já têm, em cinza. Legenda "Talhão cadastrado · Polígono sem talhão · Polígono ligado ao talhão". Clicar num polígono do arquivo abre ali a lista dos talhões do Compass para ligar; a linha correspondente pisca em verde na tabela.
-7. Botão **Importar N polígonos**.
+6. **Mapa da conferência:** polígonos do arquivo em amarelo (sem talhão) ou verde (ligados, com o nome do talhão); polígonos que os talhões já têm, em cinza. Legenda "Talhão cadastrado · Polígono sem talhão · Polígono ligado ao talhão". Abaixo do + e −, o botão **Enquadrar** volta a mostrar todos os polígonos (do arquivo e cadastrados). Clicar num polígono do arquivo abre ali a lista dos talhões do Compass para ligar; a linha correspondente pisca em verde na tabela.
+7. Botão **Importar** (sem a contagem), habilitado quando há pelo menos uma linha marcada.
 
-> 📷 **Print do protótipo:** conferência de Vários talhões, com a tabela e o mapa.
+![Importar geometria: conferência de Vários talhões](../img/talhoes-importar-varios-anotado.png)
 
 ## Origem dos dados
 
@@ -193,7 +195,7 @@ O único dado do talhão preenchido no Plano de Safra é o **polígono**. A faze
 6. Editar um polígono (mover, criar e remover vértice): a faixa mostra só "Editando T04", com Cancelar e Salvar; depois de salvar, a Área geometria da lista mostra a nova área.
 7. Selecionar vários talhões com Ctrl e com Shift; conferir que Desenhar e Editar ficam desativados.
 8. Excluir o polígono de vários talhões: pede confirmação com a quantidade ("Excluir o polígono de 3 talhões?"); ao confirmar, os polígonos saem do mapa, a lista mostra "Sem geometria" e não aparece aviso com Desfazer.
-9. Importar Um talhão com um KML de um polígono: prévia no mapa e botão Importar polígono; num talhão com polígono, o botão é Substituir polígono.
+9. Importar Um talhão com um KML de um polígono: prévia no mapa e botão Importar; num talhão com polígono, aparece o aviso amarelo "Geometria já cadastrada. Ao importar, ela será substituída."
 10. Importar Um talhão com um arquivo de vários polígonos: aparece o aviso da regra "Um talhão, um polígono no arquivo" e não importa.
 11. Importar Vários talhões com Shapefile sem o .shx: aparece o aviso da regra "Arquivos obrigatórios".
 12. Importar Vários talhões: nomes iguais aos do ERP (com diferença de maiúscula ou acento) já vêm ligados e marcados; ligar um talhão clicando no polígono do mapa; importar e conferir os polígonos no mapa.

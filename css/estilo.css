@@ -4993,3 +4993,13 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .modal--imp-lote .cad-imp__resumo .cad-imp__total { padding-bottom: 0; font-size: 15px; }
 .modal--imp-lote .cad-imp { margin-top: 10px; }
 .modal--imp-lote .cad-imp__legenda { margin-top: 8px; }
+
+/* Importar geometria › Um talhão (19/11/2026): talhão que já tem polígono; aviso amarelo à esquerda no rodapé, na linha de Cancelar e Importar */
+.cad-imp__substitui { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 0; padding: 8px 12px; border: 1px solid var(--aviso-borda); border-radius: 8px;
+  background: var(--aviso-fundo); color: var(--aviso-texto); font-size: 14px; font-weight: 600; }
+.cad-imp__substitui[hidden] { display: none; }
+.cad-imp__substitui .icone { width: 16px; height: 16px; flex-shrink: 0; }
+/* Trocar arquivo no rodapé de Um talhão (19/11/2026), à esquerda de Cancelar */
+.cad-imp__trocar-rodape { cursor: pointer; }
+.cad-imp__trocar-rodape[hidden] { display: none; }
+.cad-imp__trocar-rodape .icone { width: 16px; height: 16px; }
