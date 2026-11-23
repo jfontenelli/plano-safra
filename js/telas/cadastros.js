@@ -24,7 +24,7 @@ window.Telas.cadastros = (function () {
   // Páginas do grupo Cadastros no menu (12/11/2026; antes guias): [chave, título, subtítulo]; ordem do menu desde 17/11/2026
   const GUIAS = [
     ['safras', 'Safras', 'Consulte as safras cadastradas no ERP Compass.'],
-    ['talhoes', 'Mapa de talhões', 'Visualize os talhões do ERP Compass e desenhe, importe ou edite seus limites no mapa.'],
+    ['talhoes', 'Mapa de talhões', 'Visualize os talhões do ERP Compass por fazenda e desenhe, importe ou edite seus limites no mapa.'],
     ['culturas', 'Culturas e variedades', 'Consulte as culturas e as variedades cadastradas no ERP Compass.'],
     ['operacoes', 'Tarefas', 'Consulte os grupos de tarefa e as tarefas cadastradas no ERP Compass.']
   ];
@@ -55,8 +55,10 @@ window.Telas.cadastros = (function () {
         .map((nome) => ({ nome, atividade: 'Agricultura', unidade: unidade(nome) }));
     }
     const vis = fazendasFiltradas();
-    // 19/11/2026: abre na Primavera (exemplo para testar a importação de geometria); se ela não estiver no filtro, a primeira
-    if (!ui.fazenda || !vis.includes(ui.fazenda)) { ui.fazenda = vis.includes('Primavera') ? 'Primavera' : (vis[0] || null); ui.talhao = null; ui.selecionados.clear(); ui.filtroGeo = 'todos'; }
+    // 23/11/2026: abre na primeira fazenda em ordem alfabética (antes, na Primavera); se a fazenda deixar de caber nos
+    // filtros, vai para a primeira que cabe. Empresa · Filial · Aglomerado sempre com os níveis da fazenda (sem "Todas")
+    if (!ui.fazenda || !vis.includes(ui.fazenda)) { ui.fazenda = vis[0] || null; ui.talhao = null; ui.selecionados.clear(); ui.filtroGeo = 'todos'; }
+    if (ui.fazenda) { const n = niveis(ui.fazenda); NIVEIS.forEach(([c]) => { ui.filtro[c] = n[c]; }); }
     const existe = (n) => talhoesDa().some((t) => t.nome === n);
     if (ui.talhao && !existe(ui.talhao)) ui.talhao = null;
     [...ui.selecionados].forEach((n) => { if (!existe(n)) ui.selecionados.delete(n); });
@@ -65,11 +67,12 @@ window.Telas.cadastros = (function () {
 
   // Níveis do ERP de cada fazenda: Empresa › Filial › Aglomerado
   const niveis = (f) => ({ empresa: Util.empresaDaFazenda(f) || '', ...((DADOS.filialAglomerado || {})[f] || { filial: '', aglomerado: '' }) });
-  const NIVEIS = [['empresa', 'Empresa', 'Todas'], ['filial', 'Filial', 'Todas'], ['aglomerado', 'Aglomerado', 'Todos']];
-  // Fazendas que passam pelos filtros acima de um nível (até: 'empresa' | 'filial' | 'aglomerado' | null = todos)
+  const NIVEIS = [['empresa', 'Empresa'], ['filial', 'Filial'], ['aglomerado', 'Aglomerado']];
+  // Fazendas em ordem alfabética (23/11/2026). Só a Empresa filtra: Filial, Aglomerado e Fazenda oferecem tudo o que é
+  // da empresa escolhida (uma lista não corta a outra). ate = 'empresa' devolve as fazendas de todas as empresas
   function fazendasFiltradas(ate = null) {
-    const usar = NIVEIS.map(([c]) => c); const corte = ate ? usar.indexOf(ate) : usar.length;
-    return DADOS.fazendas.filter((f) => { const n = niveis(f); return usar.slice(0, corte).every((c) => !ui.filtro[c] || n[c] === ui.filtro[c]); });
+    return DADOS.fazendas.filter((f) => ate === 'empresa' || !ui.filtro.empresa || niveis(f).empresa === ui.filtro.empresa)
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'));
   }
   const modelo = (cultura) => (cultura === 'Soja' ? DADOS.modeloOperacoes : (DADOS.modelosCultura || {})[cultura]);
   const notaErp = (texto) => `<p class="cad-dica">${Icones.info}<span>${texto}</span></p>`;
@@ -112,6 +115,13 @@ window.Telas.cadastros = (function () {
     const raiz = el.querySelector('#cad');
     raiz.addEventListener('click', aoClicar);
     raiz.addEventListener('change', aoMudar);
+    // Filtro Talhão (23/11/2026): Pesquisar filtra as opções sem redesenhar; abrir e fechar a caixa fica guardado
+    raiz.addEventListener('input', (e) => { if (e.target.dataset.campo === 'cal-busca') Telas.calendario.aoDigitar(e, { estado: caixaFiltro }); });
+    raiz.addEventListener('toggle', (e) => {
+      if (!e.target.matches || !e.target.matches('.cal-filtro')) return;
+      if (e.target.open) caixaFiltro.filtroAberto = e.target.dataset.filtro;
+      else if (caixaFiltro.filtroAberto === e.target.dataset.filtro) caixaFiltro.filtroAberto = null;
+    }, true);
     marcaBuscaCamada = null;
     if (ui.guia === 'talhoes') { desenharMapa(); ligarBusca(); ajustarTabela(); }
   }
@@ -134,11 +144,13 @@ window.Telas.cadastros = (function () {
   // Filtros Empresa · Filial · Aglomerado (12/11/2026), em cascata: cada um oferece só o que cabe nos de cima.
   // 13/11/2026: + Fazenda (obrigatória, uma por vez) e Talhão (seleciona o talhão e aproxima o mapa dele)
   function filtrosNiveis() {
-    const campos = NIVEIS.map(([c, rotulo, todos]) => {
+    // 23/11/2026: sem "Todas" (cada fazenda tem uma só empresa, filial e aglomerado); só o Talhão tem "Todos".
+    // Empresa: todas; Filial · Aglomerado · Fazenda: tudo o que é da empresa escolhida
+    const campos = NIVEIS.map(([c, rotulo]) => {
       const opcoes = [...new Set(fazendasFiltradas(c).map((f) => niveis(f)[c]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
       return `<div class="campo"><label class="campo__rotulo" for="cad-f-${c}">${rotulo}</label>
-        <select class="campo__controle" id="cad-f-${c}" data-campo="nivel" data-nivel="${c}">
-          <option value="">${todos}</option>${opcoes.map((o) => `<option ${o === ui.filtro[c] ? 'selected' : ''}>${esc(o)}</option>`).join('')}
+        <select class="campo__controle" id="cad-f-${c}" data-campo="nivel" data-nivel="${c}" ${opcoes.length ? '' : 'disabled'}>
+          ${opcoes.map((o) => `<option ${o === ui.filtro[c] ? 'selected' : ''}>${esc(o)}</option>`).join('')}
         </select></div>`;
     }).join('');
     const fazendas = fazendasFiltradas(); const ts = talhoesDa();
@@ -146,10 +158,9 @@ window.Telas.cadastros = (function () {
         <select class="campo__controle" id="cad-f-fazenda" data-campo="fazenda" required>
           ${fazendas.map((f) => `<option ${f === ui.fazenda ? 'selected' : ''}>${esc(f)}</option>`).join('') || '<option value="">Nenhuma fazenda</option>'}
         </select></div>`;
-    const talhao = `<div class="campo"><label class="campo__rotulo" for="cad-f-talhao">Talhão</label>
-        <select class="campo__controle" id="cad-f-talhao" data-campo="talhao" ${ts.length ? '' : 'disabled'}>
-          ${opcoesFiltroTalhao()}
-        </select></div>`;
+    // Talhão (23/11/2026): caixa de várias escolhas, com caixinhas (a mesma dos outros filtros); antes, lista de uma escolha
+    const talhao = `<div class="campo"><span class="campo__rotulo">Talhão</span>
+        ${ts.length ? caixaTalhao() : '<select class="campo__controle" disabled aria-label="Talhão"><option>Todos</option></select>'}</div>`;
     // Limpar filtros (17/11/2026): o botão da vassoura, como nas outras telas (sempre à mostra; o nome aparece ao
     // passar o mouse e, com o menu recolhido, ao lado do ícone); limpa Empresa · Filial · Aglomerado e o Talhão
     return `<section class="cartao filtros cad-filtros" aria-label="Escolher a fazenda e o talhão">${campos}${fazenda}${talhao}
@@ -157,11 +168,44 @@ window.Telas.cadastros = (function () {
               title="Limpar filtros" aria-label="Limpar filtros">${Icones.limpar}<span class="bf__texto">Limpar filtros</span></button></section>`;
   }
 
-  // Opções do filtro Talhão: Todos · um talhão · e, com vários selecionados (Ctrl/Shift), "N talhões selecionados"
-  function opcoesFiltroTalhao() {
-    const n = ui.selecionados.size; const um = n === 1 ? [...ui.selecionados][0] : '';
-    return `<option value="" ${n === 0 ? 'selected' : ''}>Todos</option>${n > 1 ? `<option value="__varios" selected disabled>${n} talhões selecionados</option>` : ''}${
-      talhoesDa().map((t) => `<option ${t.nome === um ? 'selected' : ''}>${esc(t.nome)}</option>`).join('')}`;
+  // Filtro Talhão (23/11/2026): caixinhas, várias escolhas, com Pesquisar e "Todos". Marcados = talhões selecionados
+  // (os mesmos da lista e do mapa); sem seleção = Todos marcados; "Nenhum" só quando a pessoa desmarca Todos.
+  // Texto da caixa: Todos · o nome do talhão · "N talhões selecionados" · Nenhum
+  const caixaFiltro = { busca: {}, filtroAberto: null };
+  let talhaoNenhum = false;
+  function caixaTalhao() {
+    // Outra fazenda: o filtro volta a Todos, sem pesquisa
+    if (caixaFiltro.fazenda !== ui.fazenda) { caixaFiltro.fazenda = ui.fazenda; caixaFiltro.busca = {}; talhaoNenhum = false; }
+    const est = { ...caixaFiltro, talhao: ui.selecionados.size ? [...ui.selecionados] : (talhaoNenhum ? [] : 'todos') };
+    return Telas.calendario.filtroCaixa(est, 'talhao', talhoesDa().map((t) => ({ valor: t.nome, nome: t.nome })),
+      ['Todos', 'Nenhum', 'talhões selecionados'], 'Talhão');
+  }
+  // Redesenha só a caixa do filtro Talhão (sem perder a aberta nem o foco da caixinha clicada)
+  function atualizarFiltroTalhao(foco) {
+    const atual = conteudo && conteudo.querySelector('.cal-filtro[data-filtro="talhao"]'); if (!atual) return;
+    const novo = document.createElement('div'); novo.innerHTML = caixaTalhao();
+    atual.replaceWith(novo.firstElementChild);
+    if (foco) conteudo.querySelector(`.cal-filtro[data-filtro="talhao"] input[value="${CSS.escape(foco)}"]`)?.focus();
+  }
+  // Marcar ou desmarcar no filtro Talhão: seleciona os talhões marcados e aproxima o mapa deles; Todos (ou Nenhum)
+  // volta a mostrar a fazenda inteira
+  function aoMarcarTalhao(el) {
+    sairDaEdicao();
+    const valores = talhoesDa().map((t) => t.nome);
+    let marcados = ui.selecionados.size ? [...ui.selecionados] : (talhaoNenhum ? [] : [...valores]);
+    if (el.value === 'todos') marcados = el.checked ? [...valores] : [];
+    else if (el.checked) marcados.push(el.value);
+    else marcados = marcados.filter((n) => n !== el.value);
+    marcados = valores.filter((v) => marcados.includes(v));
+    const todos = marcados.length === valores.length;
+    talhaoNenhum = !marcados.length;
+    ui.selecionados = new Set(todos ? [] : marcados);
+    ui.talhao = todos || !marcados.length ? null : (el.checked && el.value !== 'todos' ? el.value : marcados[0]);
+    caixaFiltro.filtroAberto = 'talhao';
+    // 23/11/2026: o mapa não se move (antes aproximava do talhão); os selecionados só ganham o preenchimento verde e a
+    // borda amarela
+    selecionar(null, 'caixa');
+    atualizarFiltroTalhao(el.value);
   }
 
   function guiaTalhoes() {
@@ -171,11 +215,10 @@ window.Telas.cadastros = (function () {
         <p>${DADOS.fazendas.length ? 'Nenhuma fazenda com esses filtros.' : `As fazendas são criadas no ${ERP}.`}</p></section>`;
     }
     const ts = talhoesDa(); const g = Geo.daFazenda(f);
-    const sem = ts.filter((t) => !g[t.nome]).length;
-    // Etiqueta única "Sem geometria: N" (13/11/2026): clicar mostra só os talhões sem geometria; clicar de novo, todos.
-    // Sem talhão sem geometria, a etiqueta não aparece
-    if (!sem) ui.filtroGeo = 'todos';
-    const visiveis = ui.filtroGeo === 'sem' ? ts.filter((t) => !g[t.nome]) : ts;
+    // 23/11/2026: saiu a etiqueta "Sem geometria: N" (13/11/2026), que filtrava a lista; ela mostra sempre todos os talhões
+    // e cada um sem polígono continua com "Sem geometria" na coluna Área geometria
+    ui.filtroGeo = 'todos';
+    const visiveis = ts;
     const area = ts.reduce((s, t) => s + t.area, 0);
     return `${filtrosNiveis()}
       <section class="cartao cad-geo ${ui.listaRecolhida ? 'cad-geo--recolhida' : ''}" aria-label="Talhões e mapa da fazenda ${esc(f)}">
@@ -188,9 +231,6 @@ window.Telas.cadastros = (function () {
             </div>
             <div class="cad-geo__linha">
             <p class="cad-geo__resumo">${ts.length} ${ts.length === 1 ? 'talhão' : 'talhões'} · ${n1(area)} ha<span id="cad-geo-sel-n">${textoSelecionados()}</span></p>
-            ${sem ? `<div class="filtros-talhoes">
-              <button class="filtro-talhoes ${ui.filtroGeo === 'sem' ? 'filtro-talhoes--ativo' : ''}" type="button" data-acao="filtro-geo"
-                      aria-pressed="${ui.filtroGeo === 'sem'}" title="${ui.filtroGeo === 'sem' ? 'Mostrar todos os talhões' : 'Mostrar só os talhões sem geometria'}">Sem geometria: ${sem}</button></div>` : ''}
             </div>
           </header>
           ${ts.length ? `<div class="cad-geo__tabela"><table class="tabela tabela--compacta cad-talhoes" aria-multiselectable="true"
@@ -203,7 +243,7 @@ window.Telas.cadastros = (function () {
               <td class="tabela__numero">${n1(t.area)}</td>
               <td class="tabela__numero">${g[t.nome] ? n1(Geo.areaHa(g[t.nome])) : '<span class="cad-sem">Sem geometria</span>'}</td>
             </tr>`).join('')}</tbody></table></div>`
-          : `<div class="cad-vazio cad-geo__vazio"><h3>Esta fazenda ainda não tem talhões</h3><p>Os talhões (nome e área) são criados no ${ERP}.</p></div>`}
+          : `<div class="cad-vazio cad-geo__vazio"><h3>Esta fazenda ainda não possui talhões cadastrados.</h3><p>Cadastre o nome e a área dos talhões no ${ERP}.</p></div>`}
         </aside>
         <div class="cad-geo__mapa">
           <div class="cad-geo__acoes">
@@ -405,7 +445,9 @@ window.Telas.cadastros = (function () {
   function selecionar(nome, origem, modo = 'unico') {
     if (edicao) return;
     const sel = ui.selecionados;
-    if (!nome) { sel.clear(); ui.talhao = null; }
+    // origem 'caixa' (filtro Talhão, 23/11/2026): a seleção já vem pronta de aoMarcarTalhao
+    if (origem === 'caixa') { /* nada a mudar */ }
+    else if (!nome) { sel.clear(); ui.talhao = null; }
     else if (modo === 'alternar') { if (sel.has(nome)) sel.delete(nome); else sel.add(nome); ui.talhao = nome; }
     else if (modo === 'intervalo' && ui.talhao) {
       const ordem = [...conteudo.querySelectorAll('.cad-talhoes tbody tr[data-talhao]')].map((tr) => tr.dataset.talhao);
@@ -415,8 +457,8 @@ window.Telas.cadastros = (function () {
     } else { sel.clear(); sel.add(nome); ui.talhao = nome; }
     Object.entries(camadas).forEach(([t, c]) => c.setStyle(estiloDe(t)));
     sel.forEach((n) => { if (camadas[n]) camadas[n].bringToFront(); });
-    marcarLinha(nome && sel.has(nome) ? nome : null, origem !== 'lista');
-    const filtro = conteudo.querySelector('#cad-f-talhao'); if (filtro) filtro.innerHTML = opcoesFiltroTalhao();
+    if (origem === 'caixa') marcarLinha(ui.talhao, true);
+    else { marcarLinha(nome && sel.has(nome) ? nome : null, origem !== 'lista'); talhaoNenhum = false; atualizarFiltroTalhao(); }
     const n = conteudo.querySelector('#cad-geo-sel-n'); if (n) n.textContent = textoSelecionados();
     pintarAcoes();
     if (!mapa || modo !== 'unico') return;
@@ -450,6 +492,10 @@ window.Telas.cadastros = (function () {
     const borda = box.offsetHeight - box.clientHeight; // a linha de cima da área
     box.style.flex = 'none'; box.style.height = `${c + n * h + borda}px`;
   }
+  // Clique fora da caixa do filtro Talhão aberta: fecha (também no mapa)
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('.cad .cal-filtro[open]').forEach((d) => { if (!d.contains(e.target)) { d.open = false; caixaFiltro.filtroAberto = null; } });
+  }, true);
   window.addEventListener('resize', () => { if (ui.guia === 'talhoes' && location.hash.startsWith('#/cadastros')) ajustarTabela(); });
 
   // Recolher a lista dá a largura toda ao mapa (13/11/2026)
@@ -492,7 +538,7 @@ window.Telas.cadastros = (function () {
     destacar(nome);
     mapa.on('pm:drawstart', aoComecarDesenho);
     mapa.on('pm:create', aoTerminarDesenho);
-    mapa.pm.enableDraw('Polygon', { snappable: true, snapDistance: 15, allowSelfIntersection: false, finishOn: null,
+    mapa.pm.enableDraw('Polygon', { snappable: true, snapDistance: 15, allowSelfIntersection: false, finishOn: null, tooltips: false,
       templineStyle: { color: '#ffd400' }, hintlineStyle: { color: '#ffd400', dashArray: [5, 5] }, pathOptions: { ...ESTILO_EDICAO } });
     document.addEventListener('keydown', escNoDesenho);
     pintarBarra();
@@ -799,7 +845,7 @@ window.Telas.cadastros = (function () {
       erro.textContent = '';
       if (!arquivos || !arquivos.length) return;
       try {
-        feicoes = await ArquivoGeo.ler(arquivos, { lote: modo === 'varios' }); // lote: .shp, .shx e .dbf obrigatórios
+        feicoes = await ArquivoGeo.ler(arquivos, { lote: modo === 'varios' }); // lote: .shp, .shx, .dbf e .prj obrigatórios
       } catch (e) { erro.textContent = e.message || 'Não foi possível ler o arquivo.'; return; }
       const colunas = [...new Set(feicoes.flatMap((x) => Object.keys(x.atributos)))];
       coluna = ['talh', 'nome', 'name', 'gleba', 'field', 'descr'].map((p) => colunas.find((c) => c.toLowerCase().includes(p))).find(Boolean) || colunas[0] || '';
@@ -981,8 +1027,8 @@ window.Telas.cadastros = (function () {
       });
       corpo.querySelector('.cad-imp__tabela').addEventListener('scroll', () => fecharEscolha());
 
-      // Lista suspensa (nossa, não a do navegador): busca, grupo "Disponíveis" (com a área), "Já associados nesta importação"
-      // (16/11/2026: só informativo, sem cadeado; mostra a qual está ligado e pode ser escolhido: passa para cá) e a opção de desfazer. Altura limitada, só linhas inteiras; a rolagem para no começo de
+      // Lista suspensa (nossa, não a do navegador): busca, uma lista só com o título Talhão · Área (23/11/2026: sem os grupos
+      // Disponíveis e Já associados nesta importação, nem a etiqueta de onde está ligado; escolher um já associado passa para cá) e a opção de desfazer. Altura limitada, só linhas inteiras; a rolagem para no começo de
       // uma linha. Abre embaixo do botão (ancora: elemento) ou no ponto do clique no mapa (ancora: {x, y})
       function abrirLista({ ancora, rotulo, placeholder, nenhum, itens, atual, aoEscolher }) {
         fecharEscolha();
@@ -1000,16 +1046,14 @@ window.Telas.cadastros = (function () {
         else painel.style.top = `${r.bottom + 4}px`;
         const lista = painel.querySelector('.cad-escolha__lista'); const busca = painel.querySelector('input');
         const item = (it) => `<button class="cad-escolha__item ${it.valor === atual ? 'cad-escolha__item--atual' : ''}" type="button" role="option"
-            data-valor="${esc(it.valor)}" aria-selected="${it.valor === atual}" ${it.ligadoA ? `title="Já associado nesta importação (${esc(it.ligadoA)}). Escolher passa para cá."` : ''}>
+            data-valor="${esc(it.valor)}" aria-selected="${it.valor === atual}">
             <span class="cad-escolha__nome">${esc(it.nome)}${it.semGeo ? '<span class="cad-imp__tag">Sem geometria</span>' : ''}</span>
-            <span class="cad-escolha__area">${it.ligadoA ? `<span class="cad-escolha__ligado">${esc(it.ligadoA)}</span>` : ''}${n1(it.area)} ha</span></button>`;
+            <span class="cad-escolha__area">${n1(it.area)} ha</span></button>`;
         const pintarLista = () => {
           const q = Util.normalizar(busca.value).trim();
           const xs = itens().filter((it) => !q || Util.normalizar(it.nome).includes(q));
-          const disp = xs.filter((it) => !it.ligadoA); const assoc = xs.filter((it) => it.ligadoA);
           lista.innerHTML = (atual !== '' && !q ? `<button class="cad-escolha__item cad-escolha__limpar" type="button" role="option" data-valor="">${nenhum}</button>` : '')
-            + (disp.length ? `<div class="cad-escolha__grupo" role="presentation"><span>Disponíveis</span><span>Área</span></div>${disp.map(item).join('')}` : '')
-            + (assoc.length ? `<div class="cad-escolha__grupo cad-escolha__grupo--sep" role="presentation"><span>Já associados nesta importação</span></div>${assoc.map(item).join('')}` : '')
+            + (xs.length ? `<div class="cad-escolha__grupo" role="presentation"><span>Talhão</span><span>Área</span></div>${xs.map(item).join('')}` : '')
             + (xs.length ? '' : `<p class="cad-escolha__vazio">Nada encontrado com "${esc(busca.value.trim())}".</p>`);
           lista.scrollTop = 0;
         };
@@ -1040,16 +1084,15 @@ window.Telas.cadastros = (function () {
         const t = talhoesFaz()[k]; const atual = doTalhao(t.nome);
         abrirLista({ ancora: btn, rotulo: 'Polígonos do arquivo', placeholder: 'Buscar talhão...', nenhum: 'Nenhum talhão',
           atual: atual ? String(feicoes.indexOf(atual)) : '',
-          itens: () => feicoes.map((x, i) => ({ valor: String(i), nome: x.nome, area: x.area, ligadoA: x.alvo && x !== atual ? `no ${x.alvo}` : '' })),
+          itens: () => feicoes.map((x, i) => ({ valor: String(i), nome: x.nome, area: x.area })),
           aoEscolher: (v) => escolher(k, v) });
       }
       // Pelo mapa (13/11/2026): clicar no polígono do arquivo abre ali a lista dos talhões do Compass
       // (16/11/2026: com a etiqueta Sem geometria nos talhões que ainda não têm polígono, como na tabela)
       function abrirEscolhaMapa(i, ponto) {
         const x = feicoes[i];
-        const ligados = new Map(feicoes.filter((o) => o.alvo && o !== x).map((o) => [o.alvo, o]));
         abrirLista({ ancora: ponto, rotulo: 'Talhões do Compass', placeholder: 'Buscar talhão...', nenhum: 'Nenhum talhão', atual: x.alvo || '',
-          itens: () => talhoesFaz().map((t) => ({ valor: t.nome, nome: t.nome, area: t.area, semGeo: !temPoligono(t.nome), ligadoA: ligados.has(t.nome) ? `polígono ${ligados.get(t.nome).nome}` : '' })),
+          itens: () => talhoesFaz().map((t) => ({ valor: t.nome, nome: t.nome, area: t.area, semGeo: !temPoligono(t.nome) })),
           aoEscolher: (nome) => {
             // talhão já ligado a outro polígono: passa para este (um talhão recebe um polígono só)
             if (nome) feicoes.forEach((o) => { if (o !== x && o.alvo === nome) { o.alvo = ''; o.incluir = false; } });
@@ -1358,8 +1401,9 @@ window.Telas.cadastros = (function () {
       'fechar-aviso-mapa': fecharAvisoMapa,
       'edicao-salvar': salvarEdicao,
       'poligono-excluir': excluirPoligono,
-      // Vassoura (17/11/2026): limpa Empresa · Filial · Aglomerado e o Talhão (volta a Todos, sem seleção, e enquadra a fazenda)
-      'limpar-niveis'() { sairDaEdicao(); ui.filtro = { empresa: '', filial: '', aglomerado: '' }; ui.talhao = null; ui.selecionados.clear(); preparar(); redesenhar({ enquadrar: true }); },
+      // Vassoura (17/11/2026): limpa os filtros e o Talhão (volta a Todos, sem seleção, e enquadra a fazenda).
+      // 23/11/2026: volta à abertura, na primeira fazenda em ordem alfabética, com os níveis dela
+      'limpar-niveis'() { sairDaEdicao(); ui.filtro = { empresa: '', filial: '', aglomerado: '' }; ui.fazenda = null; ui.talhao = null; ui.selecionados.clear(); talhaoNenhum = false; caixaFiltro.busca = {}; preparar(); redesenhar({ enquadrar: true }); },
       cultura() {
         ui.cultura = alvo.dataset.nome; const seta = alvo.classList.contains('op-navegar') && alvo.querySelector('path')?.getAttribute('d');
         redesenhar();
@@ -1380,18 +1424,22 @@ window.Telas.cadastros = (function () {
   function aoMudar(e) {
     const el = e.target; const c = el.dataset.campo; if (!c) return;
     const f = ui.fazenda;
-    // Filtros em cascata: mudar um nível limpa os de baixo que deixarem de caber
+    // Filtros (23/11/2026): os campos sempre combinam com a fazenda. Trocar a Empresa, a Filial ou o Aglomerado leva à
+    // primeira fazenda (ordem alfabética) da empresa com aquele valor, se a atual não tiver; os outros campos se
+    // preenchem com os níveis dela (preparar)
     if (c === 'nivel') {
-      ui.filtro[el.dataset.nivel] = el.value;
-      NIVEIS.forEach(([n]) => { if (ui.filtro[n] && !fazendasFiltradas(n).some((x) => niveis(x)[n] === ui.filtro[n])) ui.filtro[n] = ''; });
-      preparar(); redesenhar(); return;
+      const nivel = el.dataset.nivel; ui.filtro[nivel] = el.value;
+      const cabem = fazendasFiltradas().filter((x) => nivel === 'empresa' || niveis(x)[nivel] === el.value);
+      const antes = ui.fazenda; sairDaEdicao();
+      if (!cabem.includes(ui.fazenda)) { ui.fazenda = cabem[0] || null; ui.talhao = null; ui.selecionados.clear(); }
+      preparar(); redesenhar({ enquadrar: ui.fazenda !== antes }); return;
     }
     // Fazenda: uma por vez; trocar enquadra os talhões da nova fazenda
     if (c === 'fazenda') {
       sairDaEdicao(); ui.fazenda = el.value || null; ui.talhao = null; ui.selecionados.clear(); ui.filtroGeo = 'todos';
       redesenhar({ enquadrar: true }); return;
     }
-    if (c === 'talhao') { sairDaEdicao(); selecionar(el.value, 'filtro'); return; }
+    if (c === 'cal-filtro' && el.dataset.filtro === 'talhao') { aoMarcarTalhao(el); return; }
     if (c === 'cultura-op') { ui.culturaOp = el.value; redesenhar(); return; }
     // DAP padrão da operação: número inteiro (negativo = antes do plantio); vazio, sem DAP. Reordena o grupo pelo DAP
     // Tipo do grupo (16/11/2026): Plantio = Sementes; Aplicação de insumos mantém Defensivos/Fertilidade quando já era um deles

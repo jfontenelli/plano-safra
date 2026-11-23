@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Fazenda Primavera: talhões T02, t03, T04, TH05 e TH06</name>
+    <Placemark>
+      <name>T02</name>
+      <ExtendedData>
+        <Data name="fazenda"><value>Primavera</value></Data>
+        <Data name="area_ha"><value>114,3</value></Data>
+      </ExtendedData>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>-55.7998252,-12.7162482,0 -55.7906667,-12.7171872,0 -55.7912471,-12.7275152,0 -55.8004055,-12.7265762,0 -55.7998252,-12.7162482,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+    <Placemark>
+      <name>t03</name>
+      <ExtendedData>
+        <Data name="fazenda"><value>Primavera</value></Data>
+        <Data name="area_ha"><value>81,5</value></Data>
+      </ExtendedData>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>-55.7904377,-12.7172107,0 -55.7839073,-12.7178803,0 -55.7844877,-12.7282082,0 -55.7910181,-12.7275387,0 -55.7904377,-12.7172107,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+    <Placemark>
+      <name>T04</name>
+      <ExtendedData>
+        <Data name="fazenda"><value>Primavera</value></Data>
+        <Data name="area_ha"><value>127,2</value></Data>
+      </ExtendedData>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>-55.8131311,-12.7254973,0 -55.8029372,-12.7265425,0 -55.8035176,-12.7368705,0 -55.8137114,-12.7358253,0 -55.8131311,-12.7254973,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+    <Placemark>
+      <name>TH05</name>
+      <ExtendedData>
+        <Data name="fazenda"><value>Primavera</value></Data>
+        <Data name="area_ha"><value>68,6</value></Data>
+      </ExtendedData>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>-55.8027083,-12.7265659,0 -55.7972132,-12.7271293,0 -55.7977936,-12.7374573,0 -55.8032887,-12.7368939,0 -55.8027083,-12.7265659,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+    <Placemark>
+      <name>TH06</name>
+      <ExtendedData>
+        <Data name="fazenda"><value>Primavera</value></Data>
+        <Data name="area_ha"><value>103,4</value></Data>
+      </ExtendedData>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>-55.7969842,-12.7271528,0 -55.7887018,-12.728002,0 -55.7892821,-12.73833,0 -55.7975646,-12.7374808,0 -55.7969842,-12.7271528,0</coordinates></LinearRing></outerBoundaryIs></Polygon>
+    </Placemark>
+  </Document>
+</kml>

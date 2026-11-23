@@ -1,7 +1,7 @@
 
 /*
  * Leitura de arquivos de talhões no navegador: shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ (17/11/2026: sem GeoJSON; o .zip só com shapefile).
- * Shapefile: em um talhão, só o .shp é obrigatório; em vários talhões (lote), .shp, .shx e .dbf. O .shx (índice: onde
+ * Shapefile: em um talhão, só o .shp é obrigatório; em vários talhões (lote), .shp, .shx, .dbf e .prj (23/11/2026: .prj obrigatório). O .shx (índice: onde
  * começa cada polígono no .shp) é usado quando vem; sem ele, o .shp é lido na ordem. Sem .prj, as coordenadas são lidas como
  * geográficas (WGS 84, EPSG 4326); se forem projetadas (UTM), o .prj é necessário.
  * Devolve [{ atributos: { coluna: valor }, coords: [[lat, lng], ...] }] (o maior anel externo de cada feição).
@@ -155,9 +155,9 @@ window.ArquivoGeo = (function () {
 
   // Arquivos do shapefile que faltam, com a mensagem para quem importa (17/11/2026). lote: vários talhões
   function conferirShp(tem, lote, noZip) {
-    const faltam = (lote ? ['shx', 'dbf'] : []).filter((e) => !tem[e]).map((e) => `.${e}`);
+    const faltam = (lote ? ['shx', 'dbf', 'prj'] : []).filter((e) => !tem[e]).map((e) => `.${e}`);
     if (!faltam.length) return;
-    const quais = faltam.length === 1 ? `o arquivo ${faltam[0]}` : `os arquivos ${faltam.join(' e ')}`;
+    const quais = faltam.length === 1 ? `o arquivo ${faltam[0]}` : `os arquivos ${faltam.slice(0, -1).join(', ') + ' e ' + faltam[faltam.length - 1]}`;
     throw new Error(`${faltam.length === 1 ? 'Falta' : 'Faltam'} ${quais}${noZip ? ' dentro do .zip' : ''}. Para importar vários talhões, envie o shapefile com .shp, .shx, .dbf e .prj.`);
   }
 
@@ -172,7 +172,7 @@ window.ArquivoGeo = (function () {
       const shp = achar(z, 'shp');
       if (!shp) throw new Error('O arquivo .zip não tem um shapefile (.shp) dentro.');
       const shx = achar(z, 'shx');
-      conferirShp({ shx, dbf: achar(z, 'dbf') }, lote, true);
+      conferirShp({ shx, dbf: achar(z, 'dbf'), prj: achar(z, 'prj') }, lote, true);
       const prj = achar(z, 'prj'); feicoes = deShapefile(shp, achar(z, 'dbf'), prj ? texto(prj) : '', shx);
     } else if (por.kmz) {
       const kml = achar(await lerZip(await por.kmz.arrayBuffer()), 'kml');

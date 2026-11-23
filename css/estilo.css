@@ -4554,6 +4554,8 @@ html[data-tema="escuro"] .ao-cartao--restante { --ao-c: #9AA8B1; }
 .cad-nota { margin: 0; padding: 0 20px 14px; font-size: 13px; color: var(--texto-suave); }
 .cad-nota--solta { padding: 0; margin-bottom: 14px; }
 .cad .cartao { overflow: hidden; }
+/* Filtros de Talhões (23/11/2026): a lista da caixa do filtro Talhão abre por cima do quadro do mapa */
+.cad .cartao.cad-filtros { overflow: visible; position: relative; z-index: 5; }
 
 /* Lista lateral (fazendas, culturas) */
 .cad-lista { margin: 0; padding: 6px; list-style: none; }
@@ -4937,8 +4939,6 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-imp__lado-mapa { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .modal--cad-imp .cad-imp__lado-mapa .cad-mapa--p { flex: 1; }
 .cad-imp__cor--sem { background: rgba(255, 212, 0, .55); border: 2px solid #ffd400; }
-/* Já associados nesta importação (16/11/2026): só informativo, escolhível; mostra a qual talhão/polígono está ligado */
-.cad-escolha__ligado { margin-right: 8px; padding: 1px 6px; border-radius: 999px; background: var(--superficie-2); color: var(--texto-suave); font-size: 11px; font-weight: 600; }
 
 /* Culturas e variedades (16/11/2026): lista como a de operações do plano (título Cultura + recolher) e setas ‹ › no nome */
 .cad-culturas__topo { padding: 16px 12px 4px 18px; }
