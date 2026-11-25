@@ -231,7 +231,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
         // primeira variedade; sem ciclo, "—"
         const gColheita = grupos.find((g) => g.tipo === 'Colheita');
         const opColheita = gColheita && gColheita.operacoes[0];
-        const cicloColheita = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda);
+        const cicloColheita = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda, p.safra);
         let dataColheita = null;
         if (opColheita && cicloColheita) {
           const planejado = somaDias(base, cicloColheita);
@@ -247,7 +247,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
           if (g.tipo === 'Sementes') { if (op === plantio) aplic[op.nome] = dataPlantio; return; }
           let planejado;
           if (g.tipo === 'Colheita') {
-            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda);
+            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda, p.safra);
             if (op !== g.operacoes[0] || !ciclo) return;
             planejado = somaDias(base, ciclo);
           } else {

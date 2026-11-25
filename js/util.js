@@ -2,12 +2,30 @@
  * Cálculos e formatação usados por várias telas.
  */
 window.Util = {
-  // Ciclo da variedade (dias) na região da fazenda (11/11/2026; DECISOES 4.3): o ciclo do cadastro (Norte) mais o ajuste da
-  // região (DADOS.regiaoFazenda e DADOS.ajusteCicloRegiao). Sem ciclo no cadastro: null. Sem fazenda: o ciclo do cadastro
-  ajusteCicloFazenda(fazenda) { return (DADOS.ajusteCicloRegiao || {})[(DADOS.regiaoFazenda || {})[fazenda]] || 0; },
-  cicloVariedade(v, fazenda) {
+  // Região Gerencial da fazenda (24/11/2026; no ERP Compass): a ligada à fazenda; sem ela, a do aglomerado da fazenda
+  regiaoDaFazenda(fazenda) {
+    const aglomerado = ((DADOS.filialAglomerado || {})[fazenda] || {}).aglomerado;
+    return (DADOS.regiaoFazenda || {})[fazenda] || (DADOS.regiaoAglomerado || {})[aglomerado] || '';
+  },
+  // Ajuste do exemplo para a região da fazenda (usado ao informar o ciclo no painel do talhão)
+  ajusteCicloFazenda(fazenda) { return (DADOS.ajusteCicloRegiao || {})[Util.regiaoDaFazenda(fazenda)] || 0; },
+  // Regiões Gerenciais em uso (das fazendas e dos aglomerados), em ordem alfabética
+  regioes() {
+    return [...new Set([...Object.values(DADOS.regiaoFazenda || {}), ...Object.values(DADOS.regiaoAglomerado || {})])]
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  },
+  // Ciclo da variedade (dias) na região e na safra (no ERP: Safra · Região Gerencial · Variedade → Ciclo). No exemplo, o
+  // ciclo do cadastro mais os ajustes da região (DADOS.ajusteCicloRegiao) e da safra (DADOS.ajusteCicloSafra)
+  cicloNaRegiao(v, regiao, safra) {
     if (!v || v.ciclo === null || v.ciclo === undefined || v.ciclo === '') return null;
-    return v.ciclo + Util.ajusteCicloFazenda(fazenda);
+    return v.ciclo + ((DADOS.ajusteCicloRegiao || {})[regiao] || 0) + ((safra && (DADOS.ajusteCicloSafra || {})[safra]) || 0);
+  },
+  // Ciclo da variedade na fazenda: pela Região Gerencial dela. Fazenda sem região (nem pelo aglomerado): sem ciclo ("—";
+  // sem previsão de colheita). Sem fazenda: o ciclo do cadastro
+  cicloVariedade(v, fazenda, safra) {
+    if (!fazenda) return Util.cicloNaRegiao(v, '', safra);
+    const regiao = Util.regiaoDaFazenda(fazenda);
+    return regiao ? Util.cicloNaRegiao(v, regiao, safra) : null;
   },
   // Nível Empresa à mostra? (DADOS.usaEmpresa; escondido no protótipo desde 09/11/2026)
   comEmpresa() { return DADOS.usaEmpresa !== false; },
@@ -77,7 +95,10 @@ window.Util = {
     const [a, b] = String(nome).split('/').map((x) => 2000 + Number(x));
     if (!Number.isFinite(a)) return { nome, anoAgricola: null };
     const ano = a === b ? a - 1 : a;
-    return { nome, descricao: a === b ? `${a}/${a}` : `${a}/${a + 1}`, apelido: String(a), inicio: `${ano}-09-01`, fim: `${ano + 1}-08-31`, anoAgricola: ano };
+    // 24/11/2026: sem sobreposição: safra de 01/09 ao fim de fevereiro; safrinha de 01/03 a 31/08
+    const fimFev = (y) => `${y}-02-${(y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28}`;
+    return { nome, descricao: a === b ? `${a}/${a}` : `${a}/${a + 1}`, apelido: String(a),
+      inicio: a === b ? `${a}-03-01` : `${a}-09-01`, fim: a === b ? `${a}-08-31` : fimFev(a + 1), anoAgricola: ano };
   },
 
   anoAgricola(safra) {

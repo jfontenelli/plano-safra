@@ -4767,6 +4767,8 @@ html[data-tema="escuro"] .cad-botao-excluir:hover { background: #3a1f1c; }
 .leaflet-container { z-index: 0; }
 /* Cadastros › Culturas e variedades (11/11/2026): ciclo por fazenda; o título da coluna com o nome e a etiqueta da região */
 .cad-ciclos__fazenda span:first-child { display: block; }
+/* 23/11/2026: com muitas fazendas, as colunas não se espremem: a tabela rola na horizontal */
+.cad-ciclos th, .cad-ciclos td { white-space: nowrap; }
 .cad-ciclos__fazenda .cad-regiao { display: inline-block; margin-top: 4px; background: var(--superficie-3); color: var(--texto); font-weight: 600; white-space: nowrap; }
 /* Etiqueta da região pela cor (11/11/2026): Norte azul, Leste laranja, Sul roxo; outra região, cinza */
 .cad-regiao--norte { background: #e3eefb !important; color: #1f5fa8 !important; }
@@ -4791,14 +4793,16 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-safras { overflow: hidden; }
 .cad-safras__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
 .cad-safras__titulo { margin: 0; font-size: 18px; font-weight: 700; color: var(--texto); }
-.cad-safras__etiqueta { padding: 4px 12px; border-radius: 999px; background: var(--info-fundo); color: var(--info); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cad-safras__etiqueta { padding: 4px 12px; border-radius: 999px; background: var(--verde-100); color: var(--verde-700); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .cad[data-guia="talhoes"] { padding-top: 12px; padding-bottom: 16px; }
 .cad[data-guia="talhoes"] .cad-filtros { margin-bottom: 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .cad[data-guia="talhoes"] .cad-filtros .campo__rotulo { margin-bottom: 2px; font-size: 12px; }
 .cad[data-guia="talhoes"] .cad-filtros .campo__controle { height: 34px; }
 .cad-obrigatorio { color: var(--erro); }
 .cad-geo { display: grid; grid-template-columns: 430px minmax(0, 1fr); height: max(480px, calc(100vh - 170px)); }
-.cad-geo--recolhida { grid-template-columns: minmax(0, 1fr); }
+.cad-geo--recolhida { grid-template-columns: 52px minmax(0, 1fr); }
+.cad-geo__faixa { display: flex; flex-direction: column; align-items: center; padding: 8px 4px 12px; border-right: 1px solid var(--borda); }
+.cad-geo__faixa[hidden] { display: none; }
 .cad-geo__lista { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--borda); }
 .cad-geo__lista[hidden] { display: none; }
 .cad-geo__topo { display: flex; flex-direction: column; gap: 6px; padding: 12px 18px 10px; }
@@ -5003,3 +5007,36 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-imp__trocar-rodape { cursor: pointer; }
 .cad-imp__trocar-rodape[hidden] { display: none; }
 .cad-imp__trocar-rodape .icone { width: 16px; height: 16px; }
+
+/* Cadastros › Culturas: guias Variedades · Ciclos (24/11/2026) */
+.cad-cult-guias { display: flex; gap: 4px; margin: 0 20px; border-bottom: 1px solid var(--borda); }
+.cad-cult-guia { height: 38px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-size: 14px; color: var(--texto-suave); cursor: pointer; }
+.cad-cult-guia:hover { color: var(--texto); }
+.cad-cult-guia--ativa, .cad-cult-guia--ativa:hover { color: var(--verde-700); border-bottom-color: var(--verde-700); font-weight: 600; }
+.cad-cult-guia:focus-visible { outline: 2px solid var(--verde-600); outline-offset: -2px; }
+.cad-cultura__corpo { padding: 16px 20px 18px; }
+.cad-ciclos__barra { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cad-ciclos__barra .campo { width: 180px; margin: 0; }
+.cad-ciclos__barra .campo__rotulo { margin-bottom: 2px; font-size: 12px; }
+.cad-ciclos__barra .campo__controle { height: 34px; }
+.cad-ciclos__limpar { margin: 0; height: 34px; align-self: flex-end; } /* logo após o último filtro */
+.cad .tabela.cad-ciclos .cad-ciclos__num { text-align: center; font-variant-numeric: tabular-nums; }
+.cad-ciclos__nada { padding: 16px 0; text-align: center; color: var(--texto-suave); }
+.cad[data-guia="culturas"], .cad[data-guia="operacoes"] { padding-top: 14px; }
+.cad-cultura__corpo { padding-top: 14px; }
+.cad-legenda { margin: 10px 0 0; font-size: 12px; color: var(--texto-suave); }
+.cad-topo__etiqueta { margin-left: auto; } /* 24/11/2026: Culturas, na linha do nome da cultura, à direita */
+/* 24/11/2026: Ciclos com a coluna Variedade de largura fixa e as regiões dividindo o resto em partes iguais */
+.tabela.cad-ciclos { table-layout: fixed; }
+.tabela.cad-ciclos .cad-ciclos__variedade { width: 240px; }
+/* 24/11/2026 (teste): lista de culturas recolhida numa faixa estreita, como a de operações do Planejamento */
+.cad-duas--recolhida:has(.cad-culturas--faixa) { grid-template-columns: 52px minmax(0, 1fr); }
+.cad-culturas--faixa { display: flex; flex-direction: column; align-items: center; padding: 8px 4px 12px; }
+.cad-culturas__rotulo-vertical { margin-top: 14px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 600; letter-spacing: .04em; line-height: 1; color: var(--texto); } /* como o título da lista aberta (rotulo-secao), um pouco mais leve */
+/* 24/11/2026: em Culturas, a lista (aberta ou recolhida) com a mesma altura do quadro da direita */
+.cad[data-guia="culturas"] .cad-duas, .cad[data-guia="operacoes"] .cad-duas { align-items: stretch; }
+.cad[data-guia="culturas"] .cad-coluna > .cartao, .cad[data-guia="operacoes"] .cad-coluna > .cartao { height: 100%; }
+/* 24/11/2026: em Culturas, a lista e o quadro ocupam a altura toda da tela (com mais variedades, a página cresce) */
+.cad[data-guia="culturas"], .cad[data-guia="operacoes"] { padding-bottom: 16px; }
+.cad[data-guia="culturas"] .cad-duas, .cad[data-guia="operacoes"] .cad-duas { min-height: max(420px, calc(100vh - 152px)); }
+.cad-pelo-ciclo { display: inline-block; padding-right: 12px; color: var(--texto-suave); font-style: italic; } /* 24/11/2026: DAP da Colheita, não editável */

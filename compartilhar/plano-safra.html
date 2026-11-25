@@ -4779,6 +4779,8 @@ html[data-tema="escuro"] .cad-botao-excluir:hover { background: #3a1f1c; }
 .leaflet-container { z-index: 0; }
 /* Cadastros › Culturas e variedades (11/11/2026): ciclo por fazenda; o título da coluna com o nome e a etiqueta da região */
 .cad-ciclos__fazenda span:first-child { display: block; }
+/* 23/11/2026: com muitas fazendas, as colunas não se espremem: a tabela rola na horizontal */
+.cad-ciclos th, .cad-ciclos td { white-space: nowrap; }
 .cad-ciclos__fazenda .cad-regiao { display: inline-block; margin-top: 4px; background: var(--superficie-3); color: var(--texto); font-weight: 600; white-space: nowrap; }
 /* Etiqueta da região pela cor (11/11/2026): Norte azul, Leste laranja, Sul roxo; outra região, cinza */
 .cad-regiao--norte { background: #e3eefb !important; color: #1f5fa8 !important; }
@@ -4803,14 +4805,16 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-safras { overflow: hidden; }
 .cad-safras__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
 .cad-safras__titulo { margin: 0; font-size: 18px; font-weight: 700; color: var(--texto); }
-.cad-safras__etiqueta { padding: 4px 12px; border-radius: 999px; background: var(--info-fundo); color: var(--info); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cad-safras__etiqueta { padding: 4px 12px; border-radius: 999px; background: var(--verde-100); color: var(--verde-700); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .cad[data-guia="talhoes"] { padding-top: 12px; padding-bottom: 16px; }
 .cad[data-guia="talhoes"] .cad-filtros { margin-bottom: 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .cad[data-guia="talhoes"] .cad-filtros .campo__rotulo { margin-bottom: 2px; font-size: 12px; }
 .cad[data-guia="talhoes"] .cad-filtros .campo__controle { height: 34px; }
 .cad-obrigatorio { color: var(--erro); }
 .cad-geo { display: grid; grid-template-columns: 430px minmax(0, 1fr); height: max(480px, calc(100vh - 170px)); }
-.cad-geo--recolhida { grid-template-columns: minmax(0, 1fr); }
+.cad-geo--recolhida { grid-template-columns: 52px minmax(0, 1fr); }
+.cad-geo__faixa { display: flex; flex-direction: column; align-items: center; padding: 8px 4px 12px; border-right: 1px solid var(--borda); }
+.cad-geo__faixa[hidden] { display: none; }
 .cad-geo__lista { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--borda); }
 .cad-geo__lista[hidden] { display: none; }
 .cad-geo__topo { display: flex; flex-direction: column; gap: 6px; padding: 12px 18px 10px; }
@@ -5016,6 +5020,39 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-imp__trocar-rodape[hidden] { display: none; }
 .cad-imp__trocar-rodape .icone { width: 16px; height: 16px; }
 
+/* Cadastros › Culturas: guias Variedades · Ciclos (24/11/2026) */
+.cad-cult-guias { display: flex; gap: 4px; margin: 0 20px; border-bottom: 1px solid var(--borda); }
+.cad-cult-guia { height: 38px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; font: inherit; font-size: 14px; color: var(--texto-suave); cursor: pointer; }
+.cad-cult-guia:hover { color: var(--texto); }
+.cad-cult-guia--ativa, .cad-cult-guia--ativa:hover { color: var(--verde-700); border-bottom-color: var(--verde-700); font-weight: 600; }
+.cad-cult-guia:focus-visible { outline: 2px solid var(--verde-600); outline-offset: -2px; }
+.cad-cultura__corpo { padding: 16px 20px 18px; }
+.cad-ciclos__barra { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cad-ciclos__barra .campo { width: 180px; margin: 0; }
+.cad-ciclos__barra .campo__rotulo { margin-bottom: 2px; font-size: 12px; }
+.cad-ciclos__barra .campo__controle { height: 34px; }
+.cad-ciclos__limpar { margin: 0; height: 34px; align-self: flex-end; } /* logo após o último filtro */
+.cad .tabela.cad-ciclos .cad-ciclos__num { text-align: center; font-variant-numeric: tabular-nums; }
+.cad-ciclos__nada { padding: 16px 0; text-align: center; color: var(--texto-suave); }
+.cad[data-guia="culturas"], .cad[data-guia="operacoes"] { padding-top: 14px; }
+.cad-cultura__corpo { padding-top: 14px; }
+.cad-legenda { margin: 10px 0 0; font-size: 12px; color: var(--texto-suave); }
+.cad-topo__etiqueta { margin-left: auto; } /* 24/11/2026: Culturas, na linha do nome da cultura, à direita */
+/* 24/11/2026: Ciclos com a coluna Variedade de largura fixa e as regiões dividindo o resto em partes iguais */
+.tabela.cad-ciclos { table-layout: fixed; }
+.tabela.cad-ciclos .cad-ciclos__variedade { width: 240px; }
+/* 24/11/2026 (teste): lista de culturas recolhida numa faixa estreita, como a de operações do Planejamento */
+.cad-duas--recolhida:has(.cad-culturas--faixa) { grid-template-columns: 52px minmax(0, 1fr); }
+.cad-culturas--faixa { display: flex; flex-direction: column; align-items: center; padding: 8px 4px 12px; }
+.cad-culturas__rotulo-vertical { margin-top: 14px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 600; letter-spacing: .04em; line-height: 1; color: var(--texto); } /* como o título da lista aberta (rotulo-secao), um pouco mais leve */
+/* 24/11/2026: em Culturas, a lista (aberta ou recolhida) com a mesma altura do quadro da direita */
+.cad[data-guia="culturas"] .cad-duas, .cad[data-guia="operacoes"] .cad-duas { align-items: stretch; }
+.cad[data-guia="culturas"] .cad-coluna > .cartao, .cad[data-guia="operacoes"] .cad-coluna > .cartao { height: 100%; }
+/* 24/11/2026: em Culturas, a lista e o quadro ocupam a altura toda da tela (com mais variedades, a página cresce) */
+.cad[data-guia="culturas"], .cad[data-guia="operacoes"] { padding-bottom: 16px; }
+.cad[data-guia="culturas"] .cad-duas, .cad[data-guia="operacoes"] .cad-duas { min-height: max(420px, calc(100vh - 152px)); }
+.cad-pelo-ciclo { display: inline-block; padding-right: 12px; color: var(--texto-suave); font-style: italic; } /* 24/11/2026: DAP da Colheita, não editável */
+
 </style>
 </head>
 <body>
@@ -5195,18 +5232,18 @@ window.DADOS = {
 
   // Listas do modal "Criar Plano de Safra". Safras novas criadas no modal entram aqui.
   safras:   ['24/25', '25/26'],
-  // Cadastro de safras (como no sistema). A safra começa em 01/09 de um ano e termina em 31/08 do ano seguinte;
-  // o Ano Agrícola ("Ano Saldo" no sistema) é o ano do início e junta as safras e safrinhas daquele ano.
-  // Safrinha ("27/27": plantio e colheita no mesmo ano) entra no ano agrícola anterior, junto com a safra 26/27,
-  // e tem as mesmas datas dela. Safra criada no modal (só com o nome) segue a mesma regra (Util.cadastroSafra).
+  // Cadastro de safras (como no sistema). As safras não se sobrepõem (24/11/2026, calendário de MT): a safra vai de
+  // 01/09 ao fim de fevereiro do ano seguinte (plantio da soja de set. a jan., colheita até fev.); a safrinha ("27/27"),
+  // de 01/03 a 31/08 (milho 2ª safra, colhido até agosto). O Ano Agrícola ("Ano Saldo" no sistema) é o ano do início
+  // da safra e junta a safra e a safrinha seguinte. Safra criada no modal (só com o nome) segue a mesma regra (Util.cadastroSafra).
   // dolar: moeda padrão da safra; valor: cotação padrão (vazio = não informado)
   cadastroSafras: [
-    { codigo: 9,  nome: '24/25', descricao: '2024/2025', apelido: '2024', inicio: '2024-09-01', fim: '2025-08-31', anoAgricola: 2024, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 10, nome: '25/26', descricao: '2025/2026', apelido: '2025', inicio: '2025-09-01', fim: '2026-08-31', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 12, nome: '26/26', descricao: '2026/2026', apelido: '2026', inicio: '2025-09-01', fim: '2026-08-31', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 11, nome: '26/27', descricao: '2026/2027', apelido: '2026', inicio: '2026-09-01', fim: '2027-08-31', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 13, nome: '27/27', descricao: '2027/2027', apelido: '2027', inicio: '2026-09-01', fim: '2027-08-31', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 14, nome: '27/28', descricao: '2027/2028', apelido: '2027', inicio: '2027-09-01', fim: '2028-08-31', anoAgricola: 2027, codigoIntegracao: '', dolar: 'DOLAR', valor: null }
+    { codigo: 9,  nome: '24/25', descricao: '2024/2025', apelido: '2024', inicio: '2024-09-01', fim: '2025-02-28', anoAgricola: 2024, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 10, nome: '25/26', descricao: '2025/2026', apelido: '2025', inicio: '2025-09-01', fim: '2026-02-28', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 12, nome: '26/26', descricao: '2026/2026', apelido: '2026', inicio: '2026-03-01', fim: '2026-08-31', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 11, nome: '26/27', descricao: '2026/2027', apelido: '2026', inicio: '2026-09-01', fim: '2027-02-28', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 13, nome: '27/27', descricao: '2027/2027', apelido: '2027', inicio: '2027-03-01', fim: '2027-08-31', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 14, nome: '27/28', descricao: '2027/2028', apelido: '2027', inicio: '2027-09-01', fim: '2028-02-29', anoAgricola: 2027, codigoIntegracao: '', dolar: 'DOLAR', valor: null }
   ],
   // Nível Empresa (09/11/2026): só para clientes organizados em várias empresas. Os clientes de teste não têm esse
   // nível, então ele fica escondido no protótipo (filtros, colunas, modal Criar Plano, trilha, agrupamentos). Por
@@ -5219,9 +5256,14 @@ window.DADOS = {
   // Esperança (18/11/2026): talhões sem nenhum polígono; Vale Verde (ex-Bela Vista, 23/11/2026): sem nenhum talhão (exemplos de Cadastros › Talhões)
   fazendas: ['São José', 'Boa Vista', 'Santa Clara', 'Primavera', 'Esperança', 'Vale Verde'],
   // Região de cada fazenda (11/11/2026, exemplo): o ciclo da variedade muda com a região (Cadastros › Culturas e variedades)
-  regiaoFazenda: { 'São José': 'Norte', 'Boa Vista': 'Norte', 'Santa Clara': 'Leste', 'Primavera': 'Sul', 'Esperança': 'Norte', 'Vale Verde': 'Norte' },
+  // 24/11/2026: no ERP, Região Gerencial ligada à fazenda; sem ela, vale a do aglomerado (regiaoAglomerado). Esperança e
+  // Vale Verde não têm região própria: ficam com a do Aglomerado Oeste
+  regiaoFazenda: { 'São José': 'Norte', 'Boa Vista': 'Norte', 'Santa Clara': 'Leste', 'Primavera': 'Sul' },
+  regiaoAglomerado: { 'Aglomerado Oeste': 'Norte' },
   // Ciclo por região (exemplo): o ciclo da variedade (Norte) mais estes dias. Ajuste à vontade
   ajusteCicloRegiao: { Norte: 0, Leste: 4, Sul: 8 },
+  // Ciclo por safra (24/11/2026, exemplo): no ERP o ciclo é cadastrado por safra, região e variedade. Dias a somar na safra
+  ajusteCicloSafra: { '24/25': -3, '25/26': -2 },
   // Fazendas de cada empresa (exemplo, para o Painel da Visão Geral: "Sem plano" e área total). Ajuste à vontade.
   fazendasPorEmpresa: {
     'Empresa A': ['São José', 'Santa Clara'],
@@ -5887,12 +5929,30 @@ window.DADOS = {
  * Cálculos e formatação usados por várias telas.
  */
 window.Util = {
-  // Ciclo da variedade (dias) na região da fazenda (11/11/2026; DECISOES 4.3): o ciclo do cadastro (Norte) mais o ajuste da
-  // região (DADOS.regiaoFazenda e DADOS.ajusteCicloRegiao). Sem ciclo no cadastro: null. Sem fazenda: o ciclo do cadastro
-  ajusteCicloFazenda(fazenda) { return (DADOS.ajusteCicloRegiao || {})[(DADOS.regiaoFazenda || {})[fazenda]] || 0; },
-  cicloVariedade(v, fazenda) {
+  // Região Gerencial da fazenda (24/11/2026; no ERP Compass): a ligada à fazenda; sem ela, a do aglomerado da fazenda
+  regiaoDaFazenda(fazenda) {
+    const aglomerado = ((DADOS.filialAglomerado || {})[fazenda] || {}).aglomerado;
+    return (DADOS.regiaoFazenda || {})[fazenda] || (DADOS.regiaoAglomerado || {})[aglomerado] || '';
+  },
+  // Ajuste do exemplo para a região da fazenda (usado ao informar o ciclo no painel do talhão)
+  ajusteCicloFazenda(fazenda) { return (DADOS.ajusteCicloRegiao || {})[Util.regiaoDaFazenda(fazenda)] || 0; },
+  // Regiões Gerenciais em uso (das fazendas e dos aglomerados), em ordem alfabética
+  regioes() {
+    return [...new Set([...Object.values(DADOS.regiaoFazenda || {}), ...Object.values(DADOS.regiaoAglomerado || {})])]
+      .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  },
+  // Ciclo da variedade (dias) na região e na safra (no ERP: Safra · Região Gerencial · Variedade → Ciclo). No exemplo, o
+  // ciclo do cadastro mais os ajustes da região (DADOS.ajusteCicloRegiao) e da safra (DADOS.ajusteCicloSafra)
+  cicloNaRegiao(v, regiao, safra) {
     if (!v || v.ciclo === null || v.ciclo === undefined || v.ciclo === '') return null;
-    return v.ciclo + Util.ajusteCicloFazenda(fazenda);
+    return v.ciclo + ((DADOS.ajusteCicloRegiao || {})[regiao] || 0) + ((safra && (DADOS.ajusteCicloSafra || {})[safra]) || 0);
+  },
+  // Ciclo da variedade na fazenda: pela Região Gerencial dela. Fazenda sem região (nem pelo aglomerado): sem ciclo ("—";
+  // sem previsão de colheita). Sem fazenda: o ciclo do cadastro
+  cicloVariedade(v, fazenda, safra) {
+    if (!fazenda) return Util.cicloNaRegiao(v, '', safra);
+    const regiao = Util.regiaoDaFazenda(fazenda);
+    return regiao ? Util.cicloNaRegiao(v, regiao, safra) : null;
   },
   // Nível Empresa à mostra? (DADOS.usaEmpresa; escondido no protótipo desde 09/11/2026)
   comEmpresa() { return DADOS.usaEmpresa !== false; },
@@ -5962,7 +6022,10 @@ window.Util = {
     const [a, b] = String(nome).split('/').map((x) => 2000 + Number(x));
     if (!Number.isFinite(a)) return { nome, anoAgricola: null };
     const ano = a === b ? a - 1 : a;
-    return { nome, descricao: a === b ? `${a}/${a}` : `${a}/${a + 1}`, apelido: String(a), inicio: `${ano}-09-01`, fim: `${ano + 1}-08-31`, anoAgricola: ano };
+    // 24/11/2026: sem sobreposição: safra de 01/09 ao fim de fevereiro; safrinha de 01/03 a 31/08
+    const fimFev = (y) => `${y}-02-${(y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28}`;
+    return { nome, descricao: a === b ? `${a}/${a}` : `${a}/${a + 1}`, apelido: String(a),
+      inicio: a === b ? `${a}-03-01` : `${a}-09-01`, fim: a === b ? `${a}-08-31` : fimFev(a + 1), anoAgricola: ano };
   },
 
   anoAgricola(safra) {
@@ -8714,8 +8777,8 @@ window.Telas.calendario = (function () {
     return DADOS.variedades.find((v) => v.nome === nome) || null;
   }
   // Fazenda do plano do contexto (para o ciclo da variedade na região; 11/11/2026)
-  let fazendaCtx = null;
-  const cicloV = (v) => Util.cicloVariedade(v, fazendaCtx);
+  let fazendaCtx = null; let safraCtx = null;
+  const cicloV = (v) => Util.cicloVariedade(v, fazendaCtx, safraCtx); // 24/11/2026: ciclo da safra do plano
 
   // Dose: duas casas nos defensivos e no TSI; sem casas fixas na Fertilidade
   function textoDose(valor, grupo) {
@@ -8726,7 +8789,7 @@ window.Telas.calendario = (function () {
   // ----- Itens do calendário: uma operação de qualquer grupo, ou a colheita (prevista pelo plantio) -----
   function itens(ctx) {
     const { plano, talhoes, estado } = ctx;
-    fazendaCtx = (plano && plano.fazenda) || null;
+    fazendaCtx = (plano && plano.fazenda) || null; safraCtx = (plano && plano.safra) || null;
     const filtro = (nome) => talhaoMarcado(estado, nome);
     const daFazenda = talhoes.filter((t) => filtro(t.nome));
     const area = (nomes) => daFazenda.filter((t) => nomes.includes(t.nome)).reduce((s, t) => s + t.area, 0);
@@ -9819,7 +9882,7 @@ window.Telas.calendarioAgricola = (function () {
         if (g.tipo === 'Colheita') {
           linhas.forEach((l, i) => {
             const va = DADOS.variedades.find((vv) => vv.nome === l.variedade);
-            const ciclo = Util.cicloVariedade(va, p.fazenda);
+            const ciclo = Util.cicloVariedade(va, p.fazenda, p.safra);
             if (!l.data || !ciclo) return;
             estender(somaDias(l.data, ciclo), somaDias(l.data, ciclo + prazo - 1));
             area += Planos.areaLinhaPlantio(linhas, i, t.area) || 0;
@@ -10273,7 +10336,7 @@ window.Telas.gestaoLavoura = (function () {
           ls.forEach((l, i) => {
             if (!l.variedade) return;
             const dataPl = l.data || base(t.nome);
-            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === l.variedade), p.fazenda);
+            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === l.variedade), p.fazenda, p.safra);
             const data = g.tipo === 'Sementes' ? dataPl : dataPl && ciclo ? somaDias(dataPl, ciclo) : null;
             if (data) porData.set(data, (porData.get(data) || 0) + (Planos.areaLinhaPlantio(ls, i, t.area) ?? t.area));
           });
@@ -11607,7 +11670,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
         // primeira variedade; sem ciclo, "—"
         const gColheita = grupos.find((g) => g.tipo === 'Colheita');
         const opColheita = gColheita && gColheita.operacoes[0];
-        const cicloColheita = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda);
+        const cicloColheita = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda, p.safra);
         let dataColheita = null;
         if (opColheita && cicloColheita) {
           const planejado = somaDias(base, cicloColheita);
@@ -11623,7 +11686,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
           if (g.tipo === 'Sementes') { if (op === plantio) aplic[op.nome] = dataPlantio; return; }
           let planejado;
           if (g.tipo === 'Colheita') {
-            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda);
+            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedades[0]), p.fazenda, p.safra);
             if (op !== g.operacoes[0] || !ciclo) return;
             planejado = somaDias(base, ciclo);
           } else {
@@ -13750,7 +13813,7 @@ window.Telas.acompanhamentoOperacional = (function () {
             planejado = base; i = iT;
           } else if (g.tipo === 'Colheita') {
             const variedade = plantio ? (Planos.linhasPlantio(plantio, t.nome).find((l) => l.variedade) || {}).variedade : null;
-            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedade), p.fazenda);
+            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedade), p.fazenda, p.safra);
             if (op !== g.operacoes[0] || !base || !ciclo) return;
             planejado = MA().somaDias(base, ciclo); i = iT * 3 + 2;
           } else {
@@ -15007,7 +15070,7 @@ window.Telas.indicadores = (function () {
         if (!l.variedade) return null;
         const v = DADOS.variedades.find((x) => x.nome === l.variedade);
         const area = Planos.areaLinhaPlantio(linhas, i, t.area) || 0;
-        return { variedade: l.variedade, area, plantio: l.data || null, colheita: l.data && Util.cicloVariedade(v, ctx.plano.fazenda) ? somaDias(l.data, Util.cicloVariedade(v, ctx.plano.fazenda)) : null };
+        return { variedade: l.variedade, area, plantio: l.data || null, colheita: l.data && Util.cicloVariedade(v, ctx.plano.fazenda, ctx.plano.safra) ? somaDias(l.data, Util.cicloVariedade(v, ctx.plano.fazenda, ctx.plano.safra)) : null };
       }).filter(Boolean);
     });
   }
@@ -19091,7 +19154,7 @@ window.Telas.planoOperacoes = (function () {
     const n = Util.numero(valor);
     if (!v || !n || n <= 0) return;
     // O ciclo informado é o da região desta fazenda: o cadastro guarda o ciclo base (sem o ajuste da região)
-    v.ciclo = Math.round(n) - Util.ajusteCicloFazenda(plano.fazenda);
+    v.ciclo = Math.round(n) - Util.ajusteCicloFazenda(plano.fazenda) - ((DADOS.ajusteCicloSafra || {})[plano.safra] || 0);
     alterou(); marcarSalvoPainel(); desenharMantendoFoco(`#pt-data-${vi}`);
     Aviso.mostrar(`Ciclo de ${esc(v.nome)}: ${cicloV(v)} dias`);
   }
@@ -19568,7 +19631,7 @@ window.Telas.planoOperacoes = (function () {
   const bags = (sementes) => umaCasa(sementes / embalagem().sementes);
 
   // Ciclo da variedade na região da fazenda do plano (11/11/2026)
-  const cicloV = (v) => Util.cicloVariedade(v, plano && plano.fazenda);
+  const cicloV = (v) => Util.cicloVariedade(v, plano && plano.fazenda, plano && plano.safra); // 24/11/2026: ciclo da safra do plano
   // População recomendada da variedade: saiu de todo o produto em 11/11/2026 (sem o "Ex.: 63" no campo vazio e sem o
   // alerta "Fora da população recomendada")
 
@@ -21149,7 +21212,7 @@ window.Telas.cadastros = (function () {
   const GUIAS = [
     ['safras', 'Safras', 'Consulte as safras cadastradas no ERP Compass.'],
     ['talhoes', 'Mapa de talhões', 'Visualize os talhões do ERP Compass por fazenda e desenhe, importe ou edite seus limites no mapa.'],
-    ['culturas', 'Culturas e variedades', 'Consulte as culturas e as variedades cadastradas no ERP Compass.'],
+    ['culturas', 'Culturas', 'Consulte as informações das culturas cadastradas no ERP Compass.'], // 24/11/2026: guias Variedades · Ciclos (antes, 23/11/2026: "Consulte as culturas, variedades e híbridos cadastrados no ERP Compass.")
     ['operacoes', 'Tarefas', 'Consulte os grupos de tarefa e as tarefas cadastradas no ERP Compass.']
   ];
   // Nome de cada página no menu (17/11/2026): a trilha acima do título usa o nome idêntico ao do menu
@@ -21159,7 +21222,7 @@ window.Telas.cadastros = (function () {
   // 19/11/2026: na Primavera, só o T01 começa com polígono (arquivos de teste em geometria/)
   const SEM_GEOMETRIA = { 'São José': ['T04', 'T07', 'T10', 'T12'], 'Primavera': ['T02', 'T03', 'T04', 'T05', 'T06'] };
 
-  const ui = { guia: 'safras', fazenda: null, talhao: null, selecionados: new Set(), filtroGeo: 'todos', listaRecolhida: false, culturasRecolhida: false, opsRecolhida: false, busca: '', buscaPonto: null, semAviso: new Set(), cultura: 'Soja', culturaOp: 'Soja', salvoEm: '',
+  const ui = { guia: 'safras', fazenda: null, talhao: null, selecionados: new Set(), filtroGeo: 'todos', listaRecolhida: false, culturasRecolhida: false, opsRecolhida: false, busca: '', buscaPonto: null, semAviso: new Set(), cultura: null /* 24/11/2026: abre na primeira cultura em ordem alfabética (preparar) */, culturaOp: null /* também em Tarefas */, safraCiclo: null, guiaCultura: 'variedades', filtroCiclo: { variedade: 'todos', regiao: 'todos' }, salvoEm: '',
     filtro: { empresa: '', filial: '', aglomerado: '' } };
   let conteudo = null; let mapa = null; let camadas = {};
   // Polígono em desenho ou edição: { talhao, modo: 'desenhar' | 'editar', novo, camada }
@@ -21176,7 +21239,8 @@ window.Telas.cadastros = (function () {
     if (!DADOS.cadastroCulturas) {
       const unidade = (c) => { const u = (DADOS.comercializacao[c] || {}).unidade; return u ? `${u}/ha` : ''; };
       DADOS.cadastroCulturas = ['Soja', 'Milho', 'Algodão', 'Sorgo', 'Milheto', 'Plantas de cobertura', 'Braquiária']
-        .map((nome) => ({ nome, atividade: 'Agricultura', unidade: unidade(nome) }));
+        .map((nome) => ({ nome, atividade: 'Agricultura', unidade: unidade(nome) }))
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); // 23/11/2026: culturas em ordem alfabética
     }
     const vis = fazendasFiltradas();
     // 23/11/2026: abre na primeira fazenda em ordem alfabética (antes, na Primavera); se a fazenda deixar de caber nos
@@ -21240,7 +21304,9 @@ window.Telas.cadastros = (function () {
     raiz.addEventListener('click', aoClicar);
     raiz.addEventListener('change', aoMudar);
     // Filtro Talhão (23/11/2026): Pesquisar filtra as opções sem redesenhar; abrir e fechar a caixa fica guardado
-    raiz.addEventListener('input', (e) => { if (e.target.dataset.campo === 'cal-busca') Telas.calendario.aoDigitar(e, { estado: caixaFiltro }); });
+    raiz.addEventListener('input', (e) => {
+      if (e.target.dataset.campo === 'cal-busca') Telas.calendario.aoDigitar(e, { estado: caixaFiltro });
+    });
     raiz.addEventListener('toggle', (e) => {
       if (!e.target.matches || !e.target.matches('.cal-filtro')) return;
       if (e.target.open) caixaFiltro.filtroAberto = e.target.dataset.filtro;
@@ -21346,6 +21412,12 @@ window.Telas.cadastros = (function () {
     const area = ts.reduce((s, t) => s + t.area, 0);
     return `${filtrosNiveis()}
       <section class="cartao cad-geo ${ui.listaRecolhida ? 'cad-geo--recolhida' : ''}" aria-label="Talhões e mapa da fazenda ${esc(f)}">
+        <!-- 24/11/2026: recolhida, a lista vira uma faixa com o » e o título TALHÕES na vertical (como em Culturas) -->
+        <aside class="cad-geo__faixa" ${ui.listaRecolhida ? '' : 'hidden'}>
+          <button class="botao-icone cad-geo__mostrar" type="button" data-acao="alternar-lista" aria-controls="cad-geo-lista" aria-expanded="false"
+                  title="Mostrar lista" aria-label="Mostrar lista de talhões">${Icones.expandir}</button>
+          <span class="cad-culturas__rotulo-vertical">TALHÕES</span>
+        </aside>
         <aside class="cad-geo__lista" id="cad-geo-lista" ${ui.listaRecolhida ? 'hidden' : ''}>
           <header class="cad-geo__topo">
             <div class="cad-geo__titulo-linha">
@@ -21371,9 +21443,6 @@ window.Telas.cadastros = (function () {
         </aside>
         <div class="cad-geo__mapa">
           <div class="cad-geo__acoes">
-            <!-- 16/11/2026: mesmo padrão do » Culturas -->
-            <button class="botao botao--secundario botao--p cad-mostrar-culturas cad-geo__alternar" type="button" data-acao="alternar-lista" aria-controls="cad-geo-lista" aria-expanded="false"
-                    title="Mostrar a lista de talhões" aria-label="Mostrar lista de talhões" ${ui.listaRecolhida ? '' : 'hidden'}>${Icones.expandir} Talhões</button>
               <form class="cad-busca" id="cad-busca" role="search" autocomplete="off" novalidate>
               <span class="cad-busca__lupa" aria-hidden="true">${Icones.busca}</span>
               <input class="cad-busca__campo" id="cad-busca-campo" type="text" value="${esc(ui.busca)}"
@@ -21629,8 +21698,8 @@ window.Telas.cadastros = (function () {
     if (!sec || !lista) return;
     sec.classList.toggle('cad-geo--recolhida', ui.listaRecolhida);
     lista.hidden = ui.listaRecolhida;
-    const mostrar = conteudo.querySelector('.cad-geo__acoes > .cad-geo__alternar');
-    if (mostrar) mostrar.hidden = !ui.listaRecolhida;
+    const faixa = conteudo.querySelector('.cad-geo__faixa'); const mostrar = faixa && faixa.querySelector('.cad-geo__mostrar');
+    if (faixa) faixa.hidden = !ui.listaRecolhida;
     if (!ui.listaRecolhida) ajustarTabela();
     (ui.listaRecolhida ? mostrar : lista.querySelector('.cad-geo__alternar'))?.focus();
     if (mapa) { mapa.invalidateSize({ pan: false }); if (!edicao) enquadrar(true); }
@@ -22368,6 +22437,7 @@ window.Telas.cadastros = (function () {
     // Data fim · Ano agrícola (o ano se repete em cada linha), todas com o mesmo texto; ordem de ordenarSafras
     const porNome = Object.fromEntries(DADOS.cadastroSafras.map((s) => [s.nome, s]));
     const data = (d) => (d ? Util.data(d) : '—');
+    // 24/11/2026: sem safras no ERP, "Nenhuma safra cadastrada" (como as outras telas sem dados)
     const linhas = Util.ordenarSafras(Object.keys(porNome)).map((n) => { const s = porNome[n]; return `<tr>
         <td>${esc(s.nome)}</td><td>${data(s.inicio)}</td><td>${data(s.fim)}</td><td>${esc(String(s.anoAgricola ?? '—'))}</td></tr>`; }).join('');
     return `
@@ -22376,10 +22446,10 @@ window.Telas.cadastros = (function () {
           <h2 class="cad-safras__titulo">Safras cadastradas</h2>
           <span class="cad-safras__etiqueta">Consulta · ${ERP}</span>
         </div>
-        <div class="tabela-rolagem"><table class="tabela">
+        ${linhas ? `<div class="tabela-rolagem"><table class="tabela">
           <thead><tr><th>Safra</th><th>Data início</th><th>Data fim</th><th>Ano agrícola</th></tr></thead>
           <tbody>${linhas}</tbody>
-        </table></div>
+        </table></div>` : `<div class="cad-vazio"><h3>Nenhuma safra cadastrada</h3><p>As safras são cadastradas no ${ERP}.</p></div>`}
       </section>`;
   }
 
@@ -22387,30 +22457,30 @@ window.Telas.cadastros = (function () {
   // Lista de culturas à esquerda (16/11/2026), usada em Culturas e variedades e em Operações: como a lista de operações
   // do plano, título "Cultura" com o botão de recolher (recolhida, fica só o botão de mostrar); culturas por atividade.
   // opcoes: { atual, acao (data-acao do item), sub(cultura) (texto embaixo do nome), recolhida, alternar (data-acao do botão) }
-  function listaCulturas({ atual, acao, sub, recolhida, alternar }) {
-    // Recolhida (16/11/2026): a lista some e o quadro da direita ocupa a largura toda; o botão "» Culturas" fica no
-    // cabeçalho do quadro, antes das setas (botaoMostrarCulturas)
-    if (recolhida) return '';
-    const itens = DADOS.atividades.map((a) => {
-      const cs = DADOS.cadastroCulturas.filter((x) => x.atividade === a);
-      return `<li class="cad-lista__grupo">${esc(a)}</li>${cs.map((x) => `<li><button class="cad-item ${x.nome === atual ? 'cad-item--ativo' : ''}" type="button" data-acao="${acao}" data-nome="${esc(x.nome)}">
-          <span>${esc(x.nome)}<span class="cad-item__sub">${sub(x)}</span></span></button></li>`).join('') || '<li class="cad-lista__vazio">Nenhuma cultura cadastrada</li>'}`;
-    }).join('');
+  function listaCulturas({ atual, acao, sub, recolhida, alternar, titulo = 'Cultura' }) {
+    // Recolhida (24/11/2026): faixa estreita, da altura do quadro, com o » no topo e o título escrito na vertical,
+    // centralizado na faixa (sem as culturas; a troca é pelas setas ‹ › ou abrindo a lista)
+    if (recolhida) {
+      return `<aside class="cartao cad-culturas cad-culturas--faixa" aria-label="${esc(titulo)}">
+          <button class="botao-icone" type="button" data-acao="${alternar}" title="Mostrar lista" aria-label="Mostrar lista de culturas">${Icones.expandir}</button>
+          <span class="cad-culturas__rotulo-vertical">${esc(titulo.toUpperCase())}</span>
+        </aside>`;
+    }
+    const itens = DADOS.cadastroCulturas.map((x) => `<li><button class="cad-item ${x.nome === atual ? 'cad-item--ativo' : ''}" type="button" data-acao="${acao}" data-nome="${esc(x.nome)}">
+          <span>${esc(x.nome)}${sub ? `<span class="cad-item__sub">${sub(x)}</span>` : ''}</span></button></li>`).join('') || '<li class="cad-lista__vazio">Nenhuma cultura cadastrada</li>';
     return `<aside class="cartao cad-culturas" aria-label="Culturas">
         <div class="ops-lista__topo cad-culturas__topo">
-          <h2 class="rotulo-secao">Cultura</h2>
+          <h2 class="rotulo-secao">${titulo}</h2>
           <button class="botao-icone" type="button" data-acao="${alternar}" title="Recolher lista" aria-label="Recolher lista de culturas">${Icones.recolher}</button>
         </div>
         <ul class="cad-lista">${itens}</ul>
       </aside>`;
   }
 
-  const botaoMostrarCulturas = (alternar) => `<button class="botao botao--secundario botao--p cad-mostrar-culturas" type="button" data-acao="${alternar}"
-      title="Mostrar a lista de culturas" aria-label="Mostrar lista de culturas">${Icones.expandir} Culturas</button>`;
-
   function guiaCulturas() {
     const c = DADOS.cadastroCulturas.find((x) => x.nome === ui.cultura);
-    const lista = listaCulturas({ atual: ui.cultura, acao: 'cultura', recolhida: ui.culturasRecolhida, alternar: 'alternar-culturas',
+    // 24/11/2026: título "Culturas"; embaixo do nome, o número de variedades ("6 variedades", "1 variedade", "0 variedades")
+    const lista = listaCulturas({ atual: ui.cultura, acao: 'cultura', recolhida: ui.culturasRecolhida, alternar: 'alternar-culturas', titulo: 'Culturas',
       sub: (x) => { const n = DADOS.variedades.filter((v) => v.cultura === x.nome).length; return `${n} ${n === 1 ? 'variedade' : 'variedades'}`; } });
     return `
       <div class="cad-duas ${ui.culturasRecolhida ? 'cad-duas--recolhida' : ''}">
@@ -22420,26 +22490,41 @@ window.Telas.cadastros = (function () {
   }
 
 
+  // Filtro Safra (24/11/2026): no ERP o ciclo é por safra, região e variedade. Abre na safra de hoje (início ≤ hoje ≤ fim;
+  // a primeira do cadastro), senão na mais recente; sem "Todas"
+  function safraCicloAtual() {
+    const nomes = Util.ordenarSafras(DADOS.cadastroSafras.map((s) => s.nome));
+    if (!nomes.includes(ui.safraCiclo)) {
+      const hoje = Util.hojeISO();
+      ui.safraCiclo = (DADOS.cadastroSafras.find((s) => s.inicio <= hoje && hoje <= s.fim) || {}).nome || nomes[0] || null; // ordenarSafras: mais recente primeiro
+    }
+    return { nomes, atual: ui.safraCiclo };
+  }
+  function filtroSafraCiclo() {
+    const { nomes, atual } = safraCicloAtual();
+    return `<div class="campo"><label class="campo__rotulo" for="cad-f-safra">Safra</label>
+        <select class="campo__controle" id="cad-f-safra" data-campo="safra-ciclo">
+          ${nomes.map((n) => `<option ${n === atual ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+        </select></div>`;
+  }
+
   function painelCultura(c) {
-    const vs = DADOS.variedades.filter((v) => v.cultura === c.nome);
+    const vs = DADOS.variedades.filter((v) => v.cultura === c.nome).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); // 23/11/2026: ordem alfabética
     return `
       <section class="cartao">
         <div class="cad-topo cad-topo--cultura">
-          ${ui.culturasRecolhida ? botaoMostrarCulturas('alternar-culturas') : ''}${navegacaoCulturas(c)}<h2 class="cad-topo__titulo">${esc(c.nome)}</h2>
+          ${navegacaoCulturas(c)}<h2 class="cad-topo__titulo">${esc(c.nome)}</h2>
+          <span class="cad-safras__etiqueta cad-topo__etiqueta">Consulta · ${ERP}</span>
         </div>
-        ${tabelaVariedades(c, vs)}
+        ${guiasCultura()}
+        <div class="cad-cultura__corpo">${ui.guiaCultura === 'ciclos' ? tabelaCiclos(c, vs) : listaVariedades(c, vs)}</div>
       </section>`;
   }
 
-  // Variedades (11/11/2026): só a tabela Variedade · Ciclo (dias), para consulta (sem inserir nem editar)
-  // Ciclo (dias) por fazenda (11/11/2026): o ciclo muda com a região da fazenda. Uma coluna por fazenda, com o nome
-  // ("Faz. Boa Vista") e, embaixo, a etiqueta da região ("Região Norte"), como o produto e o grupo de insumo no plano
-  const regiaoDe = (f) => (DADOS.regiaoFazenda || {})[f] || '';
-  const cicloNaFazenda = (v, f) => Util.cicloVariedade(v, f);
   // Setas ‹ › antes do nome da cultura (16/11/2026), como as de operação no plano: anterior e próxima na ordem da
-  // lista (Agricultura, Pecuária, Silvicultura); na primeira, ‹ fica apagada; na última, ›
+  // lista (ordem alfabética); na primeira, ‹ fica apagada; na última, ›
   function navegacaoCulturas(c, acao = 'cultura') {
-    const todas = DADOS.atividades.flatMap((a) => DADOS.cadastroCulturas.filter((x) => x.atividade === a));
+    const todas = DADOS.cadastroCulturas; // 24/11/2026: ordem alfabética, sem atividades
     const i = todas.indexOf(c);
     if (todas.length < 2) return '';
     const botao = (destino, sentido) => {
@@ -22452,14 +22537,63 @@ window.Telas.cadastros = (function () {
     return `<div class="op-navegacao">${botao(todas[i - 1], 'anterior')}${botao(todas[i + 1], 'proxima')}</div>`;
   }
 
-  function tabelaVariedades(c, vs) {
+  // Guias Variedades · Ciclos (24/11/2026). Fenologia e Pragas e doenças ficam para entregas posteriores
+  const GUIAS_CULTURA = [['variedades', 'Variedades'], ['ciclos', 'Ciclos']];
+  const guiasCultura = () => `<div class="cad-cult-guias" role="tablist" aria-label="Informações da cultura">${GUIAS_CULTURA.map(([id, nome]) =>
+    `<button class="cad-cult-guia ${ui.guiaCultura === id ? 'cad-cult-guia--ativa' : ''}" type="button" role="tab" aria-selected="${ui.guiaCultura === id}"
+      data-acao="guia-cultura" data-cguia="${id}">${nome}</button>`).join('')}</div>`;
+
+  // Variedades: só o nome, em ordem alfabética
+  function listaVariedades(c, vs) {
     if (!vs.length) return `<div class="cad-vazio"><h3>Nenhuma variedade de ${esc(c.nome)}</h3></div>`;
-    const fazendas = DADOS.fazendas;
-    return `<p class="cad-nota">Ciclo (dias) da semeadura à colheita por região.</p>
-      <div class="tabela-rolagem"><table class="tabela cad-ciclos">
-      <thead><tr><th>Variedade</th>${fazendas.map((f) => `<th class="tabela__numero cad-ciclos__fazenda"><span>Faz. ${esc(f)}</span>${
-        regiaoDe(f) ? `<span class="cal-etiqueta cad-regiao cad-regiao--${esc(Util.normalizar(regiaoDe(f)))}">Região ${esc(regiaoDe(f))}</span>` : ''}</th>`).join('')}</tr></thead>
-      <tbody>${vs.map((v) => `<tr><td>${esc(v.nome)}</td>${fazendas.map((f) => `<td class="tabela__numero">${cicloNaFazenda(v, f) ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return `<p class="cad-nota cad-nota--solta">Variedades cadastradas no ${ERP}.</p>
+      <div class="tabela-rolagem"><table class="tabela cad-variedades"><thead><tr><th>Variedade</th></tr></thead>
+      <tbody>${vs.map((v) => `<tr><td>${esc(v.nome)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  // Ciclos: filtros Safra · Variedade · Região e uma coluna por região, em ordem alfabética (no ERP, Safra · Região ·
+  // Variedade → Ciclo). Variedade mostra e esconde as linhas; Região, as colunas (24/11/2026). A região é ligada à fazenda
+  // (ou, sem ela, ao aglomerado: Util.regiaoDaFazenda); aqui o ciclo é o da região, sem as fazendas
+  const regioesCiclo = () => Util.regioes();
+  const estCiclo = () => ({ ...caixaFiltro, ...ui.filtroCiclo });
+  function tabelaCiclos(c, vs) {
+    if (!vs.length) return `<div class="cad-vazio"><h3>Nenhuma variedade de ${esc(c.nome)}</h3></div>`;
+    const todas = regioesCiclo(); const est = estCiclo(); const marcado = Telas.calendario.marcado;
+    const regioes = todas.filter((r) => marcado(est, 'regiao', r));
+    const linhas = vs.filter((v) => marcado(est, 'variedade', v.nome));
+    const ciclo = (v, r) => Util.cicloNaRegiao(v, r, ui.safraCiclo);
+    const semCiclo = linhas.some((v) => regioes.some((r) => ciclo(v, r) === null));
+    const caixa = (chave, opcoes, textos, rotulo) => `<div class="campo"><span class="campo__rotulo">${rotulo}</span>
+        ${Telas.calendario.filtroCaixa(est, chave, opcoes, textos, rotulo)}</div>`;
+    const filtros = `<div class="cad-ciclos__barra">
+        ${filtroSafraCiclo()}
+        ${caixa('variedade', vs.map((v) => ({ valor: v.nome, nome: v.nome })), ['Todas', 'Nenhuma', 'variedades'], 'Variedade')}
+        ${caixa('regiao', todas.map((r) => ({ valor: r, nome: r })), ['Todas', 'Nenhuma', 'regiões'], 'Região')}
+        <button class="botao botao--secundario bf__botao cad-ciclos__limpar" type="button" data-acao="limpar-ciclos"
+                title="Limpar filtros" aria-label="Limpar filtros">${Icones.limpar}<span class="bf__texto">Limpar filtros</span></button>
+      </div>`;
+    const corpo = !linhas.length || !regioes.length
+      ? '<p class="cad-ciclos__nada">Nenhuma informação com esses filtros.</p>'
+      : `<div class="tabela-rolagem"><table class="tabela cad-ciclos" style="min-width: ${240 + regioes.length * 120}px">
+      <thead><tr><th class="cad-ciclos__variedade">Variedade</th>${regioes.map((r) => `<th class="cad-ciclos__num">${esc(r)}</th>`).join('')}</tr></thead>
+      <tbody>${linhas.map((v) => `<tr><td>${esc(v.nome)}</td>${regioes.map((r) => `<td class="cad-ciclos__num">${ciclo(v, r) ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${semCiclo ? '<p class="cad-legenda">— Ciclo não informado.</p>' : ''}`;
+    return `${filtros}<p class="cad-nota cad-nota--solta">O ciclo da variedade é cadastrado por safra e região no ${ERP}.</p>${corpo}`;
+  }
+  // Marcar ou desmarcar Variedade ou Região: guarda os marcados ('todos' quando estão todos) e redesenha com a caixa aberta
+  function aoMarcarCiclo(el) {
+    const chave = el.dataset.filtro;
+    const valores = chave === 'regiao' ? regioesCiclo()
+      : DADOS.variedades.filter((v) => v.cultura === ui.cultura).map((v) => v.nome);
+    const atual = ui.filtroCiclo[chave];
+    let marcados = atual === 'todos' ? [...valores] : [...atual];
+    if (el.value === 'todos') marcados = el.checked ? [...valores] : [];
+    else if (el.checked) marcados.push(el.value);
+    else marcados = marcados.filter((n) => n !== el.value);
+    marcados = valores.filter((v) => marcados.includes(v));
+    ui.filtroCiclo[chave] = marcados.length === valores.length ? 'todos' : marcados;
+    caixaFiltro.filtroAberto = chave; redesenhar();
+    conteudo.querySelector(`.cal-filtro[data-filtro="${chave}"] input[value="${CSS.escape(el.value)}"]`)?.focus();
   }
 
   // ===== Operações (grupo de operação › operação), por cultura: só consulta =====
@@ -22468,12 +22602,13 @@ window.Telas.cadastros = (function () {
   // e as operações com o DAP padrão. Grupos e operações vêm do ERP Compass; aqui só se escolhem o Tipo e o DAP padrão,
   // que valem para os planos criados depois pelo "Usar operações cadastradas no ERP Compass" (planos já criados não mudam)
   const TIPOS_CADASTRO = ['Plantio', 'Aplicação de insumos', 'Operação de campo', 'Colheita'];
+  const TIPOS_UNICOS = ['Plantio', 'Colheita']; // um grupo só de cada, por cultura
   // Tipo mostrado a partir do tipo do modelo: Sementes = Plantio; Defensivos e Fertilidade = Aplicação de insumos
   const tipoMostrado = (t) => ({ Sementes: 'Plantio', Defensivos: 'Aplicação de insumos', Fertilidade: 'Aplicação de insumos' }[t] || t);
   function guiaOperacoes() {
     if (!DADOS.cadastroCulturas.some((c) => c.nome === ui.culturaOp)) ui.culturaOp = (DADOS.cadastroCulturas[0] || {}).nome;
     const cultura = ui.culturaOp; const c = DADOS.cadastroCulturas.find((x) => x.nome === cultura); const grupos = modelo(cultura) || [];
-    const lista = listaCulturas({ atual: cultura, acao: 'cultura-op', recolhida: ui.opsRecolhida, alternar: 'alternar-ops',
+    const lista = listaCulturas({ atual: cultura, acao: 'cultura-op', recolhida: ui.opsRecolhida, alternar: 'alternar-ops', titulo: 'Culturas', // 24/11/2026: o mesmo padrão de Culturas
       sub: (x) => { const n = (modelo(x.nome) || []).length; return n ? `${n} ${n === 1 ? 'grupo de tarefa' : 'grupos de tarefa'}` : 'Nenhum grupo'; } });
     const corpo = !grupos.length
       ? `<div class="cad-vazio"><h3>Nenhum grupo de tarefa para ${esc(cultura || '')}</h3><p>Os grupos e as tarefas desta cultura são cadastrados no ${ERP}.</p></div>`
@@ -22483,22 +22618,30 @@ window.Telas.cadastros = (function () {
             <strong class="cad-grupo__nome">${esc(g.nome)}</strong>
             <label class="cad-grupo__tipo">Tipo
               <select class="campo__controle" data-campo="op-tipo" data-g="${gi}" aria-label="Tipo do grupo ${esc(g.nome)}">
-                ${TIPOS_CADASTRO.map((t) => `<option ${t === tipoMostrado(g.tipo) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+                ${TIPOS_CADASTRO.map((t) => {
+                  // 25/11/2026: só um grupo Plantio e só um grupo Colheita por cultura; a opção já usada em outro grupo fica apagada
+                  const dono = TIPOS_UNICOS.includes(t) && t !== tipoMostrado(g.tipo) && grupos.find((x) => tipoMostrado(x.tipo) === t);
+                  return `<option value="${t}" ${t === tipoMostrado(g.tipo) ? 'selected' : ''} ${dono ? 'disabled' : ''}>${t}${dono ? ` (já em ${esc(dono.nome)})` : ''}</option>`;
+                }).join('')}</select></label>
             <div class="cad-grupo__fim">${g.operacoes.length} ${g.operacoes.length === 1 ? 'tarefa' : 'tarefas'}</div>
           </div>
           ${g.operacoes.length ? `<table class="tabela tabela--compacta cad-ops">
             <thead><tr><th>Tarefa</th><th class="tabela__numero"><span class="titulo-dica" title="Dias após o plantio. Negativo = antes do plantio">DAP padrão</span></th></tr></thead>
             <tbody>${g.operacoes.map((o, oi) => `<tr>
               <td>${esc(o.nome)}</td>
-              <td class="tabela__numero"><input class="cad-campo cad-campo--num" data-campo="op-dap" data-g="${gi}" data-o="${oi}" inputmode="numeric" value="${o.dap ?? ''}"
-                placeholder="${g.tipo === 'Colheita' ? 'pelo ciclo' : '—'}" aria-label="DAP padrão de ${esc(o.nome)}"></td>
+              <td class="tabela__numero">${g.tipo === 'Colheita'
+                // 24/11/2026: na Colheita o DAP não se edita: é sempre a data de plantio + o ciclo da variedade
+                ? '<span class="cad-pelo-ciclo" title="Data de plantio + ciclo da variedade">pelo ciclo</span>'
+                : `<input class="cad-campo cad-campo--num" data-campo="op-dap" data-g="${gi}" data-o="${oi}" inputmode="numeric" value="${o.dap ?? ''}"
+                placeholder="—" aria-label="DAP padrão de ${esc(o.nome)}">`}</td>
             </tr>`).join('')}</tbody></table>` : '<p class="cad-nota">Nenhuma tarefa neste grupo.</p>'}
         </section>`).join('');
     return `
       <div class="cad-duas ${ui.opsRecolhida ? 'cad-duas--recolhida' : ''}">
         ${lista}
         <div class="cad-coluna"><section class="cartao cad-ops-quadro">
-          <div class="cad-topo cad-topo--cultura">${ui.opsRecolhida ? botaoMostrarCulturas('alternar-ops') : ''}${c ? navegacaoCulturas(c, 'cultura-op') : ''}<h2 class="cad-topo__titulo">${esc(cultura || '')}</h2></div>
+          <div class="cad-topo cad-topo--cultura">${c ? navegacaoCulturas(c, 'cultura-op') : ''}<h2 class="cad-topo__titulo">${esc(cultura || '')}</h2>
+            <span class="cad-safras__etiqueta cad-topo__etiqueta">Consulta · ${ERP}</span></div>
           ${grupos.length ? `<p class="cad-nota cad-nota--ops">Defina o tipo do grupo de tarefa e preencha o DAP de cada tarefa. As tarefas serão utilizadas no plano de safra da cultura.</p>` : ''}
           ${corpo}
         </section></div>
@@ -22529,6 +22672,7 @@ window.Telas.cadastros = (function () {
       // 23/11/2026: volta à abertura, na primeira fazenda em ordem alfabética, com os níveis dela
       'limpar-niveis'() { sairDaEdicao(); ui.filtro = { empresa: '', filial: '', aglomerado: '' }; ui.fazenda = null; ui.talhao = null; ui.selecionados.clear(); talhaoNenhum = false; caixaFiltro.busca = {}; preparar(); redesenhar({ enquadrar: true }); },
       cultura() {
+        if (ui.cultura !== alvo.dataset.nome) ui.filtroCiclo.variedade = 'todos';
         ui.cultura = alvo.dataset.nome; const seta = alvo.classList.contains('op-navegar') && alvo.querySelector('path')?.getAttribute('d');
         redesenhar();
         // pelas setas, o foco continua na mesma seta (ou na outra, se esta ficou apagada)
@@ -22540,6 +22684,9 @@ window.Telas.cadastros = (function () {
         if (seta) { const bs = [...conteudo.querySelectorAll('.cad-topo--cultura .op-navegar')]; (bs.find((b) => !b.disabled && b.querySelector('path')?.getAttribute('d') === seta) || bs.find((b) => !b.disabled))?.focus(); }
       },
       'alternar-ops'() { ui.opsRecolhida = !ui.opsRecolhida; redesenhar(); conteudo.querySelector('[data-acao="alternar-ops"]')?.focus(); },
+      // Limpar filtros dos Ciclos: safra de hoje, todas as variedades e regiões, sem pesquisa
+      'limpar-ciclos'() { ui.safraCiclo = null; ui.filtroCiclo = { variedade: 'todos', regiao: 'todos' }; caixaFiltro.busca = {}; caixaFiltro.filtroAberto = null; redesenhar(); },
+      'guia-cultura'() { ui.guiaCultura = alvo.dataset.cguia; redesenhar(); conteudo.querySelector(`[data-acao="guia-cultura"][data-cguia="${ui.guiaCultura}"]`)?.focus(); },
       'alternar-culturas'() { ui.culturasRecolhida = !ui.culturasRecolhida; redesenhar(); conteudo.querySelector('[data-acao="alternar-culturas"]')?.focus(); },
     };
     if (acoes[alvo.dataset.acao]) acoes[alvo.dataset.acao]();
@@ -22564,14 +22711,21 @@ window.Telas.cadastros = (function () {
       redesenhar({ enquadrar: true }); return;
     }
     if (c === 'cal-filtro' && el.dataset.filtro === 'talhao') { aoMarcarTalhao(el); return; }
+    if (c === 'cal-filtro' && (el.dataset.filtro === 'variedade' || el.dataset.filtro === 'regiao')) { aoMarcarCiclo(el); return; }
     if (c === 'cultura-op') { ui.culturaOp = el.value; redesenhar(); return; }
+    if (c === 'safra-ciclo') { ui.safraCiclo = el.value; redesenhar(); conteudo.querySelector('#cad-f-safra')?.focus(); return; }
     // DAP padrão da operação: número inteiro (negativo = antes do plantio); vazio, sem DAP. Reordena o grupo pelo DAP
     // Tipo do grupo (16/11/2026): Plantio = Sementes; Aplicação de insumos mantém Defensivos/Fertilidade quando já era um deles
     if (c === 'op-tipo') {
       const g = (modelo(ui.culturaOp) || [])[el.dataset.g]; if (!g) return;
       const v = el.value; if (v === tipoMostrado(g.tipo)) return;
+      const grupos = modelo(ui.culturaOp) || [];
+      const dono = TIPOS_UNICOS.includes(v) && grupos.find((x) => x !== g && tipoMostrado(x.tipo) === v);
+      if (dono) { el.value = tipoMostrado(g.tipo); Aviso.mostrar(`Só um grupo pode ser ${v}. O grupo ${dono.nome} já é ${v}.`); return; }
       g.tipo = v === 'Plantio' ? 'Sementes' : v;
-      salvo('Tipo salvo'); return;
+      salvo('Tipo salvo');
+      // redesenha: as opções apagadas dos outros grupos e o DAP "pelo ciclo" da Colheita mudam
+      redesenhar(); conteudo.querySelector(`[data-campo="op-tipo"][data-g="${el.dataset.g}"]`)?.focus(); return;
     }
     if (c === 'op-dap') {
       const g = (modelo(ui.culturaOp) || [])[el.dataset.g]; const o = g && g.operacoes[el.dataset.o]; if (!o) return;

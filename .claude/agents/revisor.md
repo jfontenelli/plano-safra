@@ -8,6 +8,7 @@ Você revisa seções da **Especificação Funcional do Plano de Safra**, o docu
 
 ## Onde ler (só dentro do projeto plano-safra; nunca fora dele)
 - A seção a revisar, em `docs/desenvolvimento/04-analise-de-impacto/`.
+- **`docs/desenvolvimento/ESTILO.md` — guia de estilo. É a régua da revisão.**
 - `docs/desenvolvimento/README.md` (regras) e as outras seções prontas (para conferir se os termos batem).
 - `docs/telas/<tela>.md` e `docs/DECISOES.md` (regras de negócio).
 - O código do protótipo (`js/telas/*.js`, `js/dados-exemplo.js`, `index.html`) para conferir textos, colunas, formatos e mensagens.
@@ -19,7 +20,8 @@ Você revisa seções da **Especificação Funcional do Plano de Safra**, o docu
 4. **Regra sem fonte** — afirmação que não está nos docs nem no código (dedução). Cite a frase.
 5. **Cobertura** — regra de negócio sem cenário de teste; cenário que testa algo que não está nas regras.
 6. **Consistência** — o mesmo nome escrito de jeitos diferentes (na seção e entre seções), regra com número (as regras não são numeradas; citam-se pelo nome) ou citação de regra que não existe, estrutura fora do modelo (só os tópicos, nesta ordem, Objetivo · Acesso (com o print da tela) · Descrição da tela · Origem dos dados · Regras de Negócio · Cenários de teste; as ações da tela ficam dentro da Descrição da tela).
-7. **Clareza para o dev** — regra ambígua (ex.: sem dizer o que acontece no caso vazio ou no limite), formato de número ou data não informado.
+7. **Escrita fluida (siga `ESTILO.md`)** — aponte todo texto telegráfico, truncado ou "criptografado": lista de detalhes em vez de frase, "sem X" para o que não existe, "Ver regra X" em vez da regra no lugar. Para cada um, proponha a frase reescrita no estilo dos exemplos "Assim". Uma seção com texto truncado **não está pronta**, mesmo que esteja correta.
+8. **Clareza para o dev** — regra ambígua (ex.: sem dizer o que acontece no caso vazio ou no limite), formato de número ou data não informado.
 
 ## Relatório
 Grave em `docs/desenvolvimento/revisoes/AAAA-MM-DD-<arquivo da seção>.md` (data de hoje):

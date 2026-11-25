@@ -28,8 +28,8 @@ window.Telas.calendario = (function () {
     return DADOS.variedades.find((v) => v.nome === nome) || null;
   }
   // Fazenda do plano do contexto (para o ciclo da variedade na região; 11/11/2026)
-  let fazendaCtx = null;
-  const cicloV = (v) => Util.cicloVariedade(v, fazendaCtx);
+  let fazendaCtx = null; let safraCtx = null;
+  const cicloV = (v) => Util.cicloVariedade(v, fazendaCtx, safraCtx); // 24/11/2026: ciclo da safra do plano
 
   // Dose: duas casas nos defensivos e no TSI; sem casas fixas na Fertilidade
   function textoDose(valor, grupo) {
@@ -40,7 +40,7 @@ window.Telas.calendario = (function () {
   // ----- Itens do calendário: uma operação de qualquer grupo, ou a colheita (prevista pelo plantio) -----
   function itens(ctx) {
     const { plano, talhoes, estado } = ctx;
-    fazendaCtx = (plano && plano.fazenda) || null;
+    fazendaCtx = (plano && plano.fazenda) || null; safraCtx = (plano && plano.safra) || null;
     const filtro = (nome) => talhaoMarcado(estado, nome);
     const daFazenda = talhoes.filter((t) => filtro(t.nome));
     const area = (nomes) => daFazenda.filter((t) => nomes.includes(t.nome)).reduce((s, t) => s + t.area, 0);

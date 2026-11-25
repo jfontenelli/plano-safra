@@ -11,18 +11,18 @@ window.DADOS = {
 
   // Listas do modal "Criar Plano de Safra". Safras novas criadas no modal entram aqui.
   safras:   ['24/25', '25/26'],
-  // Cadastro de safras (como no sistema). A safra começa em 01/09 de um ano e termina em 31/08 do ano seguinte;
-  // o Ano Agrícola ("Ano Saldo" no sistema) é o ano do início e junta as safras e safrinhas daquele ano.
-  // Safrinha ("27/27": plantio e colheita no mesmo ano) entra no ano agrícola anterior, junto com a safra 26/27,
-  // e tem as mesmas datas dela. Safra criada no modal (só com o nome) segue a mesma regra (Util.cadastroSafra).
+  // Cadastro de safras (como no sistema). As safras não se sobrepõem (24/11/2026, calendário de MT): a safra vai de
+  // 01/09 ao fim de fevereiro do ano seguinte (plantio da soja de set. a jan., colheita até fev.); a safrinha ("27/27"),
+  // de 01/03 a 31/08 (milho 2ª safra, colhido até agosto). O Ano Agrícola ("Ano Saldo" no sistema) é o ano do início
+  // da safra e junta a safra e a safrinha seguinte. Safra criada no modal (só com o nome) segue a mesma regra (Util.cadastroSafra).
   // dolar: moeda padrão da safra; valor: cotação padrão (vazio = não informado)
   cadastroSafras: [
-    { codigo: 9,  nome: '24/25', descricao: '2024/2025', apelido: '2024', inicio: '2024-09-01', fim: '2025-08-31', anoAgricola: 2024, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 10, nome: '25/26', descricao: '2025/2026', apelido: '2025', inicio: '2025-09-01', fim: '2026-08-31', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 12, nome: '26/26', descricao: '2026/2026', apelido: '2026', inicio: '2025-09-01', fim: '2026-08-31', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 11, nome: '26/27', descricao: '2026/2027', apelido: '2026', inicio: '2026-09-01', fim: '2027-08-31', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 13, nome: '27/27', descricao: '2027/2027', apelido: '2027', inicio: '2026-09-01', fim: '2027-08-31', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
-    { codigo: 14, nome: '27/28', descricao: '2027/2028', apelido: '2027', inicio: '2027-09-01', fim: '2028-08-31', anoAgricola: 2027, codigoIntegracao: '', dolar: 'DOLAR', valor: null }
+    { codigo: 9,  nome: '24/25', descricao: '2024/2025', apelido: '2024', inicio: '2024-09-01', fim: '2025-02-28', anoAgricola: 2024, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 10, nome: '25/26', descricao: '2025/2026', apelido: '2025', inicio: '2025-09-01', fim: '2026-02-28', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 12, nome: '26/26', descricao: '2026/2026', apelido: '2026', inicio: '2026-03-01', fim: '2026-08-31', anoAgricola: 2025, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 11, nome: '26/27', descricao: '2026/2027', apelido: '2026', inicio: '2026-09-01', fim: '2027-02-28', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 13, nome: '27/27', descricao: '2027/2027', apelido: '2027', inicio: '2027-03-01', fim: '2027-08-31', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
+    { codigo: 14, nome: '27/28', descricao: '2027/2028', apelido: '2027', inicio: '2027-09-01', fim: '2028-02-29', anoAgricola: 2027, codigoIntegracao: '', dolar: 'DOLAR', valor: null }
   ],
   // Nível Empresa (09/11/2026): só para clientes organizados em várias empresas. Os clientes de teste não têm esse
   // nível, então ele fica escondido no protótipo (filtros, colunas, modal Criar Plano, trilha, agrupamentos). Por
@@ -35,9 +35,14 @@ window.DADOS = {
   // Esperança (18/11/2026): talhões sem nenhum polígono; Vale Verde (ex-Bela Vista, 23/11/2026): sem nenhum talhão (exemplos de Cadastros › Talhões)
   fazendas: ['São José', 'Boa Vista', 'Santa Clara', 'Primavera', 'Esperança', 'Vale Verde'],
   // Região de cada fazenda (11/11/2026, exemplo): o ciclo da variedade muda com a região (Cadastros › Culturas e variedades)
-  regiaoFazenda: { 'São José': 'Norte', 'Boa Vista': 'Norte', 'Santa Clara': 'Leste', 'Primavera': 'Sul', 'Esperança': 'Norte', 'Vale Verde': 'Norte' },
+  // 24/11/2026: no ERP, Região Gerencial ligada à fazenda; sem ela, vale a do aglomerado (regiaoAglomerado). Esperança e
+  // Vale Verde não têm região própria: ficam com a do Aglomerado Oeste
+  regiaoFazenda: { 'São José': 'Norte', 'Boa Vista': 'Norte', 'Santa Clara': 'Leste', 'Primavera': 'Sul' },
+  regiaoAglomerado: { 'Aglomerado Oeste': 'Norte' },
   // Ciclo por região (exemplo): o ciclo da variedade (Norte) mais estes dias. Ajuste à vontade
   ajusteCicloRegiao: { Norte: 0, Leste: 4, Sul: 8 },
+  // Ciclo por safra (24/11/2026, exemplo): no ERP o ciclo é cadastrado por safra, região e variedade. Dias a somar na safra
+  ajusteCicloSafra: { '24/25': -3, '25/26': -2 },
   // Fazendas de cada empresa (exemplo, para o Painel da Visão Geral: "Sem plano" e área total). Ajuste à vontade.
   fazendasPorEmpresa: {
     'Empresa A': ['São José', 'Santa Clara'],

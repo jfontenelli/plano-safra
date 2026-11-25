@@ -62,7 +62,7 @@ window.Telas.calendarioAgricola = (function () {
         if (g.tipo === 'Colheita') {
           linhas.forEach((l, i) => {
             const va = DADOS.variedades.find((vv) => vv.nome === l.variedade);
-            const ciclo = Util.cicloVariedade(va, p.fazenda);
+            const ciclo = Util.cicloVariedade(va, p.fazenda, p.safra);
             if (!l.data || !ciclo) return;
             estender(somaDias(l.data, ciclo), somaDias(l.data, ciclo + prazo - 1));
             area += Planos.areaLinhaPlantio(linhas, i, t.area) || 0;

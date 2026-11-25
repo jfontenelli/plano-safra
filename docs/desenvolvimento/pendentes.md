@@ -24,3 +24,4 @@ Itens já decididos que vão para a seção de uma tela ainda não documentada. 
 | Plano de Safra › Plano aberto | Com o menu expandido, abrir um plano: o menu recolhe sozinho. Voltar à lista de planos: o menu volta expandido. | 4.0 Menu e navegação |
 | Plano de Safra › Plano aberto | Com o menu recolhido, abrir um plano e voltar à lista: o menu continua recolhido. | 4.0 Menu e navegação |
 | Plano de Safra › Plano aberto | Dentro do plano, expandir o menu e voltar à lista: o menu volta como estava antes de abrir o plano. | 4.0 Menu e navegação |
+| Plano de Safra (previsão de colheita) | Previsão de colheita em fazenda sem região gerencial: num plano com uma fazenda sem região gerencial própria, a colheita prevista é a data de plantio + o ciclo da variedade na região do aglomerado da fazenda. | 4.3 Culturas |

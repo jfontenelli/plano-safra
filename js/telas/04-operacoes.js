@@ -3199,7 +3199,7 @@ window.Telas.planoOperacoes = (function () {
     const n = Util.numero(valor);
     if (!v || !n || n <= 0) return;
     // O ciclo informado é o da região desta fazenda: o cadastro guarda o ciclo base (sem o ajuste da região)
-    v.ciclo = Math.round(n) - Util.ajusteCicloFazenda(plano.fazenda);
+    v.ciclo = Math.round(n) - Util.ajusteCicloFazenda(plano.fazenda) - ((DADOS.ajusteCicloSafra || {})[plano.safra] || 0);
     alterou(); marcarSalvoPainel(); desenharMantendoFoco(`#pt-data-${vi}`);
     Aviso.mostrar(`Ciclo de ${esc(v.nome)}: ${cicloV(v)} dias`);
   }
@@ -3676,7 +3676,7 @@ window.Telas.planoOperacoes = (function () {
   const bags = (sementes) => umaCasa(sementes / embalagem().sementes);
 
   // Ciclo da variedade na região da fazenda do plano (11/11/2026)
-  const cicloV = (v) => Util.cicloVariedade(v, plano && plano.fazenda);
+  const cicloV = (v) => Util.cicloVariedade(v, plano && plano.fazenda, plano && plano.safra); // 24/11/2026: ciclo da safra do plano
   // População recomendada da variedade: saiu de todo o produto em 11/11/2026 (sem o "Ex.: 63" no campo vazio e sem o
   // alerta "Fora da população recomendada")
 

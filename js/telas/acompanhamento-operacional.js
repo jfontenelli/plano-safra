@@ -164,7 +164,7 @@ window.Telas.acompanhamentoOperacional = (function () {
             planejado = base; i = iT;
           } else if (g.tipo === 'Colheita') {
             const variedade = plantio ? (Planos.linhasPlantio(plantio, t.nome).find((l) => l.variedade) || {}).variedade : null;
-            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedade), p.fazenda);
+            const ciclo = Util.cicloVariedade(DADOS.variedades.find((x) => x.nome === variedade), p.fazenda, p.safra);
             if (op !== g.operacoes[0] || !base || !ciclo) return;
             planejado = MA().somaDias(base, ciclo); i = iT * 3 + 2;
           } else {
