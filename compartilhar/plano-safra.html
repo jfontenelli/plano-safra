@@ -3697,6 +3697,7 @@ html[data-tema="escuro"] .val-grupo__icone--campo, html[data-tema="escuro"] .val
 .ind-secao__titulo { margin: 0; font-size: 17px; font-weight: 700; color: var(--texto); }
 .ind-secao__sub { margin: 2px 0 0; font-size: 13px; color: var(--texto-suave); }
 .ind-exportar { margin-left: auto; }
+.ind-secao__acoes { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .ind-vazio { margin: 8px 0; font-size: 14px; color: var(--texto-suave); }
 
 /* Gráfico de barras (uma série: área em ha). Cor da série validada para o claro e o escuro; barras finas com o topo
@@ -3759,7 +3760,8 @@ html[data-tema="escuro"] .ind-ponto--tratamento-de-semente { --c: #c98a63; }
 html[data-tema="escuro"] .ind-ponto--adjuvantes { --c: #ef7aa4; }
 html[data-tema="escuro"] .ind-ponto--biologicos { --c: #3fcfcb; }
 html[data-tema="escuro"] .ind-ponto--oleo { --c: #e2b93b; }
-.ind-tabela .titulo-coluna > span { max-width: none; white-space: nowrap; }
+/* 25/11/2026: com Volume em estoque e a ser comprado, os títulos quebram em duas linhas, para a tabela caber sem rolar */
+.ind-tabela .titulo-coluna > span { max-width: 110px; white-space: normal; }
 .ind-tabela th { vertical-align: middle; }
 @media (max-width: 900px) { .ind-cartoes { grid-template-columns: 1fr; } }
 
@@ -5053,6 +5055,38 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad[data-guia="culturas"] .cad-duas, .cad[data-guia="operacoes"] .cad-duas { min-height: max(420px, calc(100vh - 152px)); }
 .cad-pelo-ciclo { display: inline-block; padding-right: 12px; color: var(--texto-suave); font-style: italic; } /* 24/11/2026: DAP da Colheita, não editável */
 
+/* Operações › Calendário: faixa de filtros que recolhe (25/11/2026). Recolhida, uma linha com o resumo; aberta, as caixas
+   embaixo do título "Filtros". Fundo branco, como os outros botões */
+.os-cal .os-filtros { flex: none; padding: 0; }
+.os-filtros__cab { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 44px; padding: 8px 20px; border: 0;
+  border-radius: 12px; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.os-filtros__cab:hover { background: var(--superficie-2); }
+.os-filtros__cab:focus-visible { outline: 2px solid var(--verde-700); outline-offset: -2px; }
+.os-filtros__nome { display: inline-flex; flex: none; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.os-filtros__nome .icone { width: 18px; height: 18px; }
+.os-filtros__seta { display: inline-flex; transition: transform .15s; }
+.os-filtros__cab[aria-expanded="true"] .os-filtros__seta { transform: rotate(180deg); }
+.os-filtros__resumo { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: 0; padding: 0 0 0 16px;
+  border-left: 1px solid var(--borda); list-style: none; font-size: 14px; color: var(--texto); }
+.os-filtros__resumo li { padding: 0 14px; border-left: 1px solid var(--borda); white-space: nowrap; }
+.os-filtros__resumo li:first-child { padding-left: 0; border-left: 0; }
+.os-filtros__rotulo { color: var(--texto-suave); }
+.os-cal .os-filtros .filtros { margin: 0; padding: 4px 20px 12px; }
+@media (prefers-reduced-motion: reduce) { .os-filtros__seta { transition: none; } }
+
+/* Cabeçalho de Operações e Estoque mais baixo (25/11/2026): menos espaço entre título, subtítulo e guias */
+.ma-cabecalho.oa-cabecalho { gap: 4px; padding-top: 8px; }
+.ma-cabecalho .ma-guias { margin: 4px 0 10px; }
+/* Calendário (25/11/2026): faixa da legenda mais baixa e mais perto da tabela, para sobrar espaço ao calendário */
+.os-cal { gap: 8px; }
+.os-cal__corpo .os-cal__barra { margin-bottom: 0; padding-top: 8px; padding-bottom: 8px; }
+/* Calendário (25/11/2026): legenda e calendário em um cartão só; a legenda separada da tabela por uma linha */
+.os-cal__corpo { gap: 0; overflow: hidden; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); box-shadow: var(--sombra); }
+.os-cal__corpo .os-cal__barra { border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; box-shadow: none; }
+.os-cal__corpo .cal-mestab, .os-cal__corpo .cal-grade { border: 0; border-radius: 0; }
+/* Acompanhamento com uma guia interna só (25/11/2026: Visão Atual em rascunho): sem a barra de guias */
+.ao-subguias[hidden] { display: none; }
+
 </style>
 </head>
 <body>
@@ -5685,6 +5719,11 @@ window.DADOS = {
   // uma mistura das três situações: na safra 26/27, 6 com estoque suficiente, 2 com falta se o desvio continuar
   // (Áureo, Finale) e 1 com falta mesmo sem desvio (Elatus). Produto sem estoque aqui: estoque zero
   estoques: {
+    // Santa Clara (25/11/2026): para o Volume em estoque do Resumo › Produtos dos planos de exemplo; o resto sem estoque
+    'Santa Clara': {
+      'Calcário dolomítico PRNT 85%': 900, 'Connect': 400, 'Engeo Pleno': 150, 'Masterfix L Soja': 100,
+      'KCl 00-00-60': 60000, 'Ureia 45%': 40000, 'Roundup Original DI': 2400, 'Priori Xtra': 260, 'Fox Xpro': 120
+    },
     'Boa Vista': {
       // Soja 26/27
       'Priori Xtra': 400, 'Unizeb Gold': 3500, 'Assist': 1100, 'Elatus': 150, 'Premio': 200, 'Áureo': 420,
@@ -6178,6 +6217,8 @@ window.Icones = (function () {
     // Central de Operações: balão (justificativas)
     balao: svg('<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>'),
     funil: svg('<path d="M4 5h16l-6 8v5l-4 2v-7Z"/>'),
+    // Filtro do Calendário de Operações (25/11/2026): funil de topo arredondado, com a haste cortada em diagonal
+    filtro: svg('<path d="M5.6 4h12.8a1.5 1.5 0 0 1 1.1 2.5L14 12.6V18l-4 3v-8.4L4.5 6.5A1.5 1.5 0 0 1 5.6 4Z"/>'),
     baixar: svg('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/>'),
     alfinete: svg('<path d="M12 17v5"/><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3Z"/>'),
     // Geometria dos talhões (13/11/2026): importar arquivo (seta para cima), desenhar polígono e enquadrar a fazenda
@@ -7826,7 +7867,7 @@ window.Telas.primeiroUso = function () {
 /*
  * Tela 02 — Criar Plano de Safra (docs/telas/02-modal-criar-plano.md)
  * Desde 09/11/2026: ocupa a tela inteira e tem duas etapas, com o indicador "1 Definir o plano ── 2 Como iniciar".
- *  1. Definir o plano: informações gerais (Safra, Empresa (só com o nível Empresa), Atividade, Cultura) e uma fazenda,
+ *  1. Definir o plano: informações gerais (Safra, Empresa (só com o nível Empresa), Cultura) e uma fazenda,
  *     com a tabela de talhões (TabelaAreas: Área cadastrada e Área planejada, editável). Próximo →.
  *  2. Como iniciar: as opções do "Como deseja iniciar o plano?" (Telas.inicioPlano.embutir). ‹ Voltar e
  *     Começar o planejamento.
@@ -7841,7 +7882,8 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   const NOVA_SAFRA = '__nova-safra__';
   // Sem o nível Empresa (Util.comEmpresa, 09/11/2026), o campo Empresa não aparece: a lista de fazendas tem todas e
   // o plano fica com a empresa da sua fazenda (app.js, criarPlanos)
-  const GERAIS = ['safra', 'empresa', 'atividade', 'cultura'].filter((c) => c !== 'empresa' || Util.comEmpresa());
+  // 29/11/2026: sem o campo Atividade (o plano fica sempre em Agricultura, num campo escondido)
+  const GERAIS = ['safra', 'empresa', 'cultura'].filter((c) => c !== 'empresa' || Util.comEmpresa());
 
   let etapa = 1;
   let tentou = false; // os avisos de obrigatório só aparecem depois de tentar seguir
@@ -7876,8 +7918,8 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
           <p class="modal__subtitulo">Defina as informações gerais e selecione as áreas que farão parte do plano.</p>
 
           <h3 class="cp-secao">Informações gerais</h3>
-          <!-- Safra · (Empresa) · Atividade · Cultura · Fazenda numa linha; embaixo, só os talhões (09/11/2026) -->
-          <div class="cp-gerais ${Util.comEmpresa() ? 'cp-gerais--5' : ''}">
+          <!-- Safra · (Empresa) · Cultura · Fazenda numa linha; embaixo, só os talhões (09/11/2026; sem Atividade desde 29/11/2026) -->
+          <div class="cp-gerais ${Util.comEmpresa() ? '' : 'cp-gerais--3'}">
             <div class="campo">
               <label class="campo__rotulo" for="cp-safra">Safra ${asterisco()}</label>
               <select class="campo__controle" id="cp-safra" name="safra" required></select>
@@ -7885,7 +7927,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
             </div>
             ${Util.comEmpresa() ? campoLista('empresa', 'Empresa', 'Selecione', DADOS.empresas, [], inicial.empresa)
               : '<input type="hidden" name="empresa" value="">'}
-            ${campoLista('atividade', 'Atividade', 'Selecione', DADOS.atividades, DADOS.atividadesEmBreve, 'Agricultura')}
+            <input type="hidden" name="atividade" value="Agricultura">
             ${campoLista('cultura', 'Cultura', 'Selecione', DADOS.culturas)}
             <div class="campo">
               <label class="campo__rotulo" for="cp-fazenda">Fazenda ${asterisco()}</label>
@@ -7928,7 +7970,8 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   let safraAnterior = '';
 
   // Lista de safras: as do cadastro ou, vindo da lista de planos, só as do Ano Agrícola do filtro (inicial.safras)
-  const listaSafras = inicial.safras ? [...inicial.safras] : DADOS.safras;
+  // 25/11/2026: sempre da mais recente para a mais antiga, como nos filtros
+  const listaSafras = Util.ordenarSafras(inicial.safras ? [...inicial.safras] : DADOS.safras);
   preencherSafras(inicial.safra && listaSafras.includes(inicial.safra) ? inicial.safra : '');
   preencherFazendas();
   desenharTalhoes();
@@ -8202,8 +8245,7 @@ window.Telas.painelPlanos = (function () {
   // diz qual.
   function safrasDoAno(f) {
     if (!f.anoAgricola) return {};
-    const lista = safras().filter((s) => String(Util.anoAgricola(s)) === f.anoAgricola)
-      .sort((a, b) => (cicloDoNome(a) === 'Safrinha') - (cicloDoNome(b) === 'Safrinha') || a.localeCompare(b));
+    const lista = Util.ordenarSafras(safras().filter((s) => String(Util.anoAgricola(s)) === f.anoAgricola));
     return { safras: lista, safra: f.safra && lista.includes(f.safra) ? f.safra : '' };
   }
 
@@ -8382,6 +8424,7 @@ window.Telas = window.Telas || {};
 window.Telas.listaPlanos = (function () {
   const esc = Util.escapar;
 
+  // 29/11/2026: sem a coluna Atividade (Atividade saiu de todo o protótipo; os planos ficam em Agricultura)
   // Filtros (04/11/2026, padronizados: js/barra-filtros.js): os seis filtros-base (Ano agrícola, Atividade produtiva,
   // Safra, Cultura, Empresa e Fazenda), compartilhados com as outras páginas, e o filtro de cada guia: Situação do plano
   // (Planos de Safra) e Status do plano (Histórico de versões, o status de cada versão). Caixas de várias escolhas;
@@ -8393,7 +8436,6 @@ window.Telas.listaPlanos = (function () {
   const filtros = { statusPlano: 'todos', status: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades'], 140],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
     ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
@@ -8512,7 +8554,7 @@ window.Telas.listaPlanos = (function () {
             <table class="tabela">
               <thead>
                 <tr>
-                  <th>Safra</th>${Util.comEmpresa() ? '<th>Empresa</th>' : ''}<th>Atividade</th><th>Cultura</th><th>Fazenda</th>
+                  <th>Safra</th>${Util.comEmpresa() ? '<th>Empresa</th>' : ''}<th>Cultura</th><th>Fazenda</th>
                   <th>Versão</th><th>Status</th><th>Última atualização</th><th>Atualizado por</th>
                 </tr>
               </thead>
@@ -8630,7 +8672,7 @@ window.Telas.listaPlanos = (function () {
   // "Histórico de versões" do menu ⋯: a guia Histórico, com os filtros naquele plano
   function verHistorico(p) {
     const conteudo = document.getElementById('conteudo');
-    Object.assign(filtros, { ano: [valorDe(p, 'ano')], atividade: p.atividade ? [p.atividade] : 'todos', safra: [p.safra],
+    Object.assign(filtros, { ano: [valorDe(p, 'ano')], atividade: 'todos', safra: [p.safra],
       cultura: [p.cultura], empresa: [p.empresa], fazenda: [p.fazenda], statusPlano: 'todos', status: 'todos' });
     FiltrosBase.gravar(filtros);
     trocarGuia(conteudo, 'historico');
@@ -8682,7 +8724,7 @@ window.Telas.listaPlanos = (function () {
     Modal.confirmar({
       titulo: 'Excluir plano?',
       texto: `<strong>${esc(p.cultura)} · Safra ${esc(p.safra)} · Fazenda ${esc(p.fazenda)}</strong><br>
-              As operações, recomendações e talhões planejados desse plano serão apagados. Essa ação não pode ser desfeita.`,
+              As tarefas, recomendações e talhões planejados desse plano serão apagados. Essa ação não pode ser desfeita.`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir plano', classe: 'perigo', acao: () => {
         DADOS.planos.splice(DADOS.planos.indexOf(p), 1);
         window.dispatchEvent(new HashChangeEvent('hashchange')); // redesenha a tela (lista ou primeiro uso)
@@ -8704,7 +8746,7 @@ window.Telas.listaPlanos = (function () {
     const versoes = versoesFiltradas();
     conteudo.querySelector('#lp-historico').innerHTML = versoes.length
       ? versoes.map(linhaVersao).join('')
-      : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 9 : 8}">Nenhuma versão encontrada com esses filtros.</td></tr>`;
+      : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 8 : 7}">Nenhuma versão encontrada com esses filtros.</td></tr>`;
     Telas.painelPlanos.atualizar(conteudo, paraPainel());
   }
 
@@ -8732,7 +8774,6 @@ window.Telas.listaPlanos = (function () {
           aria-label="Abrir plano ${esc(p.safra)} · ${esc(p.fazenda)}, versão ${esc(v.num)}">
         <td>${esc(p.safra)}</td>
         ${Util.comEmpresa() ? `<td>${esc(p.empresa)}</td>` : ''}
-        <td>${esc(p.atividade || '—')}</td>
         <td>${esc(p.cultura)}</td>
         <td>${esc(p.fazenda)}</td>
         <td>${esc(v.num)}</td>
@@ -8953,8 +8994,8 @@ window.Telas.calendario = (function () {
     const vazio = `
         <div class="resumo-vazio">
           <span class="resumo-vazio__icone" aria-hidden="true">${{ tabela: Icones.lista, infografico: Icones.grafico, produtos: Icones.caixa }[estado.visao]}</span>
-          <h3 class="resumo-vazio__titulo">Nenhuma operação planejada ainda</h3>
-          <p class="resumo-vazio__texto">${estado.visao === 'produtos' ? 'Os volumes de produtos aparecem aqui após o planejamento.' : 'As operações planejadas aparecem aqui com datas e doses por talhão.'}</p>
+          <h3 class="resumo-vazio__titulo">Nenhuma tarefa planejada ainda</h3>
+          <p class="resumo-vazio__texto">${estado.visao === 'produtos' ? 'Os volumes de produtos aparecem aqui após o planejamento.' : 'As tarefas planejadas aparecem aqui com datas e doses por talhão.'}</p>
           ${ctx.irParaPlanejamento ? `<button class="botao botao--primario" type="button" data-acao="cal-ir-planejamento">Ir para o Planejamento ${Icones.seta}</button>` : ''}
         </div>`;
     return `
@@ -8970,12 +9011,12 @@ window.Telas.calendario = (function () {
         ${!planejados.length || estado.visao === 'produtos' ? '' : `
           <div class="cartao filtros filtros--plano">
             <div class="campo">
-              <span class="campo__rotulo">Grupo de operação</span>
-              ${filtroCaixa(estado, 'grupo', opcoesGrupo(plano), ['Todos os grupos', 'Nenhum grupo', 'grupos'], 'Grupo de operação')}
+              <span class="campo__rotulo">Grupo de tarefa</span>
+              ${filtroCaixa(estado, 'grupo', opcoesGrupo(plano), ['Todos os grupos', 'Nenhum grupo', 'grupos'], 'Grupo de tarefa')}
             </div>
             <div class="campo">
-              <span class="campo__rotulo">Operação</span>
-              ${filtroCaixa(estado, 'operacao', opcoesOperacao(ctx), ['Todas as operações', 'Nenhuma operação', 'operações'], 'Operação')}
+              <span class="campo__rotulo">Tarefa</span>
+              ${filtroCaixa(estado, 'operacao', opcoesOperacao(ctx), ['Todas as tarefas', 'Nenhuma tarefa', 'tarefas'], 'Tarefa')}
             </div>
             <div class="campo">
               <span class="campo__rotulo">Talhão</span>
@@ -9074,7 +9115,7 @@ window.Telas.calendario = (function () {
   }
 
   function infografico(ctx, lista) {
-    if (!lista.length) return '<p class="cal-piv__nada">Nenhuma operação com os filtros escolhidos</p>';
+    if (!lista.length) return '<p class="cal-piv__nada">Nenhuma tarefa com os filtros escolhidos</p>';
     const cols = colunas(lista);
     return `
       <div class="cal-info" role="list" aria-label="Calendário por fase da cultura">
@@ -9091,7 +9132,7 @@ window.Telas.calendario = (function () {
               </header>
               <img class="cal-fase__desenho cal-fase__imagem" src="${imagem}" alt="">
               <div class="cal-fase__itens">${c.itens.map(cartao).join('')}</div>
-              <footer class="cal-fase__pe">${Icones.mapa}<span>${talhoes.size} ${talhoes.size === 1 ? 'talhão' : 'talhões'} · ${nOps} ${nOps === 1 ? 'operação' : 'operações'}</span></footer>
+              <footer class="cal-fase__pe">${Icones.mapa}<span>${talhoes.size} ${talhoes.size === 1 ? 'talhão' : 'talhões'} · ${nOps} ${nOps === 1 ? 'tarefa' : 'tarefas'}</span></footer>
             </section>`;
         }).join('')}
       </div>`;
@@ -9153,7 +9194,7 @@ window.Telas.calendario = (function () {
   const COLUNAS = [
     { id: 'dap', rotulo: 'DAP', largura: 64, nivel: 'op', classe: 'cal-piv__num' },
     { id: 'data', rotulo: 'Data prevista', largura: 120, nivel: 'op', classe: 'cal-piv__data' },
-    { id: 'op', rotulo: 'Operação', largura: 170, nivel: 'op', classe: 'cal-piv__nome' },
+    { id: 'op', rotulo: 'Tarefa', largura: 170, nivel: 'op', classe: 'cal-piv__nome' },
     { id: 'area', rotulo: 'Área (ha)', largura: 84, nivel: 'op', classe: 'cal-piv__area' },
     { id: 'prod', rotulo: 'Produto', largura: 150, nivel: 'linha', classe: 'cal-piv__produto' },
     // Consumo saiu em 09/11/2026 (pedido da usuária)
@@ -9190,7 +9231,7 @@ window.Telas.calendario = (function () {
       const vazia = !it.colheita && !it.talhoes.length;
       const subs = vazia ? [] : subLinhas(it, ctx);
       const n = Math.max(1, subs.length);
-      const nome = it.colheita ? 'Colheita' : it.op.nome || 'Sem operação';
+      const nome = it.colheita ? 'Colheita' : it.op.nome || 'Sem tarefa';
       const dap = it.aguardando ? 'pelo ciclo' : it.colheita && it.dapMax !== it.dap ? `${it.dap} a ${it.dapMax}` : it.dap ?? '—';
       const conteudoOp = {
         dap: () => dap,
@@ -9265,7 +9306,7 @@ window.Telas.calendario = (function () {
             ${cabecalho}
             ${colunasTalhao}
           </tr></thead>
-          ${linhas.length ? `<tbody>${linhas.join('')}</tbody>` : `<tbody><tr><td colspan="${COLUNAS.length + visiveis.length}" class="cal-piv__nada">Nenhuma operação com os filtros escolhidos</td></tr></tbody>`}
+          ${linhas.length ? `<tbody>${linhas.join('')}</tbody>` : `<tbody><tr><td colspan="${COLUNAS.length + visiveis.length}" class="cal-piv__nada">Nenhuma tarefa com os filtros escolhidos</td></tr></tbody>`}
         </table>
       </div>`;
   }
@@ -9316,7 +9357,7 @@ window.Telas.calendario = (function () {
       });
       porDia.forEach(({ talhoes, area }, inicio) => {
         saida.push({ it, inicio, fim: somaDias(inicio, Math.max(1, it.prazo || 1) - 1), talhoes, area,
-          nome: it.colheita ? 'Colheita' : it.op.nome || 'Sem operação', tipo: Util.normalizar(it.grupo.tipo || 'outro').replace(/\s+/g, '-') });
+          nome: it.colheita ? 'Colheita' : it.op.nome || 'Sem tarefa', tipo: Util.normalizar(it.grupo.tipo || 'outro').replace(/\s+/g, '-') });
       });
     });
     return saida.sort((a, b) => a.inicio.localeCompare(b.inicio) || lista.indexOf(a.it) - lista.indexOf(b.it));
@@ -9400,7 +9441,7 @@ window.Telas.calendario = (function () {
     let n = evs.length;
     do {
       n -= 1; evs[n].style.display = 'none';
-      mais.textContent = `+${plural(evs.length - n, 'operação', 'operações')}`;
+      mais.textContent = `+${plural(evs.length - n, 'tarefa', 'tarefas')}`;
     } while (n > 1 && dia.scrollHeight > dia.clientHeight);
   }
   function encaixarDias(todas) {
@@ -9446,20 +9487,20 @@ window.Telas.calendario = (function () {
   function listaDia(evs, iso, est) {
     const lista = doDia(evs, iso);
     return `
-      <h3 class="cal-painel__subtitulo">Operações do dia (${lista.length})</h3>
+      <h3 class="cal-painel__subtitulo">Tarefas do dia (${lista.length})</h3>
       ${lista.length ? `<ul class="cal-lista ${iso < hojeIso() ? 'cal-lista--passado' : ''}">${lista.map((ev) => `
         <li class="cal-lista__item" title="${esc(faixaDias(ev))}">
           <span class="cal-ponto cal-ponto--${ev.tipo}"></span>
           <span><strong class="cal-lista__nome">${esc(ev.nome)}</strong>
             <span class="cal-lista__info">${ev.local ? `${esc(ev.local)} · ` : ''}${Util.area(ev.area)} · ${plural(new Set(ev.talhoes).size, 'talhão', 'talhões')}</span>
             ${talhoesDaOp(ev, est)}</span>
-        </li>`).join('')}</ul>` : '<p class="cal-painel__vazio">Nenhuma operação neste dia.</p>'}`;
+        </li>`).join('')}</ul>` : '<p class="cal-painel__vazio">Nenhuma tarefa neste dia.</p>'}`;
   }
 
   function painelDia(evs, iso, est) {
     const d = dataDe(iso);
     return `
-      <aside class="cal-painel" aria-label="Operações de ${esc(tituloPeriodo('dia', iso))}">
+      <aside class="cal-painel" aria-label="Tarefas de ${esc(tituloPeriodo('dia', iso))}">
         <header class="cal-painel__cab">
           <div><h2 class="cal-painel__titulo">${tituloPeriodo('dia', iso)}</h2><p class="cal-painel__semana">${DIAS_SEMANA[d.getDay()]}${iso === hojeIso() ? ' · Hoje' : ''}</p></div>
           <button class="botao-icone" type="button" data-acao="cal-dia-fechar" aria-label="Fechar" title="Fechar">${Icones.fechar}</button>
@@ -9506,7 +9547,7 @@ window.Telas.calendario = (function () {
     const hoje = hojeIso();
     const dica = (l, s, c) => `${l.nome} · ${s.rotulo}: ${[...c.locais].map(([local, area]) => (local ? `${local}: ${Util.area(area)}` : Util.area(area))).join(' · ')}`;
     return `
-      ${!ordem.length ? '<p class="cal-painel__vazio">Nenhuma operação neste mês.</p>' : `
+      ${!ordem.length ? '<p class="cal-painel__vazio">Nenhuma tarefa neste mês.</p>' : `
       <div class="cal-mestab">
         <table class="cal-mestab__tabela">
           <thead><tr>${semanas.map((s) => `<th scope="col" class="${s.ate < hoje ? 'cal-mestab--passado' : ''}">
@@ -9560,7 +9601,7 @@ window.Telas.calendario = (function () {
       <div class="cal-mes ${aberto ? 'cal-mes--com-painel' : ''}">
         <div class="cal-mes__principal">
           ${filtros ? `<div class="cal-mes__filtros">${filtros}</div>` : ''}
-          ${semData ? `<p class="calendario__pendentes">${Icones.info}<span>${plural(semData, 'operação planejada fica', 'operações planejadas ficam')} fora do calendário: sem data de plantio nos talhões dela.</span></p>` : ''}
+          ${semData ? `<p class="calendario__pendentes">${Icones.info}<span>${plural(semData, 'tarefa planejada fica', 'tarefas planejadas ficam')} fora do calendário: sem data de plantio nos talhões dela.</span></p>` : ''}
           ${corpo}
           ${semRodape ? '' : rodapeArea(escala, ref, escala === 'dia' ? doDia(todos, ref) : doPeriodo)}
         </div>
@@ -9575,7 +9616,7 @@ window.Telas.calendario = (function () {
     const nome = escala === 'mes' ? tituloPeriodo('mes', ref).toLowerCase() : escala === 'semana' ? `a semana de ${tituloPeriodo('semana', ref)}` : tituloPeriodo('dia', ref);
     return `
       <p class="cal-rodape">${Icones.mapa}<span>Área operacional ${escala === 'mes' ? 'em' : escala === 'semana' ? 'n' : 'em'}${escala === 'semana' ? '' : ' '}${esc(nome)}:</span>
-        <strong>${Util.area(area)}</strong><span class="cal-rodape__ops">· ${plural(new Set(evs.map((ev) => ev.it)).size, 'operação', 'operações')}</span></p>`;
+        <strong>${Util.area(area)}</strong><span class="cal-rodape__ops">· ${plural(new Set(evs.map((ev) => ev.it)).size, 'tarefa', 'tarefas')}</span></p>`;
   }
 
   // À direita da barra (só no Calendário): Hoje · ‹ › · o período (mês, semana ou dia) e a escala numa lista
@@ -9613,7 +9654,7 @@ window.Telas.calendario = (function () {
   function talhaoMarcado(estado, nome) { return marcado(estado, 'talhao', nome); }
   // Grupo de um item do calendário: o id do grupo; a colheita, "colheita"
   function chaveGrupo(it) { return it.colheita ? 'colheita' : it.grupo.id; }
-  function nomeGrupo(g) { return g.semGrupo ? 'Sem grupo de operação' : g.nome; }
+  function nomeGrupo(g) { return g.semGrupo ? 'Sem grupo de tarefa' : g.nome; }
   // Opções do filtro de grupo: os grupos com operação, na ordem do plano, e a Colheita no fim
   function opcoesGrupo(plano) {
     const gs = plano.grupos.filter((g) => g.tipo !== 'Colheita' && g.operacoes.length)
@@ -10056,7 +10097,7 @@ window.Telas.cronogramaSafras = (function () {
   const ORDEM_TIPO = ['operacao-de-campo', 'aplicacao-de-insumos', 'sementes', 'fertilidade', 'defensivos', 'colheita'];
   const tipoDe = (g) => Util.normalizar(g.tipo || 'outro').replace(/\s+/g, '-');
   const posTipo = (t) => (ORDEM_TIPO.includes(t) ? ORDEM_TIPO.indexOf(t) : 99);
-  const nomeOp = (it) => (it.colheita ? 'Colheita' : it.op.nome || 'Sem operação');
+  const nomeOp = (it) => (it.colheita ? 'Colheita' : it.op.nome || 'Sem tarefa');
   // Grupo escolhido na legenda: 'todos' ou [tipo] (um por vez). Mantém-se ao navegar.
   const est = { grupo: 'todos' };
 
@@ -10095,7 +10136,7 @@ window.Telas.cronogramaSafras = (function () {
   function legenda(lista, temHoje) {
     const todos = lista.every((o) => Cal().marcado(est, 'grupo', o.valor));
     return `
-      <div class="cal-legenda" role="group" aria-label="Filtrar por grupo de operação">
+      <div class="cal-legenda" role="group" aria-label="Filtrar por grupo de tarefa">
         ${lista.map((o) => {
           const ligado = Cal().marcado(est, 'grupo', o.valor);
           return `
@@ -10125,12 +10166,11 @@ window.Telas.cronogramaSafras = (function () {
   const filtros = { operacao: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades'], 140],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
     ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124],
-    ['operacao', 'Operação', ['Todas', 'Nenhuma', 'operações'], 124]
+    ['operacao', 'Tarefa', ['Todas', 'Nenhuma', 'tarefas'], 124]
   ];
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'] };
   const marcado = (chave, valor) => Cal().marcado(filtros, chave, valor);
@@ -10892,7 +10932,7 @@ window.Telas.centralCorp = (function () {
  * Cronograma de Safras da página Planos, js/telas/cronograma-safras.js). As operações de vários planos somados, sem a
  * associação a um plano, na última versão publicada de cada plano, por talhão. Ano (11/11/2026): a mesma tabela, com os
  * meses da safra escolhida (da primeira operação à colheita); as setas trocam a safra. Filtros: Safra (uma escolha), Cultura,
- * Empresa, Fazenda, Talhão, Grupo de operação e Operação. O tempo anda pelas setas; abre no Mês de hoje.
+ * Empresa, Fazenda, Talhão, Grupo de operação e Operação. O tempo anda pelas setas; abre na Semana de hoje (25/11/2026; antes no Mês).
  * Legenda por status (Atrasada · Em execução · Finalizada · Planejada), etiquetas na cor do status, a atrasada migra
  * para hoje, "N ha previstos" no título de cada coluna. Detalhe em registros().
  * As datas e o desenho da grade vêm do Calendário do plano (js/telas/05-calendario.js).
@@ -10917,8 +10957,8 @@ window.Telas.osCalendario = (function () {
   ]);
 
   // Estado da tela: período, dia aberto e filtros ('todos' ou a lista do que está marcado). Mantém-se ao navegar.
-  // Abre no Mês de hoje
-  const novoEstado = () => ({ escala: 'mes', comAno: true, dataRef: Cal().hojeIso(), safra: 'todos', empresa: 'todos', fazenda: 'todos',
+  // Abre na Semana de hoje (25/11/2026; antes no Mês)
+  const novoEstado = () => ({ escala: 'semana', comAno: true, dataRef: Cal().hojeIso(), safra: 'todos', empresa: 'todos', fazenda: 'todos',
     cultura: 'todos', operacao: 'todos', talhao: 'todos', grupo: 'todos', status: null });
   let est = null;
 
@@ -11053,12 +11093,36 @@ window.Telas.osCalendario = (function () {
     return `
       <header class="cabecalho oa-cabecalho ma-cabecalho" data-os-cabecalho>${Telas.monitoramentoAplicacoes.cabecalho('calendario')}</header>
       <div class="pagina os-cal">
-        <section class="cartao filtros" aria-label="Filtrar o calendário" data-os-filtros></section>
+        <section class="cartao os-filtros" aria-label="Filtrar o calendário" data-os-filtros></section>
         <section class="calendario os-cal__corpo" aria-label="Calendário das operações" data-os></section>
       </div>`;
   }
 
+  // Faixa de filtros que recolhe (25/11/2026): recolhida, uma linha com o resumo ("Safra: 26/27 | Cultura: Todas…");
+  // aberta, as caixas. Começa recolhida; a escolha se mantém ao navegar e ao limpar os filtros
+  let filtrosAbertos = false;
+  function textoFiltro(chave, textos) {
+    const v = est[chave];
+    const lista = opcoes(chave);
+    // Como a caixa do filtro: com uma opção só, o nome dela
+    if (v === 'todos') return lista.length === 1 ? lista[0].nome : textos[0];
+    if (!v.length) return textos[1];
+    if (v.length > 1) return `${v.length} ${textos[2]}`;
+    const op = lista.find((o) => o.valor === v[0]);
+    return op ? op.nome : v[0];
+  }
   function filtros() {
+    const resumo = FILTROS.map(([chave, rotulo, textos]) =>
+      `<li><span class="os-filtros__rotulo">${rotulo}:</span> ${esc(textoFiltro(chave, textos))}</li>`).join('');
+    return `
+      <button class="os-filtros__cab" type="button" data-acao="os-filtros" aria-expanded="${filtrosAbertos}"
+              title="${filtrosAbertos ? 'Recolher os filtros' : 'Mostrar os filtros'}">
+        <span class="os-filtros__nome">${Icones.filtro}Filtros<span class="os-filtros__seta">${Icones.abaixo}</span></span>
+        ${filtrosAbertos ? '' : `<ul class="os-filtros__resumo">${resumo}</ul>`}
+      </button>
+      ${filtrosAbertos ? `<div class="filtros">${campos()}</div>` : ''}`;
+  }
+  function campos() {
     return `
       ${FILTROS.map(([chave, rotulo, textos]) => `
         <div class="campo">
@@ -11345,6 +11409,11 @@ ${situacao}`;
     const acoes = { redesenhar };
 
     raiz.addEventListener('click', (e) => {
+      if (e.target.closest('[data-acao="os-filtros"]')) {
+        filtrosAbertos = !filtrosAbertos;
+        redesenhar('[data-acao="os-filtros"]');
+        return;
+      }
       if (e.target.closest('[data-acao="os-limpar"]')) {
         est = Object.assign(novoEstado(), { escala: est.escala, dataRef: est.dataRef });
         ctx.estado = est;
@@ -11472,8 +11541,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
   const MINIMO = { safra: 92, cultura: 104, empresa: 124, fazenda: 124, talhao: 104, grupo: 136, operacao: 124 };
   let visiveis = FILTROS.length;
   const MAIS_FILTROS = [
-    ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades']]
+    ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']]
   ];
 
   // Padrão: o grupo Defensivo e as fungicidas do modelo de operações (1ª a 4ª Fungicida)
@@ -11738,9 +11806,9 @@ window.Telas.monitoramentoAplicacoes = (function () {
     ['calendario', 'Calendário', 'Consulte as operações agrícolas planejadas e executadas por ano, mês, semana ou dia.'],
     // Acompanhamento (11/11/2026; no mesmo dia, Acompanhamento Operacional e Progresso das operações): js/telas/acompanhamento-operacional.js
     // O subtítulo muda com a guia interna (js/telas/acompanhamento-operacional.js); aqui, o da Visão Atual, que abre primeiro
-    ['acompanhamento', 'Acompanhamento', 'Visualize a última operação registrada na Ordem de Serviço de cada talhão e sua distribuição espacial.'],
+    ['acompanhamento', 'Acompanhamento', 'Acompanhe a área executada, em execução e planejada e a evolução ao longo do tempo da operação selecionada.'],
     ['tabela', 'Desvios de data', 'Compare as datas planejadas e executadas das operações por talhão.'],
-    ['desvios', 'Desvios de dose', 'Analise os desvios entre o recomendado e o executado nas Ordens de Serviço, por produto, operação e nível de análise.'],
+    ['desvios', 'Desvio de produto', 'Analise os desvios entre o recomendado e o executado nas Ordens de Serviço, por produto, operação e nível de análise.'],
     ['falta', 'Risco de falta de produto', 'Estime a falta de produtos para as operações planejadas.'],
     // Central OS (11/11/2026: saiu do menu e virou a última guia de Operações): outra página (js/telas/central-corp.js, #/central-os)
     ['central', 'Central OS', 'Acompanhe as ordens de serviço, recomendações e execução das operações agrícolas.']
@@ -11826,11 +11894,13 @@ window.Telas.monitoramentoAplicacoes = (function () {
   // Status da aplicação, mostrado numa etiqueta na célula dela, com a legenda. Nomes desde 29/10/2026: Antecipada (antes
   // Iniciada antes), Iniciada na data, Postergada (antes Iniciada com atraso), Atrasada (antes Não iniciada) e Planejada.
   // As chaves continuam as antigas: 'atrasada' é a Postergada (iniciada depois) e 'pendente' é a Atrasada (não iniciada)
-  const STATUS = [['adiantada', 'Antecipada'], ['prazo', 'Iniciada na data'], ['atrasada', 'Postergada'], ['pendente', 'Atrasada'], ['futura', 'Planejada']];
+  // 25/11/2026: Antecipada e Postergada viraram uma só, "Iniciada fora da data" (laranja; chave 'atrasada'), antes ou
+  // depois da data planejada. Ficam Atrasada (vermelha) · Iniciada na data (verde) · Iniciada fora da data · Planejada (cinza)
+  const STATUS = [['prazo', 'Iniciada na data'], ['atrasada', 'Iniciada fora da data'], ['pendente', 'Atrasada'], ['futura', 'Planejada']];
   function statusDe(a) {
     if (!a.executada) return a.planejado <= hoje() ? 'pendente' : 'futura';
     const d = diasEntre(a.planejado, a.executada);
-    return d < 0 ? 'adiantada' : d > 0 ? 'atrasada' : 'prazo';
+    return d !== 0 ? 'atrasada' : 'prazo';
   }
 
   // Célula de uma aplicação (a = { planejado, executada } ou undefined, quando não está planejada no talhão), numa
@@ -11884,17 +11954,19 @@ window.Telas.monitoramentoAplicacoes = (function () {
     if (a.executada) return diasEntre(a.planejado, a.executada);
     return a.planejado <= hoje() ? diasEntre(a.planejado, hoje()) : -diasEntre(hoje(), a.planejado);
   }
-  // Dias: "Na data", "Antecipada 3d", "Postergada 2d", "Atrasada 10d", "Em 4d"
+  // Dias: "Na data", "3d antes" ou "2d depois" (fora da data), "Atrasada 10d", "Em 4d"
   function textoDias(a, st) {
     const d = Math.abs(desvioDias(a));
-    return { prazo: 'Na data', adiantada: `Antecipada ${d}d`, atrasada: `Postergada ${d}d`, pendente: `Atrasada ${d}d`, futura: `Em ${d}d` }[st];
+    const fora = desvioDias(a) < 0 ? `${d}d antes` : `${d}d depois`;
+    return { prazo: 'Na data', atrasada: fora, pendente: `Atrasada ${d}d`, futura: `Em ${d}d` }[st];
   }
   // Ao passar o mouse: o status e as duas datas
   function dicaAplicacao(a, st) {
     const nome = STATUS.find(([x]) => x === st)[1];
     if (st === 'futura') return `Planejada para ${Util.data(a.planejado)}`;
     if (st === 'pendente') return `Atrasada · planejada para ${Util.data(a.planejado)}`;
-    return `${nome} · planejada para ${Util.data(a.planejado)}, executada em ${Util.data(a.executada)}`;
+    const fora = st === 'atrasada' ? ` (${textoDias(a, st)})` : '';
+    return `${nome}${fora} · planejada para ${Util.data(a.planejado)}, executada em ${Util.data(a.executada)}`;
   }
 
   // Cartão do talhão (coluna Talhão, parada ao rolar para o lado): o nome, a fazenda, as variedades, uma barrinha por
@@ -12104,13 +12176,12 @@ window.Telas.monitoramentoAplicacoes = (function () {
 
   // Barra acima da tabela: legenda dos status da aplicação (clicável). 11/11/2026: cada status no fundo da etiqueta da tabela,
   // com o ícone dela (o calendário; a Atrasada, a exclamação) na cor do texto da etiqueta
-  const LEGENDA = ['pendente', 'adiantada', 'prazo', 'atrasada', 'futura'].map((id) => STATUS.find(([x]) => x === id));
+  const LEGENDA = ['pendente', 'prazo', 'atrasada', 'futura'].map((id) => STATUS.find(([x]) => x === id));
   // Dica de cada item da legenda (ao clicar, filtra os talhões; clicado de novo, mostra todos)
   const DICA_LEGENDA = {
     futura: 'A data planejada para início ainda não chegou.',
-    adiantada: 'A operação foi iniciada antes da data planejada.',
     prazo: 'A operação foi iniciada na data planejada.',
-    atrasada: 'A operação foi iniciada após a data planejada.',
+    atrasada: 'A operação foi iniciada antes ou depois da data planejada.',
     pendente: 'A data planejada já passou, mas a operação ainda não foi iniciada.',
   };
   function barra() {
@@ -12362,7 +12433,6 @@ window.Telas.desviosRecomendacao = (function () {
   ];
   const MAIS_FILTROS = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades']],
     ['executor', 'Executor', ['Todos', 'Nenhum', 'executores']]
   ];
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'], talhao: ['empresa', 'fazenda'], operacao: ['grupo'] };
@@ -12723,7 +12793,6 @@ window.Telas.desviosRecomendacao = (function () {
     const pagina = ls.slice((est.pagina - 1) * est.porPagina, est.pagina * est.porPagina);
     const de = ls.length ? (est.pagina - 1) * est.porPagina + 1 : 0;
     const ate = Math.min(est.pagina * est.porPagina, ls.length);
-    const dDose = (r) => r.doseApl / r.doseRec - 1;
     const dQtd = (r) => r.qtdApl / r.qtdRec - 1;
     return `
         <div class="dr-secao__topo">
@@ -12740,17 +12809,16 @@ window.Telas.desviosRecomendacao = (function () {
         <div class="tabela-rolagem"><table class="tabela dr-tabela dr-det">
           <thead><tr>${titulo('det', 'os', 'Nº OS')}${titulo('det', 'criacao', 'Data de criação')}${titulo('det', 'fechamento', 'Data de fechamento')}${titulo('det', 'safra', 'Safra')}${Util.comEmpresa() ? titulo('det', 'empresa', 'Empresa') : ''}${titulo('det', 'fazenda', 'Fazenda')}
             ${titulo('det', 'talhao', 'Talhão')}${titulo('det', 'operacao', 'Operação')}${titulo('det', 'produto', 'Produto')}
-            ${titulo('det', 'doseRec', 'Dose recomendada', 'tabela__numero')}${titulo('det', 'doseApl', 'Dose aplicada', 'tabela__numero')}${titulo('det', 'desvioDose', 'Desvio Dose (%)', 'dr-centro')}
+            ${titulo('det', 'doseRec', 'Dose recomendada', 'tabela__numero')}${titulo('det', 'doseApl', 'Dose aplicada', 'tabela__numero')}
             ${titulo('det', 'qtdRec', 'Quantidade recomendada', 'tabela__numero')}${titulo('det', 'qtdApl', 'Quantidade aplicada', 'tabela__numero')}${titulo('det', 'desvioQtd', 'Desvio Qtd (%)', 'dr-centro')}</tr></thead>
           <tbody>${pagina.length ? pagina.map((r) => `
             <tr title="Fechada em ${Util.data(r.fechamento)} · ${esc(r.executor)}">
               <td>${esc(r.os)}</td><td>${r.executada ? Util.data(r.executada) : '—'}</td><td>${r.fechamento ? Util.data(r.fechamento) : '—'}</td><td>${esc(r.safra)}</td>${Util.comEmpresa() ? `<td>${esc(r.empresa)}</td>` : ''}<td>${esc(r.fazenda)}</td><td>${esc(r.talhao)}</td>
               <td>${esc(r.operacao)}</td><td>${esc(r.produto)}</td>
               <td class="tabela__numero">${dose(r.doseRec, r.unidade)}</td><td class="tabela__numero">${dose(r.doseApl, r.unidade)}</td>
-              <td class="dr-centro">${etiqueta(dDose(r))}</td>
               <td class="tabela__numero">${qtd(r.qtdRec, r.unidade)}</td><td class="tabela__numero">${qtd(r.qtdApl, r.unidade)}</td>
               <td class="dr-centro">${etiqueta(dQtd(r))}</td></tr>`).join('')
-            : '<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 15 : 14}">Nenhuma OS encontrada.</td></tr>'}</tbody>
+            : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 14 : 13}">Nenhuma OS encontrada.</td></tr>`}</tbody>
         </table></div>
         <div class="orc-paginacao">
           <span class="orc-paginacao__texto dr-det__conta">${fmt(de)}–${fmt(ate)} de ${fmt(ls.length)} OS</span>
@@ -12764,12 +12832,13 @@ window.Telas.desviosRecomendacao = (function () {
         </div>`;
   }
 
+  // Detalhamento por OS sem a coluna Desvio Dose (%) (25/11/2026): fica só o Desvio Qtd (%), na tela e no Excel
   // Exportar: o detalhamento inteiro (todas as páginas, com a busca e o produto escolhido), na ordem da tela
   function exportar(regs) {
     const linhas = [['Nº OS', 'Data de criação', 'Data de fechamento', 'Safra', 'Empresa', 'Fazenda', 'Talhão', 'Operação', 'Produto', 'Unidade', 'Dose recomendada (/ha)',
-      'Dose aplicada (/ha)', 'Desvio dose (%)', 'Quantidade recomendada', 'Quantidade aplicada', 'Desvio quantidade (%)', 'Executor'],
+      'Dose aplicada (/ha)', 'Quantidade recomendada', 'Quantidade aplicada', 'Desvio quantidade (%)', 'Executor'],
     ...linhasOrdenadas(regs).map((r) => [r.os, r.executada ? Util.data(r.executada) : '', r.fechamento ? Util.data(r.fechamento) : '', r.safra, r.empresa, r.fazenda, r.talhao, r.operacao, r.produto, r.unidade,
-      +r.doseRec.toFixed(3), +r.doseApl.toFixed(3), +((r.doseApl / r.doseRec - 1) * 100).toFixed(1),
+      +r.doseRec.toFixed(3), +r.doseApl.toFixed(3),
       +r.qtdRec.toFixed(1), +r.qtdApl.toFixed(1), +((r.qtdApl / r.qtdRec - 1) * 100).toFixed(1), r.executor])];
     const livro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(livro, XLSX.utils.aoa_to_sheet(Util.semColunaEmpresa(linhas)), 'desvios');
@@ -12964,7 +13033,6 @@ window.Telas.faltaProdutos = (function () {
   const SITUACOES = [{ valor: 'suficiente', nome: 'Suficiente' }, { valor: 'falta', nome: 'Insuficiente' }];
   const MAIS_FILTROS = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades']],
     ['operacao', 'Operação agrícola', ['Todas', 'Nenhuma', 'operações']]
   ];
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'], talhao: ['empresa', 'fazenda'],
@@ -13700,7 +13768,7 @@ window.Telas.acompanhamentoOperacional = (function () {
   let caixaCorpo = null;
   let mapa = null;
   const novoEstado = () => {
-    const e = { sub: 'visao', talhao: 'todos', grupo: 'todos', operacao: 'todos', operacaoV: 'todos', busca: {}, filtroAberto: null };
+    const e = { sub: 'progresso', talhao: 'todos', grupo: 'todos', operacao: 'todos', operacaoV: 'todos', busca: {}, filtroAberto: null };
     FiltrosBase.ler(e);
     return e;
   };
@@ -14129,7 +14197,7 @@ window.Telas.acompanhamentoOperacional = (function () {
     return `
       ${cab}
       <div class="pagina ma ao">
-        <nav class="ao-subguias" aria-label="Guias do Acompanhamento" data-ao-subguias>${subguias()}</nav>
+        <nav class="ao-subguias" aria-label="Guias do Acompanhamento" data-ao-subguias ${SUBGUIAS.length < 2 ? 'hidden' : ''}>${subguias()}</nav>
         <section class="cartao filtros" aria-label="Filtrar o acompanhamento" data-ao-filtros></section>
         <div class="ao__corpo" data-ao-corpo></div>
       </div>`;
@@ -14167,7 +14235,9 @@ window.Telas.acompanhamentoOperacional = (function () {
       atualizar();
     });
   }
-  const SUBGUIAS = [['visao', 'Visão Atual das Operações'], ['progresso', 'Progresso da Operação']];
+  // Visão Atual das Operações guardada em rascunho (25/11/2026; rascunhos/visao-atual/README.md): fica só o Progresso,
+  // sem a barra de guias internas. Para voltar: ['visao', 'Visão Atual das Operações'] antes do Progresso e sub: 'visao'
+  const SUBGUIAS = [['progresso', 'Progresso da Operação']];
   // Subtítulo da página (o do cabeçalho de Operações), conforme a guia interna (11/11/2026)
   const SUBTITULO = {
     visao: 'Visualize a última operação registrada na Ordem de Serviço de cada talhão e sua distribuição espacial.',
@@ -15141,13 +15211,21 @@ window.Telas.indicadores = (function () {
       mapa.set(i.produto, x);
     });
     // Dose média (09/11/2026): a necessidade de consumo ÷ a área planejada do produto (a soma das áreas de cada aplicação)
-    return [...mapa.values()].map((x) => ({ ...x, doseMedia: x.area ? x.necessidade / x.area : null }));
+    // Volume em estoque e a ser comprado (25/11/2026): o estoque da fazenda do plano (o mesmo do Risco de falta de
+    // produto, DADOS.estoques); sem estoque, "—" e a necessidade inteira a comprar; a comprar nunca é negativo
+    const estoques = (DADOS.estoques || {})[ctx.plano.fazenda] || {};
+    return [...mapa.values()].map((x) => {
+      const estoque = estoques[x.produto] ?? null;
+      return { ...x, doseMedia: x.area ? x.necessidade / x.area : null, estoque, comprar: Math.max(0, x.necessidade - (estoque || 0)) };
+    });
   }
   // Colunas: [id, título, valor para ordenar, número?]. Sem escolha: na ordem dos grupos de insumo e do produto
   const COLUNAS = [
     ['grupo', 'Grupo de insumo', (l) => l.grupo],
     ['produto', 'Produto', (l) => l.produto],
     ['necessidade', 'Necessidade de consumo', (l) => l.necessidade, true],
+    ['estoque', 'Volume em estoque', (l) => l.estoque ?? -1, true],
+    ['comprar', 'Volume a ser comprado', (l) => l.comprar, true],
     ['unidade', 'Unidade do produto', (l) => l.unidade],
     // Área de aplicação (09/11/2026): a área planejada do produto (a soma das áreas de cada aplicação), a base da dose média
     ['area', 'Área de aplicação (ha)', (l) => l.area, true],
@@ -15341,6 +15419,19 @@ window.Telas.indicadores = (function () {
       </section>`;
   }
 
+  // Dados atualizados (25/11/2026): a mesma etiqueta do cabeçalho de Operações (data e hora em que a página foi aberta;
+  // no sistema, a última atualização do estoque)
+  const carregadoEm = new Date();
+  function textoAtualizacao() {
+    const dd = (n) => String(n).padStart(2, '0');
+    const hora = `${dd(carregadoEm.getHours())}:${dd(carregadoEm.getMinutes())}`;
+    const data = `${dd(carregadoEm.getDate())}/${dd(carregadoEm.getMonth() + 1)}/${carregadoEm.getFullYear()}`;
+    return `Dados atualizados em ${data} às ${hora}`;
+  }
+  function seloAtualizacao() {
+    const t = textoAtualizacao();
+    return `<span class="cag-etiqueta ma-atualizado" title="${t.replace('Dados', 'Estoques')}">${Icones.sincronizar} ${t}</span>`;
+  }
   function tabelaProdutos(ctx, est) {
     const todos = produtos(ctx);
     const ls = ordenados(todos.filter(passaProduto(est)), est.ordem);
@@ -15359,9 +15450,10 @@ window.Telas.indicadores = (function () {
         <div class="ind-secao__topo">
           <div>
             <h3 class="ind-secao__titulo" id="ind-titulo-produto">Planejamento de produto</h3>
-            <p class="ind-secao__sub">Necessidade de consumo de insumos considerando todas as operações do plano.</p>
+            <p class="ind-secao__sub">Necessidade de consumo de insumos considerando todas as tarefas do plano.</p>
           </div>
-          ${ls.length ? `<button class="botao orc-exportar ind-exportar" type="button" data-acao="ind-exportar">${Icones.baixar} Exportar Excel</button>` : ''}
+          <div class="ind-secao__acoes">${seloAtualizacao()}
+          ${ls.length ? `<button class="botao orc-exportar ind-exportar" type="button" data-acao="ind-exportar">${Icones.baixar} Exportar Excel</button>` : ''}</div>
         </div>
         ${!ls.length ? `<p class="ind-vazio">${todos.length ? 'Nenhum produto com esses filtros.' : 'Nenhum insumo planejado (produto com dose ou variedade com população).'}</p>` : `
         <div class="tabela-rolagem"><table class="tabela orc-tabela ind-tabela">
@@ -15369,7 +15461,9 @@ window.Telas.indicadores = (function () {
             <th class="${numero ? 'tabela__numero' : ''}"><span class="titulo-coluna"><span>${rot}</span>${seta(id)}</span></th>`).join('')}</tr></thead>
           <tbody>${pagina.map((l) => `<tr>
             <td>${esc(l.grupo)}</td><td>${esc(l.produto)}</td>
-            <td class="tabela__numero">${quantidade(l.necessidade)}</td><td>${esc(l.unidade)}</td>
+            <td class="tabela__numero">${quantidade(l.necessidade)}</td>
+            <td class="tabela__numero">${l.estoque === null ? '—' : quantidade(l.estoque)}</td>
+            <td class="tabela__numero">${quantidade(l.comprar)}</td><td>${esc(l.unidade)}</td>
             <td class="tabela__numero">${l.area ? fmt(l.area, l.area >= 100 ? 0 : 1) : '—'}</td>
             <td class="tabela__numero" title="${l.area ? `${esc(quantidade(l.necessidade))} ${esc(l.unidade)} ÷ ${esc(fmt(l.area, l.area >= 100 ? 0 : 1))} ha planejados` : ''}">${textoDose(l.doseMedia)}</td>
             <td>${esc(l.unidadeDose)}</td></tr>`).join('')}</tbody>
@@ -15391,13 +15485,14 @@ window.Telas.indicadores = (function () {
   function exportar(ctx) {
     const est = estadoPadrao(ctx);
     const p = ctx.plano;
-    const linhas = [['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
-      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.unidade, +l.area.toFixed(2),
+    // 25/11/2026: a primeira linha repete a etiqueta "Dados atualizados em…"; depois, uma linha em branco e a tabela
+    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
+      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
         l.doseMedia === null ? '' : +l.doseMedia.toFixed(3), l.unidadeDose])];
     const limpo = (t) => Util.normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const livro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(livro, XLSX.utils.aoa_to_sheet(linhas), 'planejamento_produto');
-    XLSX.writeFile(livro, `planejamento-produto_${limpo(p.safra)}_${limpo(p.fazenda)}.xlsx`);
+    XLSX.writeFile(livro, `planejamento-produto_${limpo(p.safra)}_${limpo(p.fazenda)}_${limpo(p.cultura)}.xlsx`); // 25/11/2026: com a cultura
   }
 
   // ----- Eventos (repassados pelo Resumo). Devolvem true quando o evento era daqui. -----
@@ -15491,9 +15586,9 @@ window.Telas.validacao = (function () {
   };
   const iconeGrupo = (g) => ICONE_TIPO[g.tipo] || ['outro', Icones.lista];
   // O que revisar em cada tipo de grupo (a linha embaixo do nome): sem insumo, Plantio e com insumos
-  const COM_INSUMOS = 'Revise operações, DAP, produtos, dose, área e talhões.';
+  const COM_INSUMOS = 'Revise tarefas, DAP, produtos, dose, área e talhões.';
   const DICA_TIPO = {
-    'Operação de campo': 'Revise operações, DAP, área e talhões.',
+    'Operação de campo': 'Revise tarefas, DAP, área e talhões.',
     'Sementes': 'Revise variedade, data de plantio, população de plantas e talhões.',
     'Aplicação de insumos': COM_INSUMOS,
     'Fertilidade': COM_INSUMOS,
@@ -15617,7 +15712,7 @@ window.Telas.validacao = (function () {
             <button class="botao botao--secundario val-resumo__acao" type="button" data-acao="val-desfazer-todas">${Icones.desfazer} Desfazer</button>` : ''}
         </div>
         ${grupos.length ? `<div class="validacao__grupos">${grupos.map((x) => blocoGrupo(x, ctx)).join('')}</div>`
-          : '<p class="validacao__vazio">Nenhum grupo de operação no plano.</p>'}
+          : '<p class="validacao__vazio">Nenhum grupo de tarefa no plano.</p>'}
       </section>`;
   }
 
@@ -15685,7 +15780,7 @@ window.Telas.validacao = (function () {
       const i = plano.grupos.indexOf(g);
       plano.grupos.splice(i, 1);
       acoes.alterou(); acoes.redesenhar(null);
-      Aviso.mostrar(`Grupo ${esc(g.nome)} excluído${n ? ` com ${plural(n, 'operação', 'operações')}` : ''}`, { acao: 'Desfazer', aoAgir: () => {
+      Aviso.mostrar(`Grupo ${esc(g.nome)} excluído${n ? ` com ${plural(n, 'tarefa', 'tarefas')}` : ''}`, { acao: 'Desfazer', aoAgir: () => {
         plano.grupos.splice(Math.min(i, plano.grupos.length), 0, g);
         acoes.alterou(); acoes.redesenhar(null);
       } });
@@ -15693,8 +15788,8 @@ window.Telas.validacao = (function () {
     if (!n) { excluir(); return; }
     Modal.confirmar({
       titulo: `Excluir o grupo ${esc(g.nome)}?`,
-      texto: `${n === 1 ? 'A operação dele, com os talhões e produtos planejados, também será excluída.'
-        : `As ${n} operações dele, com os talhões e produtos planejados, também serão excluídas.`}`,
+      texto: `${n === 1 ? 'A tarefa dele, com os talhões e produtos planejados, também será excluída.'
+        : `As ${n} tarefas dele, com os talhões e produtos planejados, também serão excluídas.`}`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir grupo', classe: 'perigo', acao: excluir }]
     });
   }
@@ -15765,8 +15860,8 @@ window.Telas.inicioPlano = (function () {
 
   const OPCOES = [
     // 11/11/2026: antes "Usar modelo de operações · Use uma lista de operações e ajuste conforme necessário."
-    { valor: 'modelo', titulo: 'Usar operações cadastradas no ERP Compass', icone: Icones.lista,
-      texto: 'As operações são criadas e editadas somente no ERP Compass.' },
+    { valor: 'modelo', titulo: 'Usar tarefas cadastradas no ERP Compass', icone: Icones.lista,
+      texto: 'As tarefas são criadas e editadas somente no ERP Compass.' },
     // Ordem (09/11/2026): Usar modelo · Copiar outro plano. Importar planilha Excel saiu em 11/11/2026 (o código
     // dele, detalheImportar, fica aqui sem uso; para voltar: { valor: 'importar', titulo: 'Importar planilha Excel',
     // icone: Icones.planilha, texto: 'Continue um plano exportado por este sistema.' })
@@ -15881,7 +15976,7 @@ window.Telas.inicioPlano = (function () {
                 Safra ${esc(p.safra)} · ${empresaTexto(p.empresa)}Fazenda ${esc(p.fazenda)} · versão ${esc(v.num)}
               </option>`).join('')}
           </select>
-          <p class="inicio-plano__nota">Copia a última versão publicada do plano escolhido: grupos de operação, operações, recomendações com produtos e doses padrão.</p>
+          <p class="inicio-plano__nota">Copia a última versão publicada do plano escolhido: grupos de tarefa, tarefas, recomendações com produtos e doses padrão.</p>
           ${e.tentou && !e.copiarDe ? '<p class="erro-campo" role="alert">Escolha o plano para copiar.</p>' : ''}`
           : `<p class="inicio-plano__nota">Ainda não há plano de ${esc(plano.cultura)} publicado para copiar.</p>`}
       </div>`;
@@ -15966,7 +16061,7 @@ window.Telas.planoOperacoes = (function () {
   const ETAPAS = [
     { id: 'planejamento', nome: 'Planejamento' }, // talhão a talhão, por grupo (esta tela)
     { id: 'calendario',  nome: 'Resumo' },    // Calendário Agrícola do plano (Tela 05), com o nome Resumo (antes Programação) dentro do plano
-    { id: 'revisao',     nome: 'Validação' }  // estrutura do plano, com talhões e área de cada operação (Tela 04.0, antes Revisão)
+    { id: 'revisao',     nome: 'Validação' }  // estrutura do plano, com talhões e área de cada tarefa (Tela 04.0, antes Revisão)
   ];
   const UNIDADES = ['L', 'mL', 'kg', 'g', 't'];
   // TSI: a dose é por quantidade de semente (a unidade usada pelos clientes fica para os testes)
@@ -15990,15 +16085,15 @@ window.Telas.planoOperacoes = (function () {
     ui = estados[plano.id] = estados[plano.id] || {
       // Abre no grupo Plantio; sem ele, no primeiro grupo das guias
       grupoId: (plano.grupos.find(ehSemente) || plano.grupos[0] || {}).id || null,
-      opPorGrupo: {},          // operação aberta em cada grupo
-      listaRecolhidaPorGrupo: {}, // lista de operações minimizada em cada grupo (Plantio começa minimizada)
+      opPorGrupo: {},          // tarefa aberta em cada grupo
+      listaRecolhidaPorGrupo: {}, // lista de tarefas minimizada em cada grupo (Plantio começa minimizada)
       marcados: new Set(),     // talhões marcados na tabela
       filtroTalhoes: 'todos',  // todos | nao-planejados
       erroNome: null,          // modal: nome da recomendação repetido
       naoEncontrado: {},       // texto digitado sem escolher na lista e que não está no cadastro: { 'linhaId:pa|produto': texto }
       definindo: null,         // modal "Definir recomendação" aberto: { talhoes }
-      novasOps: null,          // modal "Nova operação" (grupo Operação de campo): { linhas: [{ nome, dap, fenologia }], erros }
-      campo: null,             // modal "Definir operação" (grupo Operação de campo): { grupoId, talhoes, linhas: [{ nome, dap, pct }], iniciais, erros }
+      novasOps: null,          // modal "Nova tarefa" (grupo Operação de campo): { linhas: [{ nome, dap, fenologia }], erros }
+      campo: null,             // modal "Definir tarefa" (grupo Operação de campo): { grupoId, talhoes, linhas: [{ nome, dap, pct }], iniciais, erros }
       plantando: null,         // modal "Definir plantio" (grupo Plantio): { talhoes, linhas: [{ variedade, pct, data, populacao }], germinacao, datasTexto, erros }
       visaoSemente: 'talhoes', // passo Plantio, "Exibir": talhoes (tabela) | mapa | indicadores (a Previsão de colheita está pausada)
       painelTalhao: null,      // talhão aberto no painel lateral (passo Variedade)
@@ -16012,9 +16107,9 @@ window.Telas.planoOperacoes = (function () {
       renomeandoOp: null,
       renomeandoGrupo: null,
       preCadastro: null,       // { linhaId, produto, principioAtivo, unidade, erro }
-      validarOp: null,         // operação com o preenchimento mínimo em vermelho (DAP ou recomendação)
-      renomeandoNaLista: null, // operação com o nome em edição na lista (duplo clique, F2 ou botão direito)
-      receitaPorOp: {},        // receita aberta em cada operação
+      validarOp: null,         // tarefa com o preenchimento mínimo em vermelho (DAP ou recomendação)
+      renomeandoNaLista: null, // tarefa com o nome em edição na lista (duplo clique, F2 ou botão direito)
+      receitaPorOp: {},        // receita aberta em cada tarefa
       rascunho: null,          // cópia da receita aberta, editada até "Aplicar em N talhões": { receitaId, nome, produtos }
       versoes: null,           // cabeçalho: lista do "Trocar versão" aberta ({ trocarPara: num } = aviso de alterações não salvas)
       jaExiste: false,         // cabeçalho: aviso "Já existe uma versão em construção" (Criar nova versão)
@@ -16636,9 +16731,9 @@ window.Telas.planoOperacoes = (function () {
       return `
         <div class="ops ops--vazio">
           <div class="cartao vazio">
-            <h2 class="vazio__titulo">Nenhum grupo de operações</h2>
-            <p class="vazio__texto">${somenteLeitura ? 'Este plano não tem grupos de operações.'
-              : 'Use o <strong>+</strong> no rodapé, em "Grupo de operações", para criar o primeiro grupo.'}</p>
+            <h2 class="vazio__titulo">Nenhum grupo de tarefa</h2>
+            <p class="vazio__texto">${somenteLeitura ? 'Este plano não tem grupos de tarefa.'
+              : 'Use o <strong>+</strong> no rodapé, em "Grupo de tarefa", para criar o primeiro grupo.'}</p>
           </div>
         </div>`;
     }
@@ -16658,9 +16753,9 @@ window.Telas.planoOperacoes = (function () {
     // Minimizada: só os DAPs; o nome da operação aparece ao passar o mouse
     if (listaRecolhida()) {
       return `
-        <aside class="cartao ops-lista ops-lista--recolhida" aria-label="Operações do grupo ${esc(grupo.nome)} (só DAP)">
-          <button class="botao-icone" type="button" data-acao="alternar-lista" title="Mostrar operações"
-                  aria-label="Mostrar lista de operações">${Icones.expandir}</button>
+        <aside class="cartao ops-lista ops-lista--recolhida" aria-label="Tarefas do grupo ${esc(grupo.nome)} (só DAP)">
+          <button class="botao-icone" type="button" data-acao="alternar-lista" title="Mostrar tarefas"
+                  aria-label="Mostrar lista de tarefas">${Icones.expandir}</button>
           <span class="ops-lista__rotulo-dap">DAP</span>
           <ul class="ops-lista__itens">
             ${operacoesOrdenadas(grupo).map((op) => {
@@ -16674,25 +16769,25 @@ window.Telas.planoOperacoes = (function () {
             }).join('')}
           </ul>
           ${!editaEstrutura() ? '' : `
-            <button class="botao-icone ops-lista__nova-min" type="button" data-acao="nova-op" title="Nova operação"
-                    aria-label="Nova operação">${Icones.mais}</button>`}
+            <button class="botao-icone ops-lista__nova-min" type="button" data-acao="nova-op" title="Nova tarefa"
+                    aria-label="Nova tarefa">${Icones.mais}</button>`}
         </aside>`;
     }
     const ops = operacoesOrdenadas(grupo);
     return `
-      <aside class="cartao ops-lista" aria-label="Operações do grupo ${esc(grupo.nome)}">
+      <aside class="cartao ops-lista" aria-label="Tarefas do grupo ${esc(grupo.nome)}">
         <div class="ops-lista__topo">
           <h2 class="rotulo-secao ops-lista__grupo" title="${esc(grupo.nome)}">${esc(grupo.nome)}</h2>
           <span class="ops-lista__rotulo-dap">DAP</span>
           <button class="botao-icone" type="button" data-acao="alternar-lista" title="Recolher lista"
-                  aria-label="Recolher lista de operações">${Icones.recolher}</button>
+                  aria-label="Recolher lista de tarefas">${Icones.recolher}</button>
         </div>
         <ul class="ops-lista__itens">
           ${ops.map((op) => itemOperacao(op, atual && op.id === atual.id)).join('')}
         </ul>
         ${!editaEstrutura() ? '' : `
-          <button class="link-acao ops-lista__nova" type="button" data-acao="nova-op">${Icones.mais} Nova operação</button>`}
-        ${grupo.operacoes.length === 0 && !usaNovasOperacoes(grupo) ? '<p class="ops-lista__vazia">Nenhuma operação neste grupo.</p>' : ''}
+          <button class="link-acao ops-lista__nova" type="button" data-acao="nova-op">${Icones.mais} Nova tarefa</button>`}
+        ${grupo.operacoes.length === 0 && !usaNovasOperacoes(grupo) ? '<p class="ops-lista__vazia">Nenhuma tarefa neste grupo.</p>' : ''}
       </aside>
     `;
   }
@@ -16704,7 +16799,7 @@ window.Telas.planoOperacoes = (function () {
     const nome = ui.renomeandoNaLista === op.id
       // Área de texto que cresce com o nome, para mostrá-lo inteiro (sem truncar); Enter não quebra linha
       ? `<textarea class="campo__controle ops-item__nome-campo" data-campo="lista-nome" data-op="${op.id}" rows="2"
-                   aria-label="Nome da operação" data-foco-inicial>${esc(op.nome)}</textarea>`
+                   aria-label="Nome da tarefa" data-foco-inicial>${esc(op.nome)}</textarea>`
       : `<button class="ops-item__nome" type="button" data-acao="abrir-op" data-op="${op.id}"
                  ${ativo ? 'aria-current="true"' : ''}
                  title="${!editaEstrutura() ? esc(op.nome) : `${esc(op.nome)} · clique duas vezes para renomear`}">${esc(op.nome)}</button>`;
@@ -16734,7 +16829,7 @@ window.Telas.planoOperacoes = (function () {
   function nomeOperacao(op) {
     if (ui.renomeandoOp === op.id) {
       return `<input class="campo__controle op-cabecalho__nome-campo" data-campo="nome-op" value="${esc(op.nome)}"
-                     aria-label="Nome da operação" data-foco-inicial>`;
+                     aria-label="Nome da tarefa" data-foco-inicial>`;
     }
     if (!editaEstrutura()) return `<h2 class="op-cabecalho__nome" title="${esc(op.nome)}">${esc(op.nome)}</h2>`;
     return `<h2 class="op-cabecalho__nome op-cabecalho__nome--editavel" tabindex="0" data-renomear-op="${op.id}"
@@ -16764,9 +16859,9 @@ window.Telas.planoOperacoes = (function () {
     return `
       <section class="cartao grupo-vazio" aria-label="${esc(grupo.nome)}">
         ${ILUSTRACAO_VAZIO}
-        <h2 class="grupo-vazio__titulo">Nenhuma operação neste grupo</h2>
-        <p class="grupo-vazio__texto">${!editaEstrutura() ? `Este grupo ainda não tem operações.${ESTRUTURA_DO_ERP ? ' As operações são criadas no ERP Compass.' : ''}` : `Para começar, clique em
-          <button class="grupo-vazio__link" type="button" data-acao="nova-op">${Icones.mais} Nova operação</button> e defina o nome, o DAP e ${oQue}.`}</p>
+        <h2 class="grupo-vazio__titulo">Nenhuma tarefa neste grupo</h2>
+        <p class="grupo-vazio__texto">${!editaEstrutura() ? `Este grupo ainda não tem tarefas.${ESTRUTURA_DO_ERP ? ' As tarefas são criadas no ERP Compass.' : ''}` : `Para começar, clique em
+          <button class="grupo-vazio__link" type="button" data-acao="nova-op">${Icones.mais} Nova tarefa</button> e defina o nome, o DAP e ${oQue}.`}</p>
       </section>`;
   }
 
@@ -16777,7 +16872,7 @@ window.Telas.planoOperacoes = (function () {
     if (ehOperacaoCampo(grupo)) return detalheOperacaoCampo(grupo, op);
     if (!op) {
       return `<div class="cartao vazio"><p class="vazio__texto">${!editaEstrutura()
-        ? `Nenhuma operação neste grupo.${ESTRUTURA_DO_ERP ? ' As operações são criadas no ERP Compass.' : ''}` : 'Nenhuma operação neste grupo. Use "+ Nova operação" para criar.'}</p></div>`;
+        ? `Nenhuma tarefa neste grupo.${ESTRUTURA_DO_ERP ? ' As tarefas são criadas no ERP Compass.' : ''}` : 'Nenhuma tarefa neste grupo. Use "+ Nova tarefa" para criar.'}</p></div>`;
     }
     if (ehSemente(grupo)) return detalheSemente(op);
     if (ehGrupoTsi(grupo)) return detalheTsi(op);
@@ -16794,7 +16889,7 @@ window.Telas.planoOperacoes = (function () {
             <div class="em-construcao__icone" aria-hidden="true">${Icones.casa}</div>
             <p class="em-construcao__subtitulo">Grupo ${esc(grupo.nome)}${grupo.tipo ? ` · tipo ${esc(grupo.tipo)}` : ' · sem tipo'}</p>
             <h2 class="em-construcao__titulo">Em construção</h2>
-            <p class="em-construcao__texto">Neste protótipo, só os grupos dos tipos Defensivos e Fertilidade têm o detalhe da operação.</p>
+            <p class="em-construcao__texto">Neste protótipo, só os grupos dos tipos Defensivos e Fertilidade têm o detalhe da tarefa.</p>
           </section>
         </div>`;
     }
@@ -16844,7 +16939,7 @@ window.Telas.planoOperacoes = (function () {
     const ops = operacoesOrdenadas(grupoAtual());
     const i = ops.indexOf(op);
     const botao = (destino, sentido) => {
-      const rotulo = sentido === 'anterior' ? 'Operação anterior' : 'Próxima operação';
+      const rotulo = sentido === 'anterior' ? 'Tarefa anterior' : 'Próxima tarefa';
       const icone = sentido === 'anterior' ? Icones.anterior : Icones.proxima;
       if (!destino) return `<button class="botao-icone op-navegar" type="button" disabled title="${rotulo}" aria-label="${rotulo}">${icone}</button>`;
       const dap = destino.dap !== null && destino.dap !== undefined ? ` (DAP ${destino.dap})` : '';
@@ -17065,7 +17160,7 @@ window.Telas.planoOperacoes = (function () {
   // O código continua aqui; para voltar, ESTRUTURA_DO_ERP = false.
   const ESTRUTURA_DO_ERP = true;
   const editaEstrutura = () => !somenteLeitura && !ESTRUTURA_DO_ERP;
-  const MSG_ESTRUTURA_ERP = 'Os grupos de operação e as operações são cadastrados no ERP Compass. Para edição, use o ERP.';
+  const MSG_ESTRUTURA_ERP = 'Os grupos de tarefa e as tarefas são cadastrados no ERP Compass. Para edição, use o ERP.';
 
   // Pré-cadastro fora desta entrega (11/11/2026; rascunhos/pre-cadastro/README.md): sem a opção "+ Pré-cadastrar" nas
   // buscas de variedade, princípio ativo e produto. O código continua aqui; para voltar, PRE_CADASTRO = true.
@@ -17489,7 +17584,7 @@ window.Telas.planoOperacoes = (function () {
             ${r && !somenteLeitura && !Planos.talhoesDaReceita(op, r).length && campoCopiar(op, r) ? `
               <div class="definir__linha-nome">${campoCopiar(op, r)}</div>` : ''}
             ${r ? corpoReceita(op, r) : `
-              <p class="recomendacao__vazia">Nenhuma ${T().nome} nesta operação.</p>`}
+              <p class="recomendacao__vazia">Nenhuma ${T().nome} nesta tarefa.</p>`}
           </div>
           <div class="definir__rodape">
             ${r && !somenteLeitura && Planos.talhoesDaReceita(op, r).length ? `
@@ -17817,8 +17912,10 @@ window.Telas.planoOperacoes = (function () {
     return ini === fim ? ini : `${ini} a ${fim}`;
   }
 
-  // Data fora da janela recomendada: só alerta, não bloqueia
+  // Data fora da janela recomendada: só alerta, não bloqueia. Desligado em 25/11/2026: a biblioteca ainda não tem a
+  // janela de plantio das variedades; para religar, tire o "return false" abaixo
   function foraDaJanela(v, data) {
+    return false;
     if (!v || !v.janela || !data) return false;
     const md = data.slice(5);
     return md < v.janela[0] || md > v.janela[1];
@@ -18047,7 +18144,7 @@ window.Telas.planoOperacoes = (function () {
       <div class="barra-definir ${n ? '' : 'barra-definir--vazia'}">
         ${n ? `
           <span class="barra-definir__selecao"><strong>${n} ${n === 1 ? 'talhão' : 'talhões'}</strong> · ${Util.area(area)}</span>
-          ${comOperacao ? `<button class="botao botao--perigo-leve barra-definir__excluir" type="button" data-acao="campo-excluir">${Icones.lixeira} Excluir operação</button>` : ''}
+          ${comOperacao ? `<button class="botao botao--perigo-leve barra-definir__excluir" type="button" data-acao="campo-excluir">${Icones.lixeira} Excluir tarefa</button>` : ''}
           <button class="botao botao--secundario barra-definir__limpar" type="button" data-acao="limpar-selecao"
                   title="Desmarcar todos os talhões" aria-label="Limpar seleção: desmarcar todos os talhões">Limpar</button>`
         : `<span class="barra-definir__texto">${Icones.info} Selecione vários talhões para planejar em lote</span>`}
@@ -18085,13 +18182,13 @@ window.Telas.planoOperacoes = (function () {
     const linhas = dc.linhas.map((l, vi) => `
         <div class="composicao__linha" data-var="${vi}">
           <div class="campo"><input class="campo__controle ${classeErro(`nome${vi}`)}" data-campo="dc-nome" data-var="${vi}" list="dc-ops"
-                 autocomplete="off" placeholder="Nome da operação" value="${esc(l.nome)}" aria-label="Nome da operação ${vi + 1}"></div>
+                 autocomplete="off" placeholder="Nome da tarefa" value="${esc(l.nome)}" aria-label="Nome da tarefa ${vi + 1}"></div>
           <div class="campo"><input class="campo__controle ${classeErro(`dap${vi}`)}" data-campo="dc-dap" data-var="${vi}" inputmode="numeric"
-                 autocomplete="off" placeholder="Ex.: -30" value="${esc(String(l.dap))}" aria-label="DAP da operação ${vi + 1}"></div>
+                 autocomplete="off" placeholder="Ex.: -30" value="${esc(String(l.dap))}" aria-label="DAP da tarefa ${vi + 1}"></div>
           <div class="campo"><input class="campo__controle ${classeErro(`pct${vi}`)}" data-campo="dc-pct" data-var="${vi}" inputmode="decimal"
-                 autocomplete="off" placeholder="%" value="${esc(String(l.pct))}" aria-label="Área da operação ${vi + 1} (% de cada talhão)"></div>
+                 autocomplete="off" placeholder="%" value="${esc(String(l.pct))}" aria-label="Área da tarefa ${vi + 1} (% de cada talhão)"></div>
           ${dc.linhas.length > 1 ? `<button class="botao-icone composicao__remover" type="button" data-acao="dc-remover" data-var="${vi}"
-                   title="Tirar esta operação" aria-label="Tirar a operação ${vi + 1}">${Icones.lixeira}</button>` : '<span class="composicao__remover"></span>'}
+                   title="Tirar esta tarefa" aria-label="Tirar a tarefa ${vi + 1}">${Icones.lixeira}</button>` : '<span class="composicao__remover"></span>'}
         </div>
         ${erro(`nome${vi}`)}${erro(`dap${vi}`)}${erro(`pct${vi}`)}`).join('');
     return `
@@ -18099,18 +18196,18 @@ window.Telas.planoOperacoes = (function () {
         <div class="definir definir--composicao definir--campo" role="dialog" aria-modal="true" aria-labelledby="campo-titulo" tabindex="-1">
           <div class="definir__topo">
             <div class="definir__titulos">
-              <h2 class="definir__titulo" id="campo-titulo">Planejar operação${dc.opId ? ` · ${esc((grupo.operacoes.find((o) => o.id === dc.opId) || {}).nome || '')}` : ''}</h2>
+              <h2 class="definir__titulo" id="campo-titulo">Planejar tarefa${dc.opId ? ` · ${esc((grupo.operacoes.find((o) => o.id === dc.opId) || {}).nome || '')}` : ''}</h2>
               <p class="definir__op">${esc(grupo.nome)} · Cultura ${esc(plano.cultura)}</p>
               <p class="definir__alvo">${alvoDefinir(dc.talhoes, area)}</p>
             </div>
             <button class="botao-icone" type="button" data-acao="dc-fechar" aria-label="Fechar">${Icones.fechar}</button>
           </div>
           <div class="definir__corpo">
-            <p class="campo__ajuda plantio__orientacao">Informe as operações, o DAP e a área de cada uma em cada talhão marcado. Ao salvar, substitui as operações desses talhões.</p>
+            <p class="campo__ajuda plantio__orientacao">Informe as tarefas, o DAP e a área de cada uma em cada talhão marcado. Ao salvar, substitui as tarefas desses talhões.</p>
             <datalist id="dc-ops">${ops.map((o) => `<option value="${esc(o.nome)}">`).join('')}</datalist>
             <div class="composicao composicao--campo">
               <div class="composicao__linha composicao__cab" aria-hidden="true">
-                <span>Nome da operação</span><span>DAP</span><span>Área (%)</span><span></span>
+                <span>Nome da tarefa</span><span>DAP</span><span>Área (%)</span><span></span>
               </div>
               ${linhas}
             </div>
@@ -18135,19 +18232,19 @@ window.Telas.planoOperacoes = (function () {
     const daPagina = dc.opId ? ops.find((o) => o.id === dc.opId) : null;
     const achar = (nome) => daPagina || ops.find((o) => Util.normalizar(o.nome) === Util.normalizar(nome));
     const linhas = dc.linhas.filter((l) => String(l.nome).trim() || String(l.dap).trim() || (String(l.pct).trim() && String(l.pct).trim() !== '100'));
-    if (!linhas.length) dc.erros.geral = 'Informe ao menos uma operação.';
+    if (!linhas.length) dc.erros.geral = 'Informe ao menos uma tarefa.';
     dc.linhas.forEach((l, vi) => {
       if (!linhas.includes(l)) return;
       const nome = String(l.nome).trim();
       const n = Util.normalizar(nome);
-      if (!nome) dc.erros[`nome${vi}`] = `Operação ${vi + 1}: informe o nome.`;
-      else if (vistos.has(n)) dc.erros[`nome${vi}`] = `Operação ${vi + 1}: a mesma operação aparece duas vezes.`;
-      else if (daPagina ? nomeOperacaoRepetido(nome, daPagina) : !achar(nome) && nomeOperacaoRepetido(nome)) dc.erros[`nome${vi}`] = `Operação ${vi + 1}: ${NOME_OP_REPETIDO.toLowerCase()}.`;
+      if (!nome) dc.erros[`nome${vi}`] = `Tarefa ${vi + 1}: informe o nome.`;
+      else if (vistos.has(n)) dc.erros[`nome${vi}`] = `Tarefa ${vi + 1}: a mesma tarefa aparece duas vezes.`;
+      else if (daPagina ? nomeOperacaoRepetido(nome, daPagina) : !achar(nome) && nomeOperacaoRepetido(nome)) dc.erros[`nome${vi}`] = `Tarefa ${vi + 1}: ${NOME_OP_REPETIDO.toLowerCase()}.`;
       vistos.add(n);
       const t = String(l.dap).trim();
-      if (t && !Number.isInteger(Number(t.replace(',', '.')))) dc.erros[`dap${vi}`] = `Operação ${vi + 1}: DAP é um número inteiro.`;
+      if (t && !Number.isInteger(Number(t.replace(',', '.')))) dc.erros[`dap${vi}`] = `Tarefa ${vi + 1}: DAP é um número inteiro.`;
       const pct = Util.numero(String(l.pct));
-      if (!(pct > 0 && pct <= 100)) dc.erros[`pct${vi}`] = `Operação ${vi + 1}: área de 1 a 100%.`;
+      if (!(pct > 0 && pct <= 100)) dc.erros[`pct${vi}`] = `Tarefa ${vi + 1}: área de 1 a 100%.`;
     });
     if (Object.keys(dc.erros).length) { desenharTudo(); return; }
     const usadas = [];
@@ -18175,7 +18272,7 @@ window.Telas.planoOperacoes = (function () {
     // Abre a primeira operação salva (as outras ficam na lista, com as setas ‹ ›)
     if (usadas.length && !usadas.includes(ui.opPorGrupo[grupo.id])) ui.opPorGrupo[grupo.id] = usadas[0];
     limparSelecao(); alterou(); desenharTudo();
-    Aviso.mostrar(`${usadas.length} ${usadas.length === 1 ? 'operação definida' : 'operações definidas'} em ${n} ${n === 1 ? 'talhão' : 'talhões'}`);
+    Aviso.mostrar(`${usadas.length} ${usadas.length === 1 ? 'tarefa definida' : 'tarefas definidas'} em ${n} ${n === 1 ? 'talhão' : 'talhões'}`);
   }
 
   // Modal "Nova operação" (grupo Operação de campo), no modelo do Definir operação: uma linha por operação (Nome da operação ·
@@ -18195,15 +18292,15 @@ window.Telas.planoOperacoes = (function () {
     const linhas = no.linhas.map((l, vi) => `
         <div class="composicao__linha" data-var="${vi}">
           <div class="campo"><input class="campo__controle ${classeErro(`nome${vi}`)}" data-campo="no-nome" data-var="${vi}" autocomplete="off"
-                 placeholder="Nome da operação" value="${esc(l.nome)}" aria-label="Nome da operação ${vi + 1}"></div>
+                 placeholder="Nome da tarefa" value="${esc(l.nome)}" aria-label="Nome da tarefa ${vi + 1}"></div>
           <div class="campo"><input class="campo__controle ${classeErro(`dap${vi}`)}" data-campo="no-dap" data-var="${vi}" inputmode="numeric"
-                 autocomplete="off" placeholder="Ex.: -30" value="${esc(String(l.dap))}" aria-label="DAP da operação ${vi + 1}"></div>
-          <div class="campo"><select class="campo__controle" data-campo="no-fenologia" data-var="${vi}" aria-label="Fenologia da operação ${vi + 1}">
+                 autocomplete="off" placeholder="Ex.: -30" value="${esc(String(l.dap))}" aria-label="DAP da tarefa ${vi + 1}"></div>
+          <div class="campo"><select class="campo__controle" data-campo="no-fenologia" data-var="${vi}" aria-label="Fenologia da tarefa ${vi + 1}">
                  <option value="">—</option>
                  ${DADOS.fenologia.map((f) => `<option ${f === l.fenologia ? 'selected' : ''}>${esc(f)}</option>`).join('')}
                </select></div>
           ${no.linhas.length > 1 ? `<button class="botao-icone composicao__remover" type="button" data-acao="no-remover" data-var="${vi}"
-                   title="Tirar esta operação" aria-label="Tirar a operação ${vi + 1}">${Icones.lixeira}</button>` : '<span class="composicao__remover"></span>'}
+                   title="Tirar esta tarefa" aria-label="Tirar a tarefa ${vi + 1}">${Icones.lixeira}</button>` : '<span class="composicao__remover"></span>'}
         </div>
         ${erro(`nome${vi}`)}${erro(`dap${vi}`)}`).join('');
     return `
@@ -18211,22 +18308,22 @@ window.Telas.planoOperacoes = (function () {
         <div class="definir definir--composicao definir--campo" role="dialog" aria-modal="true" aria-labelledby="novas-titulo" tabindex="-1">
           <div class="definir__topo">
             <div class="definir__titulos">
-              <h2 class="definir__titulo" id="novas-titulo">Nova operação</h2>
+              <h2 class="definir__titulo" id="novas-titulo">Nova tarefa</h2>
               <p class="definir__op">${esc(grupo.nome)} · Cultura ${esc(plano.cultura)}</p>
             </div>
             <button class="botao-icone" type="button" data-acao="no-fechar" aria-label="Fechar">${Icones.fechar}</button>
           </div>
           <div class="definir__corpo">
-            <p class="campo__ajuda plantio__orientacao">Informe as operações, o DAP e a fenologia de cada uma. ${ehAplicacaoInsumos(grupo)
-              ? 'Os produtos e os talhões de cada operação se definem depois, no Planejar.' : 'Os talhões de cada operação se definem depois, na tabela.'}</p>
+            <p class="campo__ajuda plantio__orientacao">Informe as tarefas, o DAP e a fenologia de cada uma. ${ehAplicacaoInsumos(grupo)
+              ? 'Os produtos e os talhões de cada tarefa se definem depois, no Planejar.' : 'Os talhões de cada tarefa se definem depois, na tabela.'}</p>
             <div class="composicao composicao--campo">
               <div class="composicao__linha composicao__cab" aria-hidden="true">
-                <span>Nome da operação</span><span>DAP</span><span>Fenologia</span><span></span>
+                <span>Nome da tarefa</span><span>DAP</span><span>Fenologia</span><span></span>
               </div>
               ${linhas}
             </div>
             <div class="composicao__rodape">
-              <button class="link-acao composicao__adicionar" type="button" data-acao="no-adicionar">${Icones.mais} Adicionar operação</button>
+              <button class="link-acao composicao__adicionar" type="button" data-acao="no-adicionar">${Icones.mais} Adicionar tarefa</button>
             </div>
             ${erro('geral')}
           </div>
@@ -18242,18 +18339,18 @@ window.Telas.planoOperacoes = (function () {
     const no = ui.novasOps;
     no.erros = {};
     const linhas = no.linhas.filter((l) => String(l.nome).trim() || String(l.dap).trim() || l.fenologia);
-    if (!linhas.length) no.erros.geral = 'Informe ao menos uma operação.';
+    if (!linhas.length) no.erros.geral = 'Informe ao menos uma tarefa.';
     const vistos = new Set();
     no.linhas.forEach((l, vi) => {
       if (!linhas.includes(l)) return;
       const nome = String(l.nome).trim();
       const n = Util.normalizar(nome);
-      if (!nome) no.erros[`nome${vi}`] = `Operação ${vi + 1}: informe o nome.`;
-      else if (vistos.has(n)) no.erros[`nome${vi}`] = `Operação ${vi + 1}: a mesma operação aparece duas vezes.`;
-      else if (nomeOperacaoRepetido(nome)) no.erros[`nome${vi}`] = `Operação ${vi + 1}: ${NOME_OP_REPETIDO.toLowerCase()}.`;
+      if (!nome) no.erros[`nome${vi}`] = `Tarefa ${vi + 1}: informe o nome.`;
+      else if (vistos.has(n)) no.erros[`nome${vi}`] = `Tarefa ${vi + 1}: a mesma tarefa aparece duas vezes.`;
+      else if (nomeOperacaoRepetido(nome)) no.erros[`nome${vi}`] = `Tarefa ${vi + 1}: ${NOME_OP_REPETIDO.toLowerCase()}.`;
       vistos.add(n);
       const t = String(l.dap).trim();
-      if (t && !Number.isInteger(Number(t.replace(',', '.')))) no.erros[`dap${vi}`] = `Operação ${vi + 1}: DAP é um número inteiro.`;
+      if (t && !Number.isInteger(Number(t.replace(',', '.')))) no.erros[`dap${vi}`] = `Tarefa ${vi + 1}: DAP é um número inteiro.`;
     });
     if (Object.keys(no.erros).length) { desenharTudo(); return; }
     const criadas = linhas.map((l) => {
@@ -18267,7 +18364,7 @@ window.Telas.planoOperacoes = (function () {
     ui.novasOps = null;
     ui.opPorGrupo[grupo.id] = criadas[0].id;
     limparSelecao(); alterou(); desenharTudo();
-    Aviso.mostrar(`${criadas.length} ${criadas.length === 1 ? 'operação criada' : 'operações criadas'} em ${esc(grupo.nome)}`);
+    Aviso.mostrar(`${criadas.length} ${criadas.length === 1 ? 'tarefa criada' : 'tarefas criadas'} em ${esc(grupo.nome)}`);
   }
 
   // ----- Passo Plantio (variedade, data de plantio e população) -----
@@ -19690,9 +19787,9 @@ window.Telas.planoOperacoes = (function () {
         <!-- O leitor de tela ouve o nome pelo aria-label das guias (o rótulo visual não é lido duas vezes) -->
         ${ESTRUTURA_DO_ERP
           // 16/11/2026: grupos e operações vêm do ERP; a dica fica no rótulo, com o ⓘ ao lado (não em cada guia)
-          ? `<span class="grupos__rotulo grupos__rotulo--info" title="${MSG_ESTRUTURA_ERP}" tabindex="0" aria-label="Grupo de operações. ${MSG_ESTRUTURA_ERP}">Grupo de operações<span class="grupos__info" aria-hidden="true">${Icones.info}</span></span>`
-          : '<span class="grupos__rotulo" aria-hidden="true">Grupo de operações</span>'}
-        <div class="grupos__guias" role="tablist" aria-label="Grupo de operações">
+          ? `<span class="grupos__rotulo grupos__rotulo--info" title="${MSG_ESTRUTURA_ERP}" tabindex="0" aria-label="Grupo de tarefa. ${MSG_ESTRUTURA_ERP}">Grupo de tarefa<span class="grupos__info" aria-hidden="true">${Icones.info}</span></span>`
+          : '<span class="grupos__rotulo" aria-hidden="true">Grupo de tarefa</span>'}
+        <div class="grupos__guias" role="tablist" aria-label="Grupo de tarefa">
           ${gruposPlanejamento().map((g) => {
             const ativo = atual && g.id === atual.id;
             if (ui.renomeandoGrupo === g.id) {
@@ -19704,7 +19801,7 @@ window.Telas.planoOperacoes = (function () {
                       title="${!editaEstrutura() ? esc(g.nome) : `${esc(g.nome)} · duplo clique para renomear, botão direito para mais opções, arraste para reordenar`}">${esc(g.nome)}</button>`;
           }).join('')}
           ${!editaEstrutura() ? '' : `<button class="guia guia--mais" type="button" data-acao="novo-grupo" title="Novo grupo"
-                                     aria-label="Novo grupo de operações">${Icones.mais}</button>`}
+                                     aria-label="Novo grupo de tarefa">${Icones.mais}</button>`}
         </div>
       </footer>`;
   }
@@ -20033,8 +20130,8 @@ window.Telas.planoOperacoes = (function () {
         if (!nomes.length) break;
         Modal.confirmar({
           titulo: `Excluir ${esc(opCampo.nome)} de ${nomes.length} ${nomes.length === 1 ? 'talhão' : 'talhões'}?`,
-          texto: `${nomes.length <= 4 ? nomes.map(esc).join(', ') : `${nomes.length} talhões`} ${nomes.length === 1 ? 'deixa' : 'deixam'} de receber ${esc(opCampo.nome)}. A operação continua no grupo.`,
-          botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir operação', classe: 'perigo', acao: () => {
+          texto: `${nomes.length <= 4 ? nomes.map(esc).join(', ') : `${nomes.length} talhões`} ${nomes.length === 1 ? 'deixa' : 'deixam'} de receber ${esc(opCampo.nome)}. A tarefa continua no grupo.`,
+          botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir tarefa', classe: 'perigo', acao: () => {
             nomes.forEach((t) => { delete opCampo.talhoes[t]; });
             limparSelecao(); alterou(); desenharTudo();
             Aviso.mostrar(`${esc(opCampo.nome)} excluída de ${nomes.length} ${nomes.length === 1 ? 'talhão' : 'talhões'}`);
@@ -20164,7 +20261,7 @@ window.Telas.planoOperacoes = (function () {
       const n = Util.numero(e.target.value);
       // DAP é obrigatório: apagar não vale, o campo volta ao valor anterior
       if (n === null && op.dap !== null && op.dap !== undefined) {
-        e.target.value = op.dap; Aviso.mostrar('Toda operação precisa de DAP'); return;
+        e.target.value = op.dap; Aviso.mostrar('Toda tarefa precisa de DAP'); return;
       }
       op.dap = n === null ? null : Math.round(n);
       if (op.dap !== null && op.dap <= 0) op.fenologia = ''; // pré-plantio e plantio: fenologia fixa (não se escolhe)
@@ -20386,7 +20483,7 @@ window.Telas.planoOperacoes = (function () {
   }
 
   // Nome de operação não se repete no plano (sem diferenciar maiúsculas e acentos)
-  const NOME_OP_REPETIDO = 'Já existe uma operação com esse nome';
+  const NOME_OP_REPETIDO = 'Já existe uma tarefa com esse nome';
   function nomeOperacaoRepetido(nome, exceto = null) {
     const n = Util.normalizar(nome.trim());
     return plano.grupos.some((g) => g.operacoes.some((o) => o !== exceto && Util.normalizar(o.nome) === n));
@@ -20411,8 +20508,8 @@ window.Telas.planoOperacoes = (function () {
       <form class="formulario" novalidate>
         <div class="modal__corpo">
           <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
-          <h2 class="modal__titulo" id="modal-titulo">Nova operação</h2>
-          <p class="modal__subtitulo">Grupo ${esc(grupo.nome)}. Toda operação precisa de nome e DAP.</p>
+          <h2 class="modal__titulo" id="modal-titulo">Nova tarefa</h2>
+          <p class="modal__subtitulo">Grupo ${esc(grupo.nome)}. Toda tarefa precisa de nome e DAP.</p>
           <div class="campo">
             <label class="campo__rotulo" for="no-nome">Nome *</label>
             <input class="campo__controle" id="no-nome" name="nome" autocomplete="off" required aria-describedby="no-nome-erro">
@@ -20427,7 +20524,7 @@ window.Telas.planoOperacoes = (function () {
         </div>
         <div class="modal__rodape">
           <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
-          <button class="botao botao--primario" type="submit" disabled>Criar operação</button>
+          <button class="botao botao--primario" type="submit" disabled>Criar tarefa</button>
         </div>
       </form>`, { classe: 'modal--pequeno' });
     const form = modal.elemento.querySelector('form');
@@ -20453,7 +20550,7 @@ window.Telas.planoOperacoes = (function () {
       grupo.operacoes.push(nova);
       ui.opPorGrupo[grupo.id] = nova.id;
       modal.fechar(); limparSelecao(); alterou(); desenharTudo();
-      Aviso.mostrar(`Operação ${esc(nova.nome)} criada`);
+      Aviso.mostrar(`Tarefa ${esc(nova.nome)} criada`);
     });
     form.elements.nome.focus();
   }
@@ -20475,16 +20572,16 @@ window.Telas.planoOperacoes = (function () {
         <div class="modal__corpo">
           <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
           <h2 class="modal__titulo" id="modal-titulo">Copiar ${esc(origem.nome)}</h2>
-          <p class="modal__subtitulo">Escolha as operações que vão receber as recomendações agronômicas.</p>
+          <p class="modal__subtitulo">Escolha as tarefas que vão receber as recomendações agronômicas.</p>
           <fieldset class="copiar-para">
-            <legend class="so-leitor">Operações de destino</legend>
+            <legend class="so-leitor">Tarefas de destino</legend>
             ${!editaEstrutura() ? '' : `<label class="copiar-para__item copiar-para__item--nova">
               <input type="checkbox" name="destino" value="nova">
-              <span class="copiar-para__nome">${Icones.mais} Nova operação</span>
+              <span class="copiar-para__nome">${Icones.mais} Nova tarefa</span>
               <span class="copiar-para__dap">DAP ${origem.dap ?? '—'}</span>
               <span class="copiar-para__resumo">Você dá o nome depois de colar</span>
             </label>`}
-            ${outras.length ? '' : '<p class="copiar-para__vazio">Não há outras operações neste grupo.</p>'}
+            ${outras.length ? '' : '<p class="copiar-para__vazio">Não há outras tarefas neste grupo.</p>'}
             ${outras.map((o) => `
               <label class="copiar-para__item">
                 <input type="checkbox" name="destino" value="${o.id}">
@@ -20506,7 +20603,7 @@ window.Telas.planoOperacoes = (function () {
       const n = marcados().length;
       const botao = form.querySelector('[type=submit]');
       botao.disabled = !n;
-      botao.textContent = n > 1 ? `Colar em ${n} operações` : 'Colar';
+      botao.textContent = n > 1 ? `Colar em ${n} tarefas` : 'Colar';
     });
     const nomes = (ops) => {
       const ns = ops.map((o) => esc(o.nome));
@@ -20543,8 +20640,8 @@ window.Telas.planoOperacoes = (function () {
         ui.filtroTalhoes = 'todos';
         limparSelecao(); alterou();
         if (nova) renomearNaLista(nova.id); else desenharTudo();
-        const todos = [...destinos, ...(nova ? [{ nome: 'uma operação nova' }] : [])];
-        Aviso.mostrar(`${esc(origem.nome)} copiada para ${todos.length > 3 ? `${todos.length} operações` : nomes(todos)}${nova ? '. Dê o nome à operação nova' : ''}`);
+        const todos = [...destinos, ...(nova ? [{ nome: 'uma tarefa nova' }] : [])];
+        Aviso.mostrar(`${esc(origem.nome)} copiada para ${todos.length > 3 ? `${todos.length} tarefas` : nomes(todos)}${nova ? '. Dê o nome à tarefa nova' : ''}`);
       };
       modal.fechar();
       const substituir = destinos.filter(comRecs);
@@ -20554,7 +20651,7 @@ window.Telas.planoOperacoes = (function () {
       const recs = comRecs(d);
       const talhoes = Object.keys(d.talhoes).length;
       Modal.confirmar({
-        titulo: um ? `Substituir o que está em ${esc(d.nome)}?` : `Substituir o que está em ${substituir.length} operações?`,
+        titulo: um ? `Substituir o que está em ${esc(d.nome)}?` : `Substituir o que está em ${substituir.length} tarefas?`,
         texto: um
           ? `${esc(d.nome)} já tem ${recs} ${recs === 1 ? 'recomendação' : 'recomendações'} em ${talhoes} ${talhoes === 1 ? 'talhão' : 'talhões'}. ${recs === 1 ? 'Ela será substituída' : 'Elas serão substituídas'} pelas de ${esc(origem.nome)}. Essa ação não pode ser desfeita.`
           : `${nomes(substituir)} já têm recomendações. Elas serão substituídas pelas de ${esc(origem.nome)}. Essa ação não pode ser desfeita.`,
@@ -20607,15 +20704,15 @@ window.Telas.planoOperacoes = (function () {
         titulo: `Excluir ${nome}?`,
         texto: `Ela está aplicada em ${talhoes} ${talhoes === 1 ? 'talhão' : 'talhões'}`
           + `${produtos ? `, com ${produtos} ${produtos === 1 ? 'produto' : 'produtos'}` : ''}.`
-          + `${ultima ? ` O grupo ${esc(grupo.nome)} ficará sem operações.` : ''}`
+          + `${ultima ? ` O grupo ${esc(grupo.nome)} ficará sem tarefas.` : ''}`
           + ' Essa ação não pode ser desfeita.',
-        botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir operação', classe: 'perigo', acao: () => {
+        botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir tarefa', classe: 'perigo', acao: () => {
           remover(); Aviso.mostrar(`${nome} excluída`);
         } }]
       });
     } else {
       const indice = remover();
-      Aviso.mostrar(`${nome} excluída${ultima ? `. O grupo ${esc(grupo.nome)} ficou sem operações` : ''}`, { acao: 'Desfazer', aoAgir: () => {
+      Aviso.mostrar(`${nome} excluída${ultima ? `. O grupo ${esc(grupo.nome)} ficou sem tarefas` : ''}`, { acao: 'Desfazer', aoAgir: () => {
         grupo.operacoes.splice(Math.min(indice, grupo.operacoes.length), 0, op);
         if (ui.grupoId === grupo.id && raiz.isConnected) desenharTudo();
       } });
@@ -20836,7 +20933,7 @@ window.Telas.planoOperacoes = (function () {
   const TIPOS_NOVO_GRUPO = [
     ['Sementes', 'Plantio', 'Variedade, população e janela de plantio'],
     ['Aplicação de insumos', 'Aplicação de insumos', 'Recomendação de produtos e doses'],
-    ['Operação de campo', 'Operação de campo', 'Operação sem recomendação de produto']
+    ['Operação de campo', 'Operação de campo', 'Tarefa sem recomendação de produto']
   ];
   // aoCriar(grupo): chamado com o grupo criado (ex.: a aba Revisão move a operação para ele)
   function novoGrupo(aoCriar) {
@@ -20844,7 +20941,7 @@ window.Telas.planoOperacoes = (function () {
       <form class="formulario" novalidate>
         <div class="modal__corpo">
           <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
-          <h2 class="modal__titulo" id="modal-titulo">Novo grupo de operações</h2>
+          <h2 class="modal__titulo" id="modal-titulo">Novo grupo de tarefa</h2>
           <p class="modal__subtitulo">O tipo define as informações mínimas pedidas no grupo.</p>
           <div class="campo">
             <label class="campo__rotulo" for="ng-nome">Nome</label>
@@ -20915,7 +21012,7 @@ window.Telas.planoOperacoes = (function () {
       if (form.querySelector('[type=submit]').disabled) return;
       const nomeGrupo = form.elements.nome.value.trim();
       if (plano.grupos.some((g) => Util.normalizar(g.nome) === Util.normalizar(nomeGrupo))) {
-        erroNome.textContent = 'Já existe um grupo de operações com esse nome.';
+        erroNome.textContent = 'Já existe um grupo de tarefa com esse nome.';
         erroNome.hidden = false;
         form.elements.nome.classList.add('campo__controle--erro');
         form.elements.nome.focus();
@@ -20967,8 +21064,8 @@ window.Telas.planoOperacoes = (function () {
         ui.opPorGrupo[grupo.id] = op.id;
         limparSelecao(); renomearNaLista(op.id);
       }) },
-      { id: 'copiar', rotulo: 'Copiar para outras operações', icone: Icones.copiar, acao: () => sairDaReceita(() => copiarParaOperacao(grupo, op)) },
-      { id: 'inserir', rotulo: 'Inserir operação', icone: Icones.inserir, acao: () => sairDaReceita(() => criarOperacao(grupo)) },
+      { id: 'copiar', rotulo: 'Copiar para outras tarefas', icone: Icones.copiar, acao: () => sairDaReceita(() => copiarParaOperacao(grupo, op)) },
+      { id: 'inserir', rotulo: 'Inserir tarefa', icone: Icones.inserir, acao: () => sairDaReceita(() => criarOperacao(grupo)) },
       { id: 'excluir', rotulo: 'Excluir', icone: Icones.lixeira, perigo: true, separar: true, acao: () => sairDaReceita(() => excluirOperacao(grupo, op)) }
     ]);
   }
@@ -21090,7 +21187,7 @@ window.Telas.planoOperacoes = (function () {
     ui.renomeandoGrupo = null;
     // Nome repetido (outro grupo com o mesmo nome) volta ao anterior, com aviso
     const repetido = grupo && plano.grupos.some((g) => g !== grupo && Util.normalizar(g.nome) === Util.normalizar(valor.trim()));
-    if (repetido) Aviso.mostrar('Já existe um grupo de operações com esse nome.');
+    if (repetido) Aviso.mostrar('Já existe um grupo de tarefa com esse nome.');
     else if (grupo && valor.trim() && valor.trim() !== grupo.nome) { grupo.nome = valor.trim(); alterou(); }
     desenharTudo();
   }
@@ -21238,7 +21335,7 @@ window.Telas.cadastros = (function () {
     }
     if (!DADOS.cadastroCulturas) {
       const unidade = (c) => { const u = (DADOS.comercializacao[c] || {}).unidade; return u ? `${u}/ha` : ''; };
-      DADOS.cadastroCulturas = ['Soja', 'Milho', 'Algodão', 'Sorgo', 'Milheto', 'Plantas de cobertura', 'Braquiária']
+      DADOS.cadastroCulturas = ['Soja', 'Milho'] // 29/11/2026: só as culturas do Plano de Safra (saíram Algodão, Sorgo, Milheto, Plantas de cobertura e Braquiária)
         .map((nome) => ({ nome, atividade: 'Agricultura', unidade: unidade(nome) }))
         .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); // 23/11/2026: culturas em ordem alfabética
     }

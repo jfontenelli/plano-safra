@@ -51,7 +51,7 @@ window.Telas.acompanhamentoOperacional = (function () {
   let caixaCorpo = null;
   let mapa = null;
   const novoEstado = () => {
-    const e = { sub: 'visao', talhao: 'todos', grupo: 'todos', operacao: 'todos', operacaoV: 'todos', busca: {}, filtroAberto: null };
+    const e = { sub: 'progresso', talhao: 'todos', grupo: 'todos', operacao: 'todos', operacaoV: 'todos', busca: {}, filtroAberto: null };
     FiltrosBase.ler(e);
     return e;
   };
@@ -480,7 +480,7 @@ window.Telas.acompanhamentoOperacional = (function () {
     return `
       ${cab}
       <div class="pagina ma ao">
-        <nav class="ao-subguias" aria-label="Guias do Acompanhamento" data-ao-subguias>${subguias()}</nav>
+        <nav class="ao-subguias" aria-label="Guias do Acompanhamento" data-ao-subguias ${SUBGUIAS.length < 2 ? 'hidden' : ''}>${subguias()}</nav>
         <section class="cartao filtros" aria-label="Filtrar o acompanhamento" data-ao-filtros></section>
         <div class="ao__corpo" data-ao-corpo></div>
       </div>`;
@@ -518,7 +518,9 @@ window.Telas.acompanhamentoOperacional = (function () {
       atualizar();
     });
   }
-  const SUBGUIAS = [['visao', 'Visão Atual das Operações'], ['progresso', 'Progresso da Operação']];
+  // Visão Atual das Operações guardada em rascunho (25/11/2026; rascunhos/visao-atual/README.md): fica só o Progresso,
+  // sem a barra de guias internas. Para voltar: ['visao', 'Visão Atual das Operações'] antes do Progresso e sub: 'visao'
+  const SUBGUIAS = [['progresso', 'Progresso da Operação']];
   // Subtítulo da página (o do cabeçalho de Operações), conforme a guia interna (11/11/2026)
   const SUBTITULO = {
     visao: 'Visualize a última operação registrada na Ordem de Serviço de cada talhão e sua distribuição espacial.',

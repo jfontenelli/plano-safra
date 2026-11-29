@@ -32,7 +32,6 @@ window.Telas.desviosRecomendacao = (function () {
   ];
   const MAIS_FILTROS = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades']],
     ['executor', 'Executor', ['Todos', 'Nenhum', 'executores']]
   ];
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'], talhao: ['empresa', 'fazenda'], operacao: ['grupo'] };
@@ -393,7 +392,6 @@ window.Telas.desviosRecomendacao = (function () {
     const pagina = ls.slice((est.pagina - 1) * est.porPagina, est.pagina * est.porPagina);
     const de = ls.length ? (est.pagina - 1) * est.porPagina + 1 : 0;
     const ate = Math.min(est.pagina * est.porPagina, ls.length);
-    const dDose = (r) => r.doseApl / r.doseRec - 1;
     const dQtd = (r) => r.qtdApl / r.qtdRec - 1;
     return `
         <div class="dr-secao__topo">
@@ -410,17 +408,16 @@ window.Telas.desviosRecomendacao = (function () {
         <div class="tabela-rolagem"><table class="tabela dr-tabela dr-det">
           <thead><tr>${titulo('det', 'os', 'Nº OS')}${titulo('det', 'criacao', 'Data de criação')}${titulo('det', 'fechamento', 'Data de fechamento')}${titulo('det', 'safra', 'Safra')}${Util.comEmpresa() ? titulo('det', 'empresa', 'Empresa') : ''}${titulo('det', 'fazenda', 'Fazenda')}
             ${titulo('det', 'talhao', 'Talhão')}${titulo('det', 'operacao', 'Operação')}${titulo('det', 'produto', 'Produto')}
-            ${titulo('det', 'doseRec', 'Dose recomendada', 'tabela__numero')}${titulo('det', 'doseApl', 'Dose aplicada', 'tabela__numero')}${titulo('det', 'desvioDose', 'Desvio Dose (%)', 'dr-centro')}
+            ${titulo('det', 'doseRec', 'Dose recomendada', 'tabela__numero')}${titulo('det', 'doseApl', 'Dose aplicada', 'tabela__numero')}
             ${titulo('det', 'qtdRec', 'Quantidade recomendada', 'tabela__numero')}${titulo('det', 'qtdApl', 'Quantidade aplicada', 'tabela__numero')}${titulo('det', 'desvioQtd', 'Desvio Qtd (%)', 'dr-centro')}</tr></thead>
           <tbody>${pagina.length ? pagina.map((r) => `
             <tr title="Fechada em ${Util.data(r.fechamento)} · ${esc(r.executor)}">
               <td>${esc(r.os)}</td><td>${r.executada ? Util.data(r.executada) : '—'}</td><td>${r.fechamento ? Util.data(r.fechamento) : '—'}</td><td>${esc(r.safra)}</td>${Util.comEmpresa() ? `<td>${esc(r.empresa)}</td>` : ''}<td>${esc(r.fazenda)}</td><td>${esc(r.talhao)}</td>
               <td>${esc(r.operacao)}</td><td>${esc(r.produto)}</td>
               <td class="tabela__numero">${dose(r.doseRec, r.unidade)}</td><td class="tabela__numero">${dose(r.doseApl, r.unidade)}</td>
-              <td class="dr-centro">${etiqueta(dDose(r))}</td>
               <td class="tabela__numero">${qtd(r.qtdRec, r.unidade)}</td><td class="tabela__numero">${qtd(r.qtdApl, r.unidade)}</td>
               <td class="dr-centro">${etiqueta(dQtd(r))}</td></tr>`).join('')
-            : '<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 15 : 14}">Nenhuma OS encontrada.</td></tr>'}</tbody>
+            : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 14 : 13}">Nenhuma OS encontrada.</td></tr>`}</tbody>
         </table></div>
         <div class="orc-paginacao">
           <span class="orc-paginacao__texto dr-det__conta">${fmt(de)}–${fmt(ate)} de ${fmt(ls.length)} OS</span>
@@ -434,12 +431,13 @@ window.Telas.desviosRecomendacao = (function () {
         </div>`;
   }
 
+  // Detalhamento por OS sem a coluna Desvio Dose (%) (25/11/2026): fica só o Desvio Qtd (%), na tela e no Excel
   // Exportar: o detalhamento inteiro (todas as páginas, com a busca e o produto escolhido), na ordem da tela
   function exportar(regs) {
     const linhas = [['Nº OS', 'Data de criação', 'Data de fechamento', 'Safra', 'Empresa', 'Fazenda', 'Talhão', 'Operação', 'Produto', 'Unidade', 'Dose recomendada (/ha)',
-      'Dose aplicada (/ha)', 'Desvio dose (%)', 'Quantidade recomendada', 'Quantidade aplicada', 'Desvio quantidade (%)', 'Executor'],
+      'Dose aplicada (/ha)', 'Quantidade recomendada', 'Quantidade aplicada', 'Desvio quantidade (%)', 'Executor'],
     ...linhasOrdenadas(regs).map((r) => [r.os, r.executada ? Util.data(r.executada) : '', r.fechamento ? Util.data(r.fechamento) : '', r.safra, r.empresa, r.fazenda, r.talhao, r.operacao, r.produto, r.unidade,
-      +r.doseRec.toFixed(3), +r.doseApl.toFixed(3), +((r.doseApl / r.doseRec - 1) * 100).toFixed(1),
+      +r.doseRec.toFixed(3), +r.doseApl.toFixed(3),
       +r.qtdRec.toFixed(1), +r.qtdApl.toFixed(1), +((r.qtdApl / r.qtdRec - 1) * 100).toFixed(1), r.executor])];
     const livro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(livro, XLSX.utils.aoa_to_sheet(Util.semColunaEmpresa(linhas)), 'desvios');

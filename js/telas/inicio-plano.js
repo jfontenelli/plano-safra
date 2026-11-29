@@ -14,8 +14,8 @@ window.Telas.inicioPlano = (function () {
 
   const OPCOES = [
     // 11/11/2026: antes "Usar modelo de operações · Use uma lista de operações e ajuste conforme necessário."
-    { valor: 'modelo', titulo: 'Usar operações cadastradas no ERP Compass', icone: Icones.lista,
-      texto: 'As operações são criadas e editadas somente no ERP Compass.' },
+    { valor: 'modelo', titulo: 'Usar tarefas cadastradas no ERP Compass', icone: Icones.lista,
+      texto: 'As tarefas são criadas e editadas somente no ERP Compass.' },
     // Ordem (09/11/2026): Usar modelo · Copiar outro plano. Importar planilha Excel saiu em 11/11/2026 (o código
     // dele, detalheImportar, fica aqui sem uso; para voltar: { valor: 'importar', titulo: 'Importar planilha Excel',
     // icone: Icones.planilha, texto: 'Continue um plano exportado por este sistema.' })
@@ -130,7 +130,7 @@ window.Telas.inicioPlano = (function () {
                 Safra ${esc(p.safra)} · ${empresaTexto(p.empresa)}Fazenda ${esc(p.fazenda)} · versão ${esc(v.num)}
               </option>`).join('')}
           </select>
-          <p class="inicio-plano__nota">Copia a última versão publicada do plano escolhido: grupos de operação, operações, recomendações com produtos e doses padrão.</p>
+          <p class="inicio-plano__nota">Copia a última versão publicada do plano escolhido: grupos de tarefa, tarefas, recomendações com produtos e doses padrão.</p>
           ${e.tentou && !e.copiarDe ? '<p class="erro-campo" role="alert">Escolha o plano para copiar.</p>' : ''}`
           : `<p class="inicio-plano__nota">Ainda não há plano de ${esc(plano.cultura)} publicado para copiar.</p>`}
       </div>`;

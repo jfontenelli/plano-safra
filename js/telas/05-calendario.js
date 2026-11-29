@@ -204,8 +204,8 @@ window.Telas.calendario = (function () {
     const vazio = `
         <div class="resumo-vazio">
           <span class="resumo-vazio__icone" aria-hidden="true">${{ tabela: Icones.lista, infografico: Icones.grafico, produtos: Icones.caixa }[estado.visao]}</span>
-          <h3 class="resumo-vazio__titulo">Nenhuma operação planejada ainda</h3>
-          <p class="resumo-vazio__texto">${estado.visao === 'produtos' ? 'Os volumes de produtos aparecem aqui após o planejamento.' : 'As operações planejadas aparecem aqui com datas e doses por talhão.'}</p>
+          <h3 class="resumo-vazio__titulo">Nenhuma tarefa planejada ainda</h3>
+          <p class="resumo-vazio__texto">${estado.visao === 'produtos' ? 'Os volumes de produtos aparecem aqui após o planejamento.' : 'As tarefas planejadas aparecem aqui com datas e doses por talhão.'}</p>
           ${ctx.irParaPlanejamento ? `<button class="botao botao--primario" type="button" data-acao="cal-ir-planejamento">Ir para o Planejamento ${Icones.seta}</button>` : ''}
         </div>`;
     return `
@@ -221,12 +221,12 @@ window.Telas.calendario = (function () {
         ${!planejados.length || estado.visao === 'produtos' ? '' : `
           <div class="cartao filtros filtros--plano">
             <div class="campo">
-              <span class="campo__rotulo">Grupo de operação</span>
-              ${filtroCaixa(estado, 'grupo', opcoesGrupo(plano), ['Todos os grupos', 'Nenhum grupo', 'grupos'], 'Grupo de operação')}
+              <span class="campo__rotulo">Grupo de tarefa</span>
+              ${filtroCaixa(estado, 'grupo', opcoesGrupo(plano), ['Todos os grupos', 'Nenhum grupo', 'grupos'], 'Grupo de tarefa')}
             </div>
             <div class="campo">
-              <span class="campo__rotulo">Operação</span>
-              ${filtroCaixa(estado, 'operacao', opcoesOperacao(ctx), ['Todas as operações', 'Nenhuma operação', 'operações'], 'Operação')}
+              <span class="campo__rotulo">Tarefa</span>
+              ${filtroCaixa(estado, 'operacao', opcoesOperacao(ctx), ['Todas as tarefas', 'Nenhuma tarefa', 'tarefas'], 'Tarefa')}
             </div>
             <div class="campo">
               <span class="campo__rotulo">Talhão</span>
@@ -325,7 +325,7 @@ window.Telas.calendario = (function () {
   }
 
   function infografico(ctx, lista) {
-    if (!lista.length) return '<p class="cal-piv__nada">Nenhuma operação com os filtros escolhidos</p>';
+    if (!lista.length) return '<p class="cal-piv__nada">Nenhuma tarefa com os filtros escolhidos</p>';
     const cols = colunas(lista);
     return `
       <div class="cal-info" role="list" aria-label="Calendário por fase da cultura">
@@ -342,7 +342,7 @@ window.Telas.calendario = (function () {
               </header>
               <img class="cal-fase__desenho cal-fase__imagem" src="${imagem}" alt="">
               <div class="cal-fase__itens">${c.itens.map(cartao).join('')}</div>
-              <footer class="cal-fase__pe">${Icones.mapa}<span>${talhoes.size} ${talhoes.size === 1 ? 'talhão' : 'talhões'} · ${nOps} ${nOps === 1 ? 'operação' : 'operações'}</span></footer>
+              <footer class="cal-fase__pe">${Icones.mapa}<span>${talhoes.size} ${talhoes.size === 1 ? 'talhão' : 'talhões'} · ${nOps} ${nOps === 1 ? 'tarefa' : 'tarefas'}</span></footer>
             </section>`;
         }).join('')}
       </div>`;
@@ -404,7 +404,7 @@ window.Telas.calendario = (function () {
   const COLUNAS = [
     { id: 'dap', rotulo: 'DAP', largura: 64, nivel: 'op', classe: 'cal-piv__num' },
     { id: 'data', rotulo: 'Data prevista', largura: 120, nivel: 'op', classe: 'cal-piv__data' },
-    { id: 'op', rotulo: 'Operação', largura: 170, nivel: 'op', classe: 'cal-piv__nome' },
+    { id: 'op', rotulo: 'Tarefa', largura: 170, nivel: 'op', classe: 'cal-piv__nome' },
     { id: 'area', rotulo: 'Área (ha)', largura: 84, nivel: 'op', classe: 'cal-piv__area' },
     { id: 'prod', rotulo: 'Produto', largura: 150, nivel: 'linha', classe: 'cal-piv__produto' },
     // Consumo saiu em 09/11/2026 (pedido da usuária)
@@ -441,7 +441,7 @@ window.Telas.calendario = (function () {
       const vazia = !it.colheita && !it.talhoes.length;
       const subs = vazia ? [] : subLinhas(it, ctx);
       const n = Math.max(1, subs.length);
-      const nome = it.colheita ? 'Colheita' : it.op.nome || 'Sem operação';
+      const nome = it.colheita ? 'Colheita' : it.op.nome || 'Sem tarefa';
       const dap = it.aguardando ? 'pelo ciclo' : it.colheita && it.dapMax !== it.dap ? `${it.dap} a ${it.dapMax}` : it.dap ?? '—';
       const conteudoOp = {
         dap: () => dap,
@@ -516,7 +516,7 @@ window.Telas.calendario = (function () {
             ${cabecalho}
             ${colunasTalhao}
           </tr></thead>
-          ${linhas.length ? `<tbody>${linhas.join('')}</tbody>` : `<tbody><tr><td colspan="${COLUNAS.length + visiveis.length}" class="cal-piv__nada">Nenhuma operação com os filtros escolhidos</td></tr></tbody>`}
+          ${linhas.length ? `<tbody>${linhas.join('')}</tbody>` : `<tbody><tr><td colspan="${COLUNAS.length + visiveis.length}" class="cal-piv__nada">Nenhuma tarefa com os filtros escolhidos</td></tr></tbody>`}
         </table>
       </div>`;
   }
@@ -567,7 +567,7 @@ window.Telas.calendario = (function () {
       });
       porDia.forEach(({ talhoes, area }, inicio) => {
         saida.push({ it, inicio, fim: somaDias(inicio, Math.max(1, it.prazo || 1) - 1), talhoes, area,
-          nome: it.colheita ? 'Colheita' : it.op.nome || 'Sem operação', tipo: Util.normalizar(it.grupo.tipo || 'outro').replace(/\s+/g, '-') });
+          nome: it.colheita ? 'Colheita' : it.op.nome || 'Sem tarefa', tipo: Util.normalizar(it.grupo.tipo || 'outro').replace(/\s+/g, '-') });
       });
     });
     return saida.sort((a, b) => a.inicio.localeCompare(b.inicio) || lista.indexOf(a.it) - lista.indexOf(b.it));
@@ -651,7 +651,7 @@ window.Telas.calendario = (function () {
     let n = evs.length;
     do {
       n -= 1; evs[n].style.display = 'none';
-      mais.textContent = `+${plural(evs.length - n, 'operação', 'operações')}`;
+      mais.textContent = `+${plural(evs.length - n, 'tarefa', 'tarefas')}`;
     } while (n > 1 && dia.scrollHeight > dia.clientHeight);
   }
   function encaixarDias(todas) {
@@ -697,20 +697,20 @@ window.Telas.calendario = (function () {
   function listaDia(evs, iso, est) {
     const lista = doDia(evs, iso);
     return `
-      <h3 class="cal-painel__subtitulo">Operações do dia (${lista.length})</h3>
+      <h3 class="cal-painel__subtitulo">Tarefas do dia (${lista.length})</h3>
       ${lista.length ? `<ul class="cal-lista ${iso < hojeIso() ? 'cal-lista--passado' : ''}">${lista.map((ev) => `
         <li class="cal-lista__item" title="${esc(faixaDias(ev))}">
           <span class="cal-ponto cal-ponto--${ev.tipo}"></span>
           <span><strong class="cal-lista__nome">${esc(ev.nome)}</strong>
             <span class="cal-lista__info">${ev.local ? `${esc(ev.local)} · ` : ''}${Util.area(ev.area)} · ${plural(new Set(ev.talhoes).size, 'talhão', 'talhões')}</span>
             ${talhoesDaOp(ev, est)}</span>
-        </li>`).join('')}</ul>` : '<p class="cal-painel__vazio">Nenhuma operação neste dia.</p>'}`;
+        </li>`).join('')}</ul>` : '<p class="cal-painel__vazio">Nenhuma tarefa neste dia.</p>'}`;
   }
 
   function painelDia(evs, iso, est) {
     const d = dataDe(iso);
     return `
-      <aside class="cal-painel" aria-label="Operações de ${esc(tituloPeriodo('dia', iso))}">
+      <aside class="cal-painel" aria-label="Tarefas de ${esc(tituloPeriodo('dia', iso))}">
         <header class="cal-painel__cab">
           <div><h2 class="cal-painel__titulo">${tituloPeriodo('dia', iso)}</h2><p class="cal-painel__semana">${DIAS_SEMANA[d.getDay()]}${iso === hojeIso() ? ' · Hoje' : ''}</p></div>
           <button class="botao-icone" type="button" data-acao="cal-dia-fechar" aria-label="Fechar" title="Fechar">${Icones.fechar}</button>
@@ -757,7 +757,7 @@ window.Telas.calendario = (function () {
     const hoje = hojeIso();
     const dica = (l, s, c) => `${l.nome} · ${s.rotulo}: ${[...c.locais].map(([local, area]) => (local ? `${local}: ${Util.area(area)}` : Util.area(area))).join(' · ')}`;
     return `
-      ${!ordem.length ? '<p class="cal-painel__vazio">Nenhuma operação neste mês.</p>' : `
+      ${!ordem.length ? '<p class="cal-painel__vazio">Nenhuma tarefa neste mês.</p>' : `
       <div class="cal-mestab">
         <table class="cal-mestab__tabela">
           <thead><tr>${semanas.map((s) => `<th scope="col" class="${s.ate < hoje ? 'cal-mestab--passado' : ''}">
@@ -811,7 +811,7 @@ window.Telas.calendario = (function () {
       <div class="cal-mes ${aberto ? 'cal-mes--com-painel' : ''}">
         <div class="cal-mes__principal">
           ${filtros ? `<div class="cal-mes__filtros">${filtros}</div>` : ''}
-          ${semData ? `<p class="calendario__pendentes">${Icones.info}<span>${plural(semData, 'operação planejada fica', 'operações planejadas ficam')} fora do calendário: sem data de plantio nos talhões dela.</span></p>` : ''}
+          ${semData ? `<p class="calendario__pendentes">${Icones.info}<span>${plural(semData, 'tarefa planejada fica', 'tarefas planejadas ficam')} fora do calendário: sem data de plantio nos talhões dela.</span></p>` : ''}
           ${corpo}
           ${semRodape ? '' : rodapeArea(escala, ref, escala === 'dia' ? doDia(todos, ref) : doPeriodo)}
         </div>
@@ -826,7 +826,7 @@ window.Telas.calendario = (function () {
     const nome = escala === 'mes' ? tituloPeriodo('mes', ref).toLowerCase() : escala === 'semana' ? `a semana de ${tituloPeriodo('semana', ref)}` : tituloPeriodo('dia', ref);
     return `
       <p class="cal-rodape">${Icones.mapa}<span>Área operacional ${escala === 'mes' ? 'em' : escala === 'semana' ? 'n' : 'em'}${escala === 'semana' ? '' : ' '}${esc(nome)}:</span>
-        <strong>${Util.area(area)}</strong><span class="cal-rodape__ops">· ${plural(new Set(evs.map((ev) => ev.it)).size, 'operação', 'operações')}</span></p>`;
+        <strong>${Util.area(area)}</strong><span class="cal-rodape__ops">· ${plural(new Set(evs.map((ev) => ev.it)).size, 'tarefa', 'tarefas')}</span></p>`;
   }
 
   // À direita da barra (só no Calendário): Hoje · ‹ › · o período (mês, semana ou dia) e a escala numa lista
@@ -864,7 +864,7 @@ window.Telas.calendario = (function () {
   function talhaoMarcado(estado, nome) { return marcado(estado, 'talhao', nome); }
   // Grupo de um item do calendário: o id do grupo; a colheita, "colheita"
   function chaveGrupo(it) { return it.colheita ? 'colheita' : it.grupo.id; }
-  function nomeGrupo(g) { return g.semGrupo ? 'Sem grupo de operação' : g.nome; }
+  function nomeGrupo(g) { return g.semGrupo ? 'Sem grupo de tarefa' : g.nome; }
   // Opções do filtro de grupo: os grupos com operação, na ordem do plano, e a Colheita no fim
   function opcoesGrupo(plano) {
     const gs = plano.grupos.filter((g) => g.tipo !== 'Colheita' && g.operacoes.length)

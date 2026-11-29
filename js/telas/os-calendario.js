@@ -3,7 +3,7 @@
  * Cronograma de Safras da página Planos, js/telas/cronograma-safras.js). As operações de vários planos somados, sem a
  * associação a um plano, na última versão publicada de cada plano, por talhão. Ano (11/11/2026): a mesma tabela, com os
  * meses da safra escolhida (da primeira operação à colheita); as setas trocam a safra. Filtros: Safra (uma escolha), Cultura,
- * Empresa, Fazenda, Talhão, Grupo de operação e Operação. O tempo anda pelas setas; abre no Mês de hoje.
+ * Empresa, Fazenda, Talhão, Grupo de operação e Operação. O tempo anda pelas setas; abre na Semana de hoje (25/11/2026; antes no Mês).
  * Legenda por status (Atrasada · Em execução · Finalizada · Planejada), etiquetas na cor do status, a atrasada migra
  * para hoje, "N ha previstos" no título de cada coluna. Detalhe em registros().
  * As datas e o desenho da grade vêm do Calendário do plano (js/telas/05-calendario.js).
@@ -28,8 +28,8 @@ window.Telas.osCalendario = (function () {
   ]);
 
   // Estado da tela: período, dia aberto e filtros ('todos' ou a lista do que está marcado). Mantém-se ao navegar.
-  // Abre no Mês de hoje
-  const novoEstado = () => ({ escala: 'mes', comAno: true, dataRef: Cal().hojeIso(), safra: 'todos', empresa: 'todos', fazenda: 'todos',
+  // Abre na Semana de hoje (25/11/2026; antes no Mês)
+  const novoEstado = () => ({ escala: 'semana', comAno: true, dataRef: Cal().hojeIso(), safra: 'todos', empresa: 'todos', fazenda: 'todos',
     cultura: 'todos', operacao: 'todos', talhao: 'todos', grupo: 'todos', status: null });
   let est = null;
 
@@ -164,12 +164,36 @@ window.Telas.osCalendario = (function () {
     return `
       <header class="cabecalho oa-cabecalho ma-cabecalho" data-os-cabecalho>${Telas.monitoramentoAplicacoes.cabecalho('calendario')}</header>
       <div class="pagina os-cal">
-        <section class="cartao filtros" aria-label="Filtrar o calendário" data-os-filtros></section>
+        <section class="cartao os-filtros" aria-label="Filtrar o calendário" data-os-filtros></section>
         <section class="calendario os-cal__corpo" aria-label="Calendário das operações" data-os></section>
       </div>`;
   }
 
+  // Faixa de filtros que recolhe (25/11/2026): recolhida, uma linha com o resumo ("Safra: 26/27 | Cultura: Todas…");
+  // aberta, as caixas. Começa recolhida; a escolha se mantém ao navegar e ao limpar os filtros
+  let filtrosAbertos = false;
+  function textoFiltro(chave, textos) {
+    const v = est[chave];
+    const lista = opcoes(chave);
+    // Como a caixa do filtro: com uma opção só, o nome dela
+    if (v === 'todos') return lista.length === 1 ? lista[0].nome : textos[0];
+    if (!v.length) return textos[1];
+    if (v.length > 1) return `${v.length} ${textos[2]}`;
+    const op = lista.find((o) => o.valor === v[0]);
+    return op ? op.nome : v[0];
+  }
   function filtros() {
+    const resumo = FILTROS.map(([chave, rotulo, textos]) =>
+      `<li><span class="os-filtros__rotulo">${rotulo}:</span> ${esc(textoFiltro(chave, textos))}</li>`).join('');
+    return `
+      <button class="os-filtros__cab" type="button" data-acao="os-filtros" aria-expanded="${filtrosAbertos}"
+              title="${filtrosAbertos ? 'Recolher os filtros' : 'Mostrar os filtros'}">
+        <span class="os-filtros__nome">${Icones.filtro}Filtros<span class="os-filtros__seta">${Icones.abaixo}</span></span>
+        ${filtrosAbertos ? '' : `<ul class="os-filtros__resumo">${resumo}</ul>`}
+      </button>
+      ${filtrosAbertos ? `<div class="filtros">${campos()}</div>` : ''}`;
+  }
+  function campos() {
     return `
       ${FILTROS.map(([chave, rotulo, textos]) => `
         <div class="campo">
@@ -456,6 +480,11 @@ ${situacao}`;
     const acoes = { redesenhar };
 
     raiz.addEventListener('click', (e) => {
+      if (e.target.closest('[data-acao="os-filtros"]')) {
+        filtrosAbertos = !filtrosAbertos;
+        redesenhar('[data-acao="os-filtros"]');
+        return;
+      }
       if (e.target.closest('[data-acao="os-limpar"]')) {
         est = Object.assign(novoEstado(), { escala: est.escala, dataRef: est.dataRef });
         ctx.estado = est;

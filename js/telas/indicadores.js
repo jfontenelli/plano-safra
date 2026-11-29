@@ -108,13 +108,21 @@ window.Telas.indicadores = (function () {
       mapa.set(i.produto, x);
     });
     // Dose média (09/11/2026): a necessidade de consumo ÷ a área planejada do produto (a soma das áreas de cada aplicação)
-    return [...mapa.values()].map((x) => ({ ...x, doseMedia: x.area ? x.necessidade / x.area : null }));
+    // Volume em estoque e a ser comprado (25/11/2026): o estoque da fazenda do plano (o mesmo do Risco de falta de
+    // produto, DADOS.estoques); sem estoque, "—" e a necessidade inteira a comprar; a comprar nunca é negativo
+    const estoques = (DADOS.estoques || {})[ctx.plano.fazenda] || {};
+    return [...mapa.values()].map((x) => {
+      const estoque = estoques[x.produto] ?? null;
+      return { ...x, doseMedia: x.area ? x.necessidade / x.area : null, estoque, comprar: Math.max(0, x.necessidade - (estoque || 0)) };
+    });
   }
   // Colunas: [id, título, valor para ordenar, número?]. Sem escolha: na ordem dos grupos de insumo e do produto
   const COLUNAS = [
     ['grupo', 'Grupo de insumo', (l) => l.grupo],
     ['produto', 'Produto', (l) => l.produto],
     ['necessidade', 'Necessidade de consumo', (l) => l.necessidade, true],
+    ['estoque', 'Volume em estoque', (l) => l.estoque ?? -1, true],
+    ['comprar', 'Volume a ser comprado', (l) => l.comprar, true],
     ['unidade', 'Unidade do produto', (l) => l.unidade],
     // Área de aplicação (09/11/2026): a área planejada do produto (a soma das áreas de cada aplicação), a base da dose média
     ['area', 'Área de aplicação (ha)', (l) => l.area, true],
@@ -308,6 +316,19 @@ window.Telas.indicadores = (function () {
       </section>`;
   }
 
+  // Dados atualizados (25/11/2026): a mesma etiqueta do cabeçalho de Operações (data e hora em que a página foi aberta;
+  // no sistema, a última atualização do estoque)
+  const carregadoEm = new Date();
+  function textoAtualizacao() {
+    const dd = (n) => String(n).padStart(2, '0');
+    const hora = `${dd(carregadoEm.getHours())}:${dd(carregadoEm.getMinutes())}`;
+    const data = `${dd(carregadoEm.getDate())}/${dd(carregadoEm.getMonth() + 1)}/${carregadoEm.getFullYear()}`;
+    return `Dados atualizados em ${data} às ${hora}`;
+  }
+  function seloAtualizacao() {
+    const t = textoAtualizacao();
+    return `<span class="cag-etiqueta ma-atualizado" title="${t.replace('Dados', 'Estoques')}">${Icones.sincronizar} ${t}</span>`;
+  }
   function tabelaProdutos(ctx, est) {
     const todos = produtos(ctx);
     const ls = ordenados(todos.filter(passaProduto(est)), est.ordem);
@@ -326,9 +347,10 @@ window.Telas.indicadores = (function () {
         <div class="ind-secao__topo">
           <div>
             <h3 class="ind-secao__titulo" id="ind-titulo-produto">Planejamento de produto</h3>
-            <p class="ind-secao__sub">Necessidade de consumo de insumos considerando todas as operações do plano.</p>
+            <p class="ind-secao__sub">Necessidade de consumo de insumos considerando todas as tarefas do plano.</p>
           </div>
-          ${ls.length ? `<button class="botao orc-exportar ind-exportar" type="button" data-acao="ind-exportar">${Icones.baixar} Exportar Excel</button>` : ''}
+          <div class="ind-secao__acoes">${seloAtualizacao()}
+          ${ls.length ? `<button class="botao orc-exportar ind-exportar" type="button" data-acao="ind-exportar">${Icones.baixar} Exportar Excel</button>` : ''}</div>
         </div>
         ${!ls.length ? `<p class="ind-vazio">${todos.length ? 'Nenhum produto com esses filtros.' : 'Nenhum insumo planejado (produto com dose ou variedade com população).'}</p>` : `
         <div class="tabela-rolagem"><table class="tabela orc-tabela ind-tabela">
@@ -336,7 +358,9 @@ window.Telas.indicadores = (function () {
             <th class="${numero ? 'tabela__numero' : ''}"><span class="titulo-coluna"><span>${rot}</span>${seta(id)}</span></th>`).join('')}</tr></thead>
           <tbody>${pagina.map((l) => `<tr>
             <td>${esc(l.grupo)}</td><td>${esc(l.produto)}</td>
-            <td class="tabela__numero">${quantidade(l.necessidade)}</td><td>${esc(l.unidade)}</td>
+            <td class="tabela__numero">${quantidade(l.necessidade)}</td>
+            <td class="tabela__numero">${l.estoque === null ? '—' : quantidade(l.estoque)}</td>
+            <td class="tabela__numero">${quantidade(l.comprar)}</td><td>${esc(l.unidade)}</td>
             <td class="tabela__numero">${l.area ? fmt(l.area, l.area >= 100 ? 0 : 1) : '—'}</td>
             <td class="tabela__numero" title="${l.area ? `${esc(quantidade(l.necessidade))} ${esc(l.unidade)} ÷ ${esc(fmt(l.area, l.area >= 100 ? 0 : 1))} ha planejados` : ''}">${textoDose(l.doseMedia)}</td>
             <td>${esc(l.unidadeDose)}</td></tr>`).join('')}</tbody>
@@ -358,13 +382,14 @@ window.Telas.indicadores = (function () {
   function exportar(ctx) {
     const est = estadoPadrao(ctx);
     const p = ctx.plano;
-    const linhas = [['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
-      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.unidade, +l.area.toFixed(2),
+    // 25/11/2026: a primeira linha repete a etiqueta "Dados atualizados em…"; depois, uma linha em branco e a tabela
+    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
+      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
         l.doseMedia === null ? '' : +l.doseMedia.toFixed(3), l.unidadeDose])];
     const limpo = (t) => Util.normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const livro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(livro, XLSX.utils.aoa_to_sheet(linhas), 'planejamento_produto');
-    XLSX.writeFile(livro, `planejamento-produto_${limpo(p.safra)}_${limpo(p.fazenda)}.xlsx`);
+    XLSX.writeFile(livro, `planejamento-produto_${limpo(p.safra)}_${limpo(p.fazenda)}_${limpo(p.cultura)}.xlsx`); // 25/11/2026: com a cultura
   }
 
   // ----- Eventos (repassados pelo Resumo). Devolvem true quando o evento era daqui. -----

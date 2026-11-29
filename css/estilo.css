@@ -3685,6 +3685,7 @@ html[data-tema="escuro"] .val-grupo__icone--campo, html[data-tema="escuro"] .val
 .ind-secao__titulo { margin: 0; font-size: 17px; font-weight: 700; color: var(--texto); }
 .ind-secao__sub { margin: 2px 0 0; font-size: 13px; color: var(--texto-suave); }
 .ind-exportar { margin-left: auto; }
+.ind-secao__acoes { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .ind-vazio { margin: 8px 0; font-size: 14px; color: var(--texto-suave); }
 
 /* Gráfico de barras (uma série: área em ha). Cor da série validada para o claro e o escuro; barras finas com o topo
@@ -3747,7 +3748,8 @@ html[data-tema="escuro"] .ind-ponto--tratamento-de-semente { --c: #c98a63; }
 html[data-tema="escuro"] .ind-ponto--adjuvantes { --c: #ef7aa4; }
 html[data-tema="escuro"] .ind-ponto--biologicos { --c: #3fcfcb; }
 html[data-tema="escuro"] .ind-ponto--oleo { --c: #e2b93b; }
-.ind-tabela .titulo-coluna > span { max-width: none; white-space: nowrap; }
+/* 25/11/2026: com Volume em estoque e a ser comprado, os títulos quebram em duas linhas, para a tabela caber sem rolar */
+.ind-tabela .titulo-coluna > span { max-width: 110px; white-space: normal; }
 .ind-tabela th { vertical-align: middle; }
 @media (max-width: 900px) { .ind-cartoes { grid-template-columns: 1fr; } }
 
@@ -5040,3 +5042,35 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad[data-guia="culturas"], .cad[data-guia="operacoes"] { padding-bottom: 16px; }
 .cad[data-guia="culturas"] .cad-duas, .cad[data-guia="operacoes"] .cad-duas { min-height: max(420px, calc(100vh - 152px)); }
 .cad-pelo-ciclo { display: inline-block; padding-right: 12px; color: var(--texto-suave); font-style: italic; } /* 24/11/2026: DAP da Colheita, não editável */
+
+/* Operações › Calendário: faixa de filtros que recolhe (25/11/2026). Recolhida, uma linha com o resumo; aberta, as caixas
+   embaixo do título "Filtros". Fundo branco, como os outros botões */
+.os-cal .os-filtros { flex: none; padding: 0; }
+.os-filtros__cab { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 44px; padding: 8px 20px; border: 0;
+  border-radius: 12px; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.os-filtros__cab:hover { background: var(--superficie-2); }
+.os-filtros__cab:focus-visible { outline: 2px solid var(--verde-700); outline-offset: -2px; }
+.os-filtros__nome { display: inline-flex; flex: none; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.os-filtros__nome .icone { width: 18px; height: 18px; }
+.os-filtros__seta { display: inline-flex; transition: transform .15s; }
+.os-filtros__cab[aria-expanded="true"] .os-filtros__seta { transform: rotate(180deg); }
+.os-filtros__resumo { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; margin: 0; padding: 0 0 0 16px;
+  border-left: 1px solid var(--borda); list-style: none; font-size: 14px; color: var(--texto); }
+.os-filtros__resumo li { padding: 0 14px; border-left: 1px solid var(--borda); white-space: nowrap; }
+.os-filtros__resumo li:first-child { padding-left: 0; border-left: 0; }
+.os-filtros__rotulo { color: var(--texto-suave); }
+.os-cal .os-filtros .filtros { margin: 0; padding: 4px 20px 12px; }
+@media (prefers-reduced-motion: reduce) { .os-filtros__seta { transition: none; } }
+
+/* Cabeçalho de Operações e Estoque mais baixo (25/11/2026): menos espaço entre título, subtítulo e guias */
+.ma-cabecalho.oa-cabecalho { gap: 4px; padding-top: 8px; }
+.ma-cabecalho .ma-guias { margin: 4px 0 10px; }
+/* Calendário (25/11/2026): faixa da legenda mais baixa e mais perto da tabela, para sobrar espaço ao calendário */
+.os-cal { gap: 8px; }
+.os-cal__corpo .os-cal__barra { margin-bottom: 0; padding-top: 8px; padding-bottom: 8px; }
+/* Calendário (25/11/2026): legenda e calendário em um cartão só; a legenda separada da tabela por uma linha */
+.os-cal__corpo { gap: 0; overflow: hidden; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); box-shadow: var(--sombra); }
+.os-cal__corpo .os-cal__barra { border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; box-shadow: none; }
+.os-cal__corpo .cal-mestab, .os-cal__corpo .cal-grade { border: 0; border-radius: 0; }
+/* Acompanhamento com uma guia interna só (25/11/2026: Visão Atual em rascunho): sem a barra de guias */
+.ao-subguias[hidden] { display: none; }

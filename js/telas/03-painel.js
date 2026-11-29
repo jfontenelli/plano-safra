@@ -46,8 +46,7 @@ window.Telas.painelPlanos = (function () {
   // diz qual.
   function safrasDoAno(f) {
     if (!f.anoAgricola) return {};
-    const lista = safras().filter((s) => String(Util.anoAgricola(s)) === f.anoAgricola)
-      .sort((a, b) => (cicloDoNome(a) === 'Safrinha') - (cicloDoNome(b) === 'Safrinha') || a.localeCompare(b));
+    const lista = Util.ordenarSafras(safras().filter((s) => String(Util.anoAgricola(s)) === f.anoAgricola));
     return { safras: lista, safra: f.safra && lista.includes(f.safra) ? f.safra : '' };
   }
 

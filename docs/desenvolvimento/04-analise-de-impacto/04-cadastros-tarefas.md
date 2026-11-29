@@ -92,7 +92,7 @@ O **Tipo** do grupo e o **DAP padrão** da tarefa são preenchidos no Plano de S
 - **Valor inválido:** aviso "Informe o DAP em dias (número inteiro)." e volta o valor anterior.
 - **Ordem das tarefas:** ao abrir, a ordem do ERP Compass. Depois de salvar um DAP, o grupo se reordena pelo DAP, do menor para o maior; sem DAP vai para o fim.
 - **Salvar:** cada alteração salva na hora, sem botão Salvar.
-- **Planos novos:** Tipo e DAP padrão valem para os planos criados depois com "Usar operações cadastradas no ERP Compass". Planos já criados não mudam.
+- **Planos novos:** Tipo e DAP padrão valem para os planos criados depois com "Usar tarefas cadastradas no ERP Compass". Planos já criados não mudam.
 
 ## Cenários de teste
 
@@ -122,7 +122,7 @@ O **Tipo** do grupo e o **DAP padrão** da tarefa são preenchidos no Plano de S
 
 **Planos novos:**
 
-13. Criar um plano com "Usar operações cadastradas no ERP Compass": o plano usa o Tipo e o DAP padrão definidos aqui. Um plano já criado não muda.
+13. Criar um plano com "Usar tarefas cadastradas no ERP Compass": o plano usa o Tipo e o DAP padrão definidos aqui. Um plano já criado não muda.
 
 **Recolher e expandir a lista de culturas:**
 

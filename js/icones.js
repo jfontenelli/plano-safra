@@ -76,6 +76,8 @@ window.Icones = (function () {
     // Central de Operações: balão (justificativas)
     balao: svg('<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>'),
     funil: svg('<path d="M4 5h16l-6 8v5l-4 2v-7Z"/>'),
+    // Filtro do Calendário de Operações (25/11/2026): funil de topo arredondado, com a haste cortada em diagonal
+    filtro: svg('<path d="M5.6 4h12.8a1.5 1.5 0 0 1 1.1 2.5L14 12.6V18l-4 3v-8.4L4.5 6.5A1.5 1.5 0 0 1 5.6 4Z"/>'),
     baixar: svg('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/>'),
     alfinete: svg('<path d="M12 17v5"/><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3Z"/>'),
     // Geometria dos talhões (13/11/2026): importar arquivo (seta para cima), desenhar polígono e enquadrar a fazenda

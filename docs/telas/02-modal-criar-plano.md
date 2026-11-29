@@ -11,10 +11,9 @@ Criar um plano: informações gerais, a fazenda com os talhões e a **área plan
 ## Conteúdo
 - **Ocupa a tela inteira** (o modal todo; o conteúdo usa a largura toda e o modal rola quando a tabela não cabe). No topo, o indicador de etapas **1 Definir o plano ── 2 Como iniciar** (as duas próximas, ligadas por uma linha curta; a etapa atual em verde) e o X para fechar.
 - **Etapa 1 · Definir o plano**: título "Criar Plano de Safra"; subtítulo "Defina as informações gerais e selecione as áreas que farão parte do plano."
-  - **Informações gerais**, numa linha, todas obrigatórias: **Safra · Atividade · Cultura · Fazenda** (com o nível Empresa, ver DECISOES 3: Safra · Empresa · Atividade · Cultura · Fazenda).
+  - **Informações gerais**, numa linha, todas obrigatórias: **Safra · Cultura · Fazenda** (com o nível Empresa, ver DECISOES 3: Safra · Empresa · Cultura · Fazenda). Sem o campo Atividade (29/11/2026): todo plano é de Agricultura.
     - Na lista de Safra, só as safras cadastradas (vêm do ERP Compass; o "+ Criar nova safra" saiu em 11/11/2026).
     - Aberto pelo link do aviso sem plano da lista (Tela 03): a lista de Safra traz só as safras do Ano Agrícola do filtro, e Safra e Fazenda já vêm com o que os filtros dizem.
-    - Atividade: Agricultura (já escolhida), Pecuária (Em breve), Silvicultura (Em breve).
     - Cultura: Soja e Milho (nenhuma vem escolhida).
     - **Fazenda: uma por vez** (um plano por criação). Com o nível Empresa, só as da empresa escolhida.
   - **Talhões** ("Selecione os talhões e ajuste a área planejada quando necessário."): tabela com **Talhão** (caixa de marcar; a do título marca ou desmarca todos) · **Área cadastrada** · **Área planejada** (com o lápis). Sem fazenda: "Escolha a fazenda para ver os talhões."
@@ -55,7 +54,7 @@ Criar um plano: informações gerais, a fazenda com os talhões e a **área plan
 
 | Card | Texto | Comportamento |
 |---|---|---|
-| Usar operações cadastradas no ERP Compass (antes Usar modelo de operações) | As operações são criadas e editadas somente no ERP Compass. | No protótipo: grupos e operações do modelo da cultura do plano (Soja ou Milho). |
+| Usar tarefas cadastradas no ERP Compass (antes Usar operações cadastradas no ERP Compass) | As tarefas são criadas e editadas somente no ERP Compass. | No protótipo: grupos e operações do modelo da cultura do plano (Soja ou Milho). |
 | Copiar outro plano de safra | Copie um plano de safra da mesma cultura. | Lista "Plano para copiar" (obrigatória). Ver as regras abaixo. |
 
 - Rodapé: "Cancelar" e "Começar o planejamento".
@@ -64,4 +63,4 @@ Criar um plano: informações gerais, a fazenda com os talhões e a **área plan
 - (Fora desde 11/11/2026; o código continua no protótipo, sem uso.) **Importar planilha Excel** (só o .xlsx exportado pelo Plano de Safra): ao carregar, mostra de qual plano é ("Planejamento da safra 26/27 · Empresa A · Fazenda São José · Soja"). Safra, Empresa, Fazenda e Cultura do plano são conferidas com as do arquivo; se forem diferentes, quadro amarelo "O arquivo é de outro plano" com as diferenças e o botão **Importar mesmo assim**. Talhões do arquivo que não estão no plano ficam de fora, com aviso. Arquivo que não é do sistema: "Este arquivo não foi exportado pelo Plano de Safra…". Sem arquivo: "Escolha o arquivo exportado pelo Plano de Safra."
 - **Copiar outro plano de safra**: a lista mostra só os planos **da mesma cultura** (qualquer fazenda e safra) **já publicados**, como "Safra 26/27 · Empresa A · Fazenda Santa Clara · versão 0.2". Copia sempre a **última versão publicada**: grupos de operação, operações e recomendações com produtos e doses padrão. **Não copia** talhões, áreas, plantio, germinação nem doses próprias de talhão. Sem plano publicado: "Ainda não há plano de Soja publicado para copiar."
 - "Começar o planejamento" cria a **0.2 em construção** com o conteúdo escolhido e abre o plano na aba Planejamento, com aviso quando importado ou copiado ("Copiado do plano da Fazenda Santa Clara (safra 26/27, versão 0.2)").
-- Cancelar ou X: fecha; o plano continua não iniciado. Cada vez que o modal abre, começa em "Usar operações cadastradas no ERP Compass".
+- Cancelar ou X: fecha; o plano continua não iniciado. Cada vez que o modal abre, começa em "Usar tarefas cadastradas no ERP Compass".

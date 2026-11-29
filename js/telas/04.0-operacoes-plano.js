@@ -23,9 +23,9 @@ window.Telas.validacao = (function () {
   };
   const iconeGrupo = (g) => ICONE_TIPO[g.tipo] || ['outro', Icones.lista];
   // O que revisar em cada tipo de grupo (a linha embaixo do nome): sem insumo, Plantio e com insumos
-  const COM_INSUMOS = 'Revise operações, DAP, produtos, dose, área e talhões.';
+  const COM_INSUMOS = 'Revise tarefas, DAP, produtos, dose, área e talhões.';
   const DICA_TIPO = {
-    'Operação de campo': 'Revise operações, DAP, área e talhões.',
+    'Operação de campo': 'Revise tarefas, DAP, área e talhões.',
     'Sementes': 'Revise variedade, data de plantio, população de plantas e talhões.',
     'Aplicação de insumos': COM_INSUMOS,
     'Fertilidade': COM_INSUMOS,
@@ -149,7 +149,7 @@ window.Telas.validacao = (function () {
             <button class="botao botao--secundario val-resumo__acao" type="button" data-acao="val-desfazer-todas">${Icones.desfazer} Desfazer</button>` : ''}
         </div>
         ${grupos.length ? `<div class="validacao__grupos">${grupos.map((x) => blocoGrupo(x, ctx)).join('')}</div>`
-          : '<p class="validacao__vazio">Nenhum grupo de operação no plano.</p>'}
+          : '<p class="validacao__vazio">Nenhum grupo de tarefa no plano.</p>'}
       </section>`;
   }
 
@@ -217,7 +217,7 @@ window.Telas.validacao = (function () {
       const i = plano.grupos.indexOf(g);
       plano.grupos.splice(i, 1);
       acoes.alterou(); acoes.redesenhar(null);
-      Aviso.mostrar(`Grupo ${esc(g.nome)} excluído${n ? ` com ${plural(n, 'operação', 'operações')}` : ''}`, { acao: 'Desfazer', aoAgir: () => {
+      Aviso.mostrar(`Grupo ${esc(g.nome)} excluído${n ? ` com ${plural(n, 'tarefa', 'tarefas')}` : ''}`, { acao: 'Desfazer', aoAgir: () => {
         plano.grupos.splice(Math.min(i, plano.grupos.length), 0, g);
         acoes.alterou(); acoes.redesenhar(null);
       } });
@@ -225,8 +225,8 @@ window.Telas.validacao = (function () {
     if (!n) { excluir(); return; }
     Modal.confirmar({
       titulo: `Excluir o grupo ${esc(g.nome)}?`,
-      texto: `${n === 1 ? 'A operação dele, com os talhões e produtos planejados, também será excluída.'
-        : `As ${n} operações dele, com os talhões e produtos planejados, também serão excluídas.`}`,
+      texto: `${n === 1 ? 'A tarefa dele, com os talhões e produtos planejados, também será excluída.'
+        : `As ${n} tarefas dele, com os talhões e produtos planejados, também serão excluídas.`}`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir grupo', classe: 'perigo', acao: excluir }]
     });
   }

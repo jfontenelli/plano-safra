@@ -51,7 +51,7 @@ window.Telas.cadastros = (function () {
     }
     if (!DADOS.cadastroCulturas) {
       const unidade = (c) => { const u = (DADOS.comercializacao[c] || {}).unidade; return u ? `${u}/ha` : ''; };
-      DADOS.cadastroCulturas = ['Soja', 'Milho', 'Algodão', 'Sorgo', 'Milheto', 'Plantas de cobertura', 'Braquiária']
+      DADOS.cadastroCulturas = ['Soja', 'Milho'] // 29/11/2026: só as culturas do Plano de Safra (saíram Algodão, Sorgo, Milheto, Plantas de cobertura e Braquiária)
         .map((nome) => ({ nome, atividade: 'Agricultura', unidade: unidade(nome) }))
         .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); // 23/11/2026: culturas em ordem alfabética
     }

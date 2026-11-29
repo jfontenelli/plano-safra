@@ -33,8 +33,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
   const MINIMO = { safra: 92, cultura: 104, empresa: 124, fazenda: 124, talhao: 104, grupo: 136, operacao: 124 };
   let visiveis = FILTROS.length;
   const MAIS_FILTROS = [
-    ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades']]
+    ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']]
   ];
 
   // Padrão: o grupo Defensivo e as fungicidas do modelo de operações (1ª a 4ª Fungicida)
@@ -299,9 +298,9 @@ window.Telas.monitoramentoAplicacoes = (function () {
     ['calendario', 'Calendário', 'Consulte as operações agrícolas planejadas e executadas por ano, mês, semana ou dia.'],
     // Acompanhamento (11/11/2026; no mesmo dia, Acompanhamento Operacional e Progresso das operações): js/telas/acompanhamento-operacional.js
     // O subtítulo muda com a guia interna (js/telas/acompanhamento-operacional.js); aqui, o da Visão Atual, que abre primeiro
-    ['acompanhamento', 'Acompanhamento', 'Visualize a última operação registrada na Ordem de Serviço de cada talhão e sua distribuição espacial.'],
+    ['acompanhamento', 'Acompanhamento', 'Acompanhe a área executada, em execução e planejada e a evolução ao longo do tempo da operação selecionada.'],
     ['tabela', 'Desvios de data', 'Compare as datas planejadas e executadas das operações por talhão.'],
-    ['desvios', 'Desvios de dose', 'Analise os desvios entre o recomendado e o executado nas Ordens de Serviço, por produto, operação e nível de análise.'],
+    ['desvios', 'Desvio de produto', 'Analise os desvios entre o recomendado e o executado nas Ordens de Serviço, por produto, operação e nível de análise.'],
     ['falta', 'Risco de falta de produto', 'Estime a falta de produtos para as operações planejadas.'],
     // Central OS (11/11/2026: saiu do menu e virou a última guia de Operações): outra página (js/telas/central-corp.js, #/central-os)
     ['central', 'Central OS', 'Acompanhe as ordens de serviço, recomendações e execução das operações agrícolas.']
@@ -387,11 +386,13 @@ window.Telas.monitoramentoAplicacoes = (function () {
   // Status da aplicação, mostrado numa etiqueta na célula dela, com a legenda. Nomes desde 29/10/2026: Antecipada (antes
   // Iniciada antes), Iniciada na data, Postergada (antes Iniciada com atraso), Atrasada (antes Não iniciada) e Planejada.
   // As chaves continuam as antigas: 'atrasada' é a Postergada (iniciada depois) e 'pendente' é a Atrasada (não iniciada)
-  const STATUS = [['adiantada', 'Antecipada'], ['prazo', 'Iniciada na data'], ['atrasada', 'Postergada'], ['pendente', 'Atrasada'], ['futura', 'Planejada']];
+  // 25/11/2026: Antecipada e Postergada viraram uma só, "Iniciada fora da data" (laranja; chave 'atrasada'), antes ou
+  // depois da data planejada. Ficam Atrasada (vermelha) · Iniciada na data (verde) · Iniciada fora da data · Planejada (cinza)
+  const STATUS = [['prazo', 'Iniciada na data'], ['atrasada', 'Iniciada fora da data'], ['pendente', 'Atrasada'], ['futura', 'Planejada']];
   function statusDe(a) {
     if (!a.executada) return a.planejado <= hoje() ? 'pendente' : 'futura';
     const d = diasEntre(a.planejado, a.executada);
-    return d < 0 ? 'adiantada' : d > 0 ? 'atrasada' : 'prazo';
+    return d !== 0 ? 'atrasada' : 'prazo';
   }
 
   // Célula de uma aplicação (a = { planejado, executada } ou undefined, quando não está planejada no talhão), numa
@@ -445,17 +446,19 @@ window.Telas.monitoramentoAplicacoes = (function () {
     if (a.executada) return diasEntre(a.planejado, a.executada);
     return a.planejado <= hoje() ? diasEntre(a.planejado, hoje()) : -diasEntre(hoje(), a.planejado);
   }
-  // Dias: "Na data", "Antecipada 3d", "Postergada 2d", "Atrasada 10d", "Em 4d"
+  // Dias: "Na data", "3d antes" ou "2d depois" (fora da data), "Atrasada 10d", "Em 4d"
   function textoDias(a, st) {
     const d = Math.abs(desvioDias(a));
-    return { prazo: 'Na data', adiantada: `Antecipada ${d}d`, atrasada: `Postergada ${d}d`, pendente: `Atrasada ${d}d`, futura: `Em ${d}d` }[st];
+    const fora = desvioDias(a) < 0 ? `${d}d antes` : `${d}d depois`;
+    return { prazo: 'Na data', atrasada: fora, pendente: `Atrasada ${d}d`, futura: `Em ${d}d` }[st];
   }
   // Ao passar o mouse: o status e as duas datas
   function dicaAplicacao(a, st) {
     const nome = STATUS.find(([x]) => x === st)[1];
     if (st === 'futura') return `Planejada para ${Util.data(a.planejado)}`;
     if (st === 'pendente') return `Atrasada · planejada para ${Util.data(a.planejado)}`;
-    return `${nome} · planejada para ${Util.data(a.planejado)}, executada em ${Util.data(a.executada)}`;
+    const fora = st === 'atrasada' ? ` (${textoDias(a, st)})` : '';
+    return `${nome}${fora} · planejada para ${Util.data(a.planejado)}, executada em ${Util.data(a.executada)}`;
   }
 
   // Cartão do talhão (coluna Talhão, parada ao rolar para o lado): o nome, a fazenda, as variedades, uma barrinha por
@@ -665,13 +668,12 @@ window.Telas.monitoramentoAplicacoes = (function () {
 
   // Barra acima da tabela: legenda dos status da aplicação (clicável). 11/11/2026: cada status no fundo da etiqueta da tabela,
   // com o ícone dela (o calendário; a Atrasada, a exclamação) na cor do texto da etiqueta
-  const LEGENDA = ['pendente', 'adiantada', 'prazo', 'atrasada', 'futura'].map((id) => STATUS.find(([x]) => x === id));
+  const LEGENDA = ['pendente', 'prazo', 'atrasada', 'futura'].map((id) => STATUS.find(([x]) => x === id));
   // Dica de cada item da legenda (ao clicar, filtra os talhões; clicado de novo, mostra todos)
   const DICA_LEGENDA = {
     futura: 'A data planejada para início ainda não chegou.',
-    adiantada: 'A operação foi iniciada antes da data planejada.',
     prazo: 'A operação foi iniciada na data planejada.',
-    atrasada: 'A operação foi iniciada após a data planejada.',
+    atrasada: 'A operação foi iniciada antes ou depois da data planejada.',
     pendente: 'A data planejada já passou, mas a operação ainda não foi iniciada.',
   };
   function barra() {

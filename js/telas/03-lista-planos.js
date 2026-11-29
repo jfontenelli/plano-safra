@@ -10,6 +10,7 @@ window.Telas = window.Telas || {};
 window.Telas.listaPlanos = (function () {
   const esc = Util.escapar;
 
+  // 29/11/2026: sem a coluna Atividade (Atividade saiu de todo o protótipo; os planos ficam em Agricultura)
   // Filtros (04/11/2026, padronizados: js/barra-filtros.js): os seis filtros-base (Ano agrícola, Atividade produtiva,
   // Safra, Cultura, Empresa e Fazenda), compartilhados com as outras páginas, e o filtro de cada guia: Situação do plano
   // (Planos de Safra) e Status do plano (Histórico de versões, o status de cada versão). Caixas de várias escolhas;
@@ -21,7 +22,6 @@ window.Telas.listaPlanos = (function () {
   const filtros = { statusPlano: 'todos', status: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades'], 140],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
     ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
@@ -140,7 +140,7 @@ window.Telas.listaPlanos = (function () {
             <table class="tabela">
               <thead>
                 <tr>
-                  <th>Safra</th>${Util.comEmpresa() ? '<th>Empresa</th>' : ''}<th>Atividade</th><th>Cultura</th><th>Fazenda</th>
+                  <th>Safra</th>${Util.comEmpresa() ? '<th>Empresa</th>' : ''}<th>Cultura</th><th>Fazenda</th>
                   <th>Versão</th><th>Status</th><th>Última atualização</th><th>Atualizado por</th>
                 </tr>
               </thead>
@@ -258,7 +258,7 @@ window.Telas.listaPlanos = (function () {
   // "Histórico de versões" do menu ⋯: a guia Histórico, com os filtros naquele plano
   function verHistorico(p) {
     const conteudo = document.getElementById('conteudo');
-    Object.assign(filtros, { ano: [valorDe(p, 'ano')], atividade: p.atividade ? [p.atividade] : 'todos', safra: [p.safra],
+    Object.assign(filtros, { ano: [valorDe(p, 'ano')], atividade: 'todos', safra: [p.safra],
       cultura: [p.cultura], empresa: [p.empresa], fazenda: [p.fazenda], statusPlano: 'todos', status: 'todos' });
     FiltrosBase.gravar(filtros);
     trocarGuia(conteudo, 'historico');
@@ -310,7 +310,7 @@ window.Telas.listaPlanos = (function () {
     Modal.confirmar({
       titulo: 'Excluir plano?',
       texto: `<strong>${esc(p.cultura)} · Safra ${esc(p.safra)} · Fazenda ${esc(p.fazenda)}</strong><br>
-              As operações, recomendações e talhões planejados desse plano serão apagados. Essa ação não pode ser desfeita.`,
+              As tarefas, recomendações e talhões planejados desse plano serão apagados. Essa ação não pode ser desfeita.`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir plano', classe: 'perigo', acao: () => {
         DADOS.planos.splice(DADOS.planos.indexOf(p), 1);
         window.dispatchEvent(new HashChangeEvent('hashchange')); // redesenha a tela (lista ou primeiro uso)
@@ -332,7 +332,7 @@ window.Telas.listaPlanos = (function () {
     const versoes = versoesFiltradas();
     conteudo.querySelector('#lp-historico').innerHTML = versoes.length
       ? versoes.map(linhaVersao).join('')
-      : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 9 : 8}">Nenhuma versão encontrada com esses filtros.</td></tr>`;
+      : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 8 : 7}">Nenhuma versão encontrada com esses filtros.</td></tr>`;
     Telas.painelPlanos.atualizar(conteudo, paraPainel());
   }
 
@@ -360,7 +360,6 @@ window.Telas.listaPlanos = (function () {
           aria-label="Abrir plano ${esc(p.safra)} · ${esc(p.fazenda)}, versão ${esc(v.num)}">
         <td>${esc(p.safra)}</td>
         ${Util.comEmpresa() ? `<td>${esc(p.empresa)}</td>` : ''}
-        <td>${esc(p.atividade || '—')}</td>
         <td>${esc(p.cultura)}</td>
         <td>${esc(p.fazenda)}</td>
         <td>${esc(v.num)}</td>

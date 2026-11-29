@@ -464,6 +464,11 @@ window.DADOS = {
   // uma mistura das três situações: na safra 26/27, 6 com estoque suficiente, 2 com falta se o desvio continuar
   // (Áureo, Finale) e 1 com falta mesmo sem desvio (Elatus). Produto sem estoque aqui: estoque zero
   estoques: {
+    // Santa Clara (25/11/2026): para o Volume em estoque do Resumo › Produtos dos planos de exemplo; o resto sem estoque
+    'Santa Clara': {
+      'Calcário dolomítico PRNT 85%': 900, 'Connect': 400, 'Engeo Pleno': 150, 'Masterfix L Soja': 100,
+      'KCl 00-00-60': 60000, 'Ureia 45%': 40000, 'Roundup Original DI': 2400, 'Priori Xtra': 260, 'Fox Xpro': 120
+    },
     'Boa Vista': {
       // Soja 26/27
       'Priori Xtra': 400, 'Unizeb Gold': 3500, 'Assist': 1100, 'Elatus': 150, 'Premio': 200, 'Áureo': 420,

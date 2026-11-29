@@ -40,7 +40,7 @@ MENU.forEach((item, i) => { if (item) salvar(item[0], miolo(svgsMenu[i]), { espe
 global.window = {};
 eval(ler('js/icones.js'));
 const TELAS = {
-  limpar: 'icone_filtros_limpar', ajustes: 'icone_filtros_mais_filtros', busca: 'icone_filtros_pesquisar',
+  limpar: 'icone_filtros_limpar', ajustes: 'icone_filtros_mais_filtros', filtro: 'icone_filtros_recolher_expandir', busca: 'icone_filtros_pesquisar',
   fechar: 'icone_geral_fechar', mais: 'icone_botao_criar', lista: 'icone_geral_lista', lapis: 'icone_acao_editar',
   lixeira: 'icone_acao_excluir', copiar: 'icone_acao_copiar', desfazer: 'icone_acao_desfazer',
   baixar: 'icone_botao_exportar', planilha: 'icone_inicio_plano_importar_planilha', disquete: 'icone_plano_alteracoes_salvas',

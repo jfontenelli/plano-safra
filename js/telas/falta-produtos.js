@@ -45,7 +45,6 @@ window.Telas.faltaProdutos = (function () {
   const SITUACOES = [{ valor: 'suficiente', nome: 'Suficiente' }, { valor: 'falta', nome: 'Insuficiente' }];
   const MAIS_FILTROS = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos']],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades']],
     ['operacao', 'Operação agrícola', ['Todas', 'Nenhuma', 'operações']]
   ];
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'], talhao: ['empresa', 'fazenda'],

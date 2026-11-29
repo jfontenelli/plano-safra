@@ -17,7 +17,7 @@ window.Telas.cronogramaSafras = (function () {
   const ORDEM_TIPO = ['operacao-de-campo', 'aplicacao-de-insumos', 'sementes', 'fertilidade', 'defensivos', 'colheita'];
   const tipoDe = (g) => Util.normalizar(g.tipo || 'outro').replace(/\s+/g, '-');
   const posTipo = (t) => (ORDEM_TIPO.includes(t) ? ORDEM_TIPO.indexOf(t) : 99);
-  const nomeOp = (it) => (it.colheita ? 'Colheita' : it.op.nome || 'Sem operação');
+  const nomeOp = (it) => (it.colheita ? 'Colheita' : it.op.nome || 'Sem tarefa');
   // Grupo escolhido na legenda: 'todos' ou [tipo] (um por vez). Mantém-se ao navegar.
   const est = { grupo: 'todos' };
 
@@ -56,7 +56,7 @@ window.Telas.cronogramaSafras = (function () {
   function legenda(lista, temHoje) {
     const todos = lista.every((o) => Cal().marcado(est, 'grupo', o.valor));
     return `
-      <div class="cal-legenda" role="group" aria-label="Filtrar por grupo de operação">
+      <div class="cal-legenda" role="group" aria-label="Filtrar por grupo de tarefa">
         ${lista.map((o) => {
           const ligado = Cal().marcado(est, 'grupo', o.valor);
           return `
@@ -86,12 +86,11 @@ window.Telas.cronogramaSafras = (function () {
   const filtros = { operacao: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
-    ['atividade', 'Atividade produtiva', ['Todas', 'Nenhuma', 'atividades'], 140],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
     ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124],
-    ['operacao', 'Operação', ['Todas', 'Nenhuma', 'operações'], 124]
+    ['operacao', 'Tarefa', ['Todas', 'Nenhuma', 'tarefas'], 124]
   ];
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'] };
   const marcado = (chave, valor) => Cal().marcado(filtros, chave, valor);
