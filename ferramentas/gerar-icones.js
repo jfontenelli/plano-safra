@@ -29,7 +29,7 @@ const MENU = [
   ['icone_menu_plano_safra_cronograma', 1.7], ['icone_menu_gestao', 1.7], null,
   ['icone_menu_gestao_operacoes', 1.7], ['icone_menu_gestao_estoque', 1.7], ['icone_menu_cadastros', 1.7], null,
   ['icone_menu_cadastros_safras', 1.7], ['icone_menu_cadastros_talhoes', 1.7], ['icone_menu_cadastros_culturas', 1.7],
-  ['icone_menu_cadastros_tarefas', 1.7], ['icone_menu_recolher_expandir', 2.2],
+  ['icone_menu_cadastros_tarefas', 1.7],
   ['icone_menu_usuario_configuracoes', 1.8], ['icone_menu_usuario_sair', 1.8]
 ];
 const svgsMenu = ler('index.html').match(/<svg[\s\S]*?<\/svg>/g);

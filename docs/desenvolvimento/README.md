@@ -1,30 +1,22 @@
 # Especificação Funcional do Plano de Safra (para os devs)
 
-Texto-fonte da Especificação Funcional, no modelo da empresa (`crm/CH 00000.doc`).
-Cada arquivo é uma seção do documento; um comando junta tudo e gera o .docx em `crm/`.
+**A fonte é o Word**, em `crm/` (um arquivo por seção, no modelo da empresa, ex.: `crm/CH 00000_1_Menu_Navegacao_OK.docx`).
+A usuária edita esses Word à mão; os agentes também **editam o Word no lugar** (python-docx), com backup antes, e **nunca geram o Word de novo**.
+Não há mais .md por seção (deixaram de ser mantidos em 29/11/2026; ficam no histórico do Git).
 
 **Regras:**
 - Só o que o protótipo faz hoje: sem histórico ("antes, em…") e sem tecnologia.
-- Escopo desta versão: Cadastros (e o fluxo geral). Plano de Safra depois da validação com os stakeholders; Gestão da Lavoura na próxima entrega. Orçamento, pré-cadastro e TSI não entram.
-- Correções sempre aqui, nos .md (o .docx é gerado de novo e perde o que for mexido nele).
+- Escopo desta entrega: Cadastros e Plano de Safra (e o fluxo geral). A Gestão vem em uma entrega posterior. Orçamento, pré-cadastro e TSI não entram.
+- Guia de estilo: `ESTILO.md` (vale para o documentador e o revisor).
+- Toda alteração: o documentador escreve, depois o revisor revisa; as dúvidas vão para a usuária.
+- Nunca abrir, ler nem gravar nada em `crm/revisado/`.
 
-**Arquivos, na ordem do documento:**
+**Nesta pasta:**
+- `ESTILO.md` — guia de estilo.
+- `pendentes.md` — regras e cenários que dependem de telas ainda não documentadas.
+- `img/` — prints do protótipo e imagem do macrofluxo (`macrofluxo.html` gera `macrofluxo.png`), usados nos Word.
+- `revisoes/` — relatórios do agente revisor.
 
-| Arquivo | Seção do documento |
-|---|---|
-| `00-cabecalho.md` | Cabeçalho, participantes |
-| `01-objetivo.md` | 1 Objetivo |
-| `02-atores.md` | 2 Atores envolvidos |
-| `03-escopo.md` | 3 Escopo (introdução e macrofluxo) |
-| `04-analise-de-impacto/` | 4 Análise de impacto: regras de negócio e prints, um arquivo por tela |
-| `05-observacoes-tecnicas.md` | 5 Observações técnicas |
-| `06-plano-de-testes.md` | 6 Plano de testes |
-| `99-historico.md` | Histórico de revisão |
-
-**Outras pastas:**
-- `img/` — prints do protótipo e imagem do macrofluxo.
-- `revisoes/` — relatórios do agente Revisor.
-
-**Marcação de print** (onde falta uma imagem):
+**Marcação de print** (onde falta uma imagem no Word):
 
 > 📷 **Print do ERP Compass:** tela Cadastro de Safra. De lá vêm: Safra, Descrição, Início, Fim e Ano Agrícola.

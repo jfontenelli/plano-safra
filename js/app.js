@@ -46,10 +46,9 @@
 
   // Estado da sessão (só em memória)
   const estado = {
-    menuRecolhido: false, // menu começa expandido
+    menuRecolhido: true, // menu começa minimizado (29/11/2026); o ícone da UniSystem expande
     gruposFechados: new Set(), // grupos do menu (Plano de Safra, Gestão da Lavoura) começam abertos; a setinha minimiza
-    proximoIdPlano: 1,
-    menuAntesDoPlano: null // menu recolhido ou não antes de abrir o plano (ao abrir, ele recolhe; ao sair, volta assim)
+    proximoIdPlano: 1
   };
 
   const menu = document.getElementById('menu');
@@ -58,6 +57,25 @@
   const conteudo = document.getElementById('conteudo');
   const botaoUsuario = document.getElementById('menu-usuario');
   const opcoesUsuario = document.getElementById('usuario-opcoes');
+  // Menu minimizado (29/11/2026): o painel lateral com os itens do menu principal (ver mais abaixo)
+  const painelMenu = Object.assign(document.createElement('div'), { className: 'menu-painel', hidden: true });
+  document.body.append(painelMenu);
+  let paiAberto = null;
+  let fecharDepois = null;
+  // O nome do item vai para o leitor de tela, sem a dica do navegador (no menu minimizado, o painel já mostra o nome)
+  menu.querySelectorAll('.menu__item[title]').forEach((item) => {
+    item.dataset.nome = item.title;
+    item.setAttribute('aria-label', item.title);
+    item.removeAttribute('title');
+  });
+  function fecharPainelMenu() {
+    clearTimeout(fecharDepois);
+    if (!paiAberto) return;
+    painelMenu.hidden = true;
+    paiAberto.classList.remove('menu__pai--aberto');
+    paiAberto.removeAttribute('aria-expanded');
+    paiAberto = null;
+  }
 
   function temPlanos() {
     return DADOS.planos.length > 0;
@@ -106,13 +124,7 @@
     const rota = ROTAS[nome];
 
     hashAtual = location.hash;
-    // Plano aberto: o menu recolhe para o trilho de ícones (mais espaço para as tabelas). Ao sair, volta como estava
-    // antes de abrir; aberto pela pessoa dentro do plano, vale só até sair.
-    if (nome === 'plano' && estado.menuAntesDoPlano === null) {
-      estado.menuAntesDoPlano = estado.menuRecolhido; estado.menuRecolhido = true; aplicarEstadoMenu();
-    } else if (nome !== 'plano' && estado.menuAntesDoPlano !== null) {
-      estado.menuRecolhido = estado.menuAntesDoPlano; estado.menuAntesDoPlano = null; aplicarEstadoMenu();
-    }
+    // O plano aberto não muda o menu (29/11/2026): fica como o usuário deixou (antes recolhia ao abrir o plano)
 
     document.querySelector('.aviso')?.remove();
     conteudo.innerHTML = rota.desenhar(parametro, extra);
@@ -128,6 +140,10 @@
       if (ativo) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     });
+    // Menu recolhido: o menu principal da página aberta fica destacado (29/11/2026)
+    document.querySelectorAll('.menu__grupo').forEach((grupo) => grupo.querySelector('.menu__pai')
+      .classList.toggle('menu__pai--atual', !!grupo.querySelector('.menu__sub.menu__item--ativo')));
+    fecharPainelMenu();
   }
 
   // Vai para a tela; se já estiver nela, desenha de novo
@@ -140,6 +156,7 @@
     menu.classList.toggle('menu--recolhido', estado.menuRecolhido);
     botaoAlternar.setAttribute('aria-expanded', String(!estado.menuRecolhido));
     botaoAlternar.title = estado.menuRecolhido ? 'Expandir menu' : 'Recolher menu';
+    fecharPainelMenu();
     botoesGrupo.forEach((botao) => {
       const fechado = estado.gruposFechados.has(botao.dataset.grupo);
       botao.closest('.menu__grupo').classList.toggle('menu__grupo--fechado', fechado);
@@ -274,6 +291,60 @@
   });
 
   // ----- Eventos gerais -----
+  // ----- Menu minimizado (29/11/2026): começa assim; barra estreita só com os menus principais -----
+  // Ao passar o mouse (ou focar pelo teclado) num menu principal, abre ao lado o painel da altura da página, com o nome
+  // do menu e os itens dele (o da página aberta destacado). Fecha ao tirar o mouse do ícone e do painel, ao escolher um
+  // item, ao clicar fora ou com Esc. Clicar no ícone da UniSystem expande o menu; clicar de novo, minimiza.
+  function abrirPainelMenu(pai) {
+    clearTimeout(fecharDepois);
+    if (!estado.menuRecolhido || paiAberto === pai) return;
+    fecharPainelMenu();
+    const itens = [...pai.closest('.menu__grupo').querySelectorAll('.menu__sub')];
+    painelMenu.innerHTML = `<p class="menu-painel__titulo">${pai.dataset.nome}</p>
+      <nav class="menu-painel__itens menu__subitens" aria-label="${pai.dataset.nome}">${itens.map((item) => {
+        const ativo = item.classList.contains('menu__item--ativo');
+        return `<a class="menu__item menu__sub${ativo ? ' menu__item--ativo' : ''}" href="${item.getAttribute('href')}"${ativo ? ' aria-current="page"' : ''}>
+          ${item.querySelector('.menu__icone').outerHTML}<span class="menu__texto">${item.dataset.nome}</span></a>`;
+      }).join('')}</nav>`;
+    painelMenu.style.left = `${menu.getBoundingClientRect().right}px`;
+    painelMenu.hidden = false;
+    paiAberto = pai;
+    pai.classList.add('menu__pai--aberto');
+    pai.setAttribute('aria-expanded', 'true');
+  }
+  // Um instante antes de fechar, para o mouse passar do ícone para o painel
+  function fecharPainelEmSeguida() { clearTimeout(fecharDepois); fecharDepois = setTimeout(fecharPainelMenu, 200); }
+
+  menu.addEventListener('mouseover', (e) => {
+    const pai = e.target.closest('.menu__pai');
+    if (pai) abrirPainelMenu(pai); else if (paiAberto) fecharPainelEmSeguida();
+  });
+  menu.addEventListener('mouseleave', () => { if (paiAberto) fecharPainelEmSeguida(); });
+  painelMenu.addEventListener('mouseenter', () => clearTimeout(fecharDepois));
+  painelMenu.addEventListener('mouseleave', fecharPainelEmSeguida);
+  menu.addEventListener('focusin', (e) => {
+    const pai = e.target.closest('.menu__pai');
+    if (pai) abrirPainelMenu(pai); else fecharPainelMenu();
+  });
+  menu.addEventListener('click', (e) => {
+    const pai = e.target.closest('.menu__pai');
+    if (!pai || !estado.menuRecolhido) return;
+    e.preventDefault();
+    abrirPainelMenu(pai);
+    if (e.detail === 0) painelMenu.querySelector('.menu__item')?.focus(); // Enter pelo teclado: vai para os itens
+  });
+  painelMenu.addEventListener('click', (e) => { if (e.target.closest('.menu__item')) fecharPainelMenu(); });
+  painelMenu.addEventListener('focusout', (e) => {
+    if (!painelMenu.contains(e.relatedTarget) && e.relatedTarget !== paiAberto) fecharPainelMenu();
+  });
+  document.addEventListener('click', (e) => {
+    if (paiAberto && !painelMenu.contains(e.target) && !menu.contains(e.target)) fecharPainelMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && paiAberto) fecharPainelMenu();
+  });
+  addEventListener('resize', fecharPainelMenu);
+
   botaoAlternar.addEventListener('click', () => {
     estado.menuRecolhido = !estado.menuRecolhido;
     aplicarEstadoMenu();

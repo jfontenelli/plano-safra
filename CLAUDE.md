@@ -64,10 +64,10 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 ## Visual
 - Estilo próprio, clean e profissional. Menu lateral verde com o ícone reduzido da UniSystem.
 - Logo da empresa em `img/`: use os arquivos de lá, nunca redesenhe nem recrie o logo.
-  - `img/icone-unisystem.png` — o ícone, no topo do menu (expandido e recolhido) e no favicon. Não há logo completo por enquanto.
-- Itens do menu (detalhe em DECISOES 4.0): Plano de Safra (Planos · Cronograma; o plano abre pela lista, com as abas Planejamento · Resumo · Validação), Gestão (Operações: Acompanhamento · Calendário · Desvios de data · Central OS; Estoque: Desvios de dose · Risco de falta de produto) e Cadastros (Safras · Talhões · Culturas · Tarefas). Usuário no rodapé do menu.
+  - `img/icone-unisystem.png` — o ícone, no topo do menu (expandido e minimizado; é o botão que expande e minimiza) e no favicon. Não há logo completo por enquanto.
+- Itens do menu (detalhe em DECISOES 4.0): Plano de Safra (Planos · Cronograma; o plano abre pela lista, com as abas Planejamento · Resumo · Validação), Gestão (Operações: Acompanhamento · Calendário · Desvios de data · Central OS; Estoque: Desvio de produto · Risco de falta de produto) e Cadastros (Safras · Talhões · Culturas · Tarefas). Usuário no rodapé do menu.
 - Modo claro e escuro em todas as telas (Configurações › Aparência; cores em DECISOES 4.0).
-- Menu lateral começa expandido (ícone + nome) em todas as telas. O usuário pode recolher (só ícones) e expandir de novo com um botão de seta. O estado escolhido se mantém ao navegar entre telas.
+- Menu lateral começa minimizado em todas as telas: barra estreita só com os ícones dos menus principais; ao passar o mouse num ícone, abre ao lado o painel da altura da página com os itens dele. Clicar no ícone da UniSystem expande (ícone + nome) e minimiza de novo; não há botão de seta. O estado escolhido se mantém ao navegar entre telas (detalhe em DECISOES 4.0).
 - Não usar o nome UniGestor.
 - Pensar na escala real: muitos talhões, operações e insumos (tabelas legíveis, filtros).
 

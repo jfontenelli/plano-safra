@@ -15,10 +15,11 @@
   <div class="app">
     <!-- Menu lateral -->
     <aside class="menu" id="menu">
-      <div class="menu__topo">
-        <img class="menu__logo" src="img/icone-unisystem.png" alt="UniSystem">
+      <!-- Ícone da UniSystem (29/11/2026): expande e minimiza o menu (a setinha da borda saiu) -->
+      <button class="menu__topo" id="menu-alternar" type="button" aria-controls="menu" aria-expanded="false" title="Expandir menu">
+        <img class="menu__logo" src="img/icone-unisystem.png" alt="">
         <span class="menu__marca">UniSystem</span>
-      </div>
+      </button>
 
       <nav class="menu__nav" aria-label="Menu principal">
         <!-- Plano de Safra (11/11/2026): Planos e Cronograma de Safras (antes guia de Planos); o Orçamento foi para
@@ -137,10 +138,6 @@
         </div>
       </nav>
 
-      <button class="menu__alternar" id="menu-alternar" type="button"
-              aria-controls="menu" aria-expanded="true" title="Recolher menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-      </button>
 
       <div class="menu__rodape">
         <!-- Usuário: abre o menu do usuário (Configurações › Aparência e Sair) -->

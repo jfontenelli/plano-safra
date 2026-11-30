@@ -32,7 +32,7 @@
 
   /* Medidas */
   --menu-largura: 248px;
-  --menu-largura-recolhido: 76px;
+  --menu-largura-recolhido: 60px; /* 29/11/2026: barra mais estreita (antes 76px) */
   --raio: 10px;
   --sombra: 0 1px 2px rgba(16, 24, 20, .06), 0 2px 8px rgba(16, 24, 20, .04);
 
@@ -83,15 +83,25 @@ svg { flex-shrink: 0; }
   transition: width .2s ease;
 }
 
+/* ícone da UniSystem: botão que expande e minimiza o menu (29/11/2026) */
 .menu__topo {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   height: 48px;
   padding: 0 6px;
   margin-bottom: 28px;
   overflow: hidden;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
+.menu__topo:hover { background: rgba(255, 255, 255, .08); }
 
 .menu__logo {
   width: 36px;
@@ -168,42 +178,9 @@ svg { flex-shrink: 0; }
 }
 
 .menu__item:focus-visible,
-.menu__alternar:focus-visible {
+.menu__topo:focus-visible {
   outline: 2px solid var(--amarelo);
   outline-offset: 2px;
-}
-
-/* botão de seta na borda do menu, na altura do nome UniSystem (padding do menu 20px + metade do topo de 48px) */
-.menu__alternar {
-  position: absolute;
-  top: 44px;
-  right: -14px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 2px solid var(--fundo);
-  border-radius: 50%;
-  background: var(--verde-700);
-  color: #fff;
-  cursor: pointer;
-  transform: translateY(-50%);
-  box-shadow: var(--sombra);
-}
-
-.menu__alternar:hover { background: var(--verde-600); }
-
-.menu__alternar svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform .2s ease;
 }
 
 .menu__rodape {
@@ -257,9 +234,11 @@ svg { flex-shrink: 0; }
 .menu--recolhido .menu__item,
 .menu--recolhido .menu__usuario { justify-content: center; }
 
-.menu--recolhido .menu__item { padding: 0; }
-
-.menu--recolhido .menu__alternar svg { transform: rotate(180deg); }
+.menu--recolhido { padding: 16px 8px 14px; }
+.menu--recolhido .menu__topo { justify-content: center; padding: 0; margin-bottom: 20px; }
+.menu--recolhido .menu__logo { width: 30px; }
+.menu--recolhido .menu__item { padding: 0; height: 44px; }
+.menu--recolhido .menu__icone { width: 20px; height: 20px; }
 
 /* ===== Cabeçalho das telas ===== */
 .cabecalho {
@@ -2399,10 +2378,9 @@ th.tabela__numero .titulo-coluna { flex-direction: row-reverse; }
 }
 .menu__grupo--fechado .menu__grupo-alternar svg { transform: rotate(-90deg); }
 .menu__grupo--fechado .menu__subitens { display: none; }
-/* menu recolhido (só ícones): sem a setinha e com os quatro itens sempre à vista */
+/* menu recolhido (só ícones): sem a setinha e só os menus principais; os itens abrem na lista lateral (29/11/2026) */
 .menu--recolhido .menu__grupo-alternar { display: none; }
 .menu--recolhido .menu__pai { padding-right: 0; }
-.menu--recolhido .menu__grupo--fechado .menu__subitens { display: flex; }
 .menu__subitens {
   display: flex;
   flex-direction: column;
@@ -2415,14 +2393,46 @@ th.tabela__numero .titulo-coluna { flex-direction: row-reverse; }
 /* Nome longo (Planejamento Operacional, Planejadas × Executadas): quebra em duas linhas, sem cortar */
 .menu__sub .menu__texto { white-space: normal; line-height: 1.25; overflow: visible; text-overflow: clip; }
 .menu__sub .menu__icone { width: 19px; height: 19px; }
-.menu--recolhido .menu__subitens {
-  margin: 0 0 8px;
-  padding: 6px 0;
-  border-left: 0;
-  border-radius: var(--raio);
-  background: rgba(0, 0, 0, .14);
+.menu--recolhido .menu__subitens { display: none; }
+/* o menu principal da página aberta, destacado como o item ativo */
+.menu--recolhido .menu__pai--aberto { background: rgba(255, 255, 255, .12); }
+/* e, no menu expandido, o grupo minimizado da página aberta (29/11/2026) */
+.menu--recolhido .menu__pai--atual,
+.menu--recolhido .menu__pai--atual:hover,
+.menu__grupo--fechado .menu__pai--atual,
+.menu__grupo--fechado .menu__pai--atual:hover { background: var(--verde-600); color: #fff; }
+.menu--recolhido .menu__pai--atual::before,
+.menu__grupo--fechado .menu__pai--atual::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--amarelo);
 }
-.menu--recolhido .menu__sub { justify-content: center; padding: 0; }
+html[data-tema="escuro"] .menu--recolhido .menu__pai--atual, html[data-tema="escuro"] .menu__grupo--fechado .menu__pai--atual { background: #176B50; }
+/* painel do menu minimizado: da altura da página, colado na barra, com o nome do menu principal e os itens dele */
+.menu-painel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  /* barra + painel = a largura do menu expandido, com o mesmo padrão do grupo aberto */
+  width: calc(var(--menu-largura) - var(--menu-largura-recolhido));
+  padding: 20px 14px 16px 6px;
+  border-left: 1px solid rgba(255, 255, 255, .10);
+  background: linear-gradient(180deg, var(--verde-800) 0%, var(--verde-900) 100%);
+  color: #fff;
+  box-shadow: 8px 0 24px rgba(16, 24, 20, .22);
+}
+.menu-painel[hidden] { display: none; }
+.menu-painel__titulo { display: flex; align-items: center; height: 46px; margin: 0 0 2px; padding: 0 12px; font-weight: 600; }
+.menu-painel__itens.menu__subitens { margin-left: 21px; }
+html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: #1C2C38; border-right: 1px solid #1C2C38; }
 
 .menu-contexto__separador { margin: 6px 4px; border: 0; border-top: 1px solid var(--borda); }
 
@@ -3026,7 +3036,6 @@ html[data-tema="escuro"] {
 /* Menu lateral escuro: fundo do app, item ativo e grupo no verde ativo */
 html[data-tema="escuro"] .menu { background: #08121A; border-right: 1px solid #1C2C38; }
 html[data-tema="escuro"] .menu__item--ativo, html[data-tema="escuro"] .menu__item--ativo:hover { background: #176B50; }
-html[data-tema="escuro"] .menu__alternar { background: #176B50; border-color: #08121A; }
 /* Botões e status no escuro */
 html[data-tema="escuro"] .botao--primario { background: #176B50; color: #fff; }
 html[data-tema="escuro"] .botao--primario:hover { background: #1E8763; }
@@ -4543,9 +4552,6 @@ html[data-tema="escuro"] .ao-cartao--restante { --ao-c: #9AA8B1; }
 /* ===== Cadastros (10/11/2026; trazido em 11/11/2026): Fazendas e talhões, Safras, Culturas e variedades, Operações ===== */
 .cad { padding: 24px 40px 48px; }
 .cad-cabecalho__linha { align-self: stretch; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.cad-cabecalho .cad-salvo { margin-bottom: 0; }
-.cad-salvo { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 13px; color: var(--texto-suave); }
-.cad-salvo .icone { width: 15px; height: 15px; color: var(--verde-600); }
 .cad .etapa .selo, .cad-cabecalho__linha .etapa .selo { margin-left: 8px; background: var(--aviso-fundo); color: var(--aviso-texto); }
 .cad-duas { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
 .cad-coluna { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -4954,8 +4960,44 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-topo--cultura { justify-content: flex-start; gap: 6px; padding-left: 12px; }
 /* Operações (16/11/2026): grupos dentro de um quadro só, cada um com Tipo e a tabela de operações */
 .cad-grupo--ops { margin: 0; border-top: 1px solid var(--borda); }
-.cad-grupo--ops .cad-grupo__topo { padding: 10px 20px; }
-.cad-grupo--ops .cad-grupo__tipo select { height: 34px; min-width: 200px; font-size: 14px; color: var(--texto); }
+.cad-grupo--ops .cad-grupo__topo { padding: 10px 20px 10px 8px; gap: 8px 12px; }
+/* Recolher e expandir o grupo (à esquerda) e alça para arrastar o grupo (à direita) (29/11/2026) */
+.cad-grupo__alternar, .cad-grupo__alca { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: var(--texto-suave); cursor: pointer; }
+.cad-grupo__alternar:hover, .cad-grupo__alca:hover { background: var(--superficie-3); color: var(--texto); }
+.cad-grupo__alternar:focus-visible, .cad-grupo__alca:focus-visible { outline: 2px solid var(--verde-600); outline-offset: 1px; }
+.cad-grupo__alca { cursor: grab; }
+.cad-grupo__alca:active { cursor: grabbing; }
+.cad-grupo__alca svg { fill: currentColor; stroke: none; }
+.cad-grupo--arrastando { opacity: .45; }
+.cad-grupo--antes { box-shadow: inset 0 3px 0 var(--verde-600); }
+.cad-grupo--depois { box-shadow: inset 0 -3px 0 var(--verde-600); }
+.cad-grupo__alca svg { width: 18px; height: 18px; }
+.cad-grupo__alternar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cad-grupo__alternar svg { transition: transform .15s ease; }
+.cad-grupo--recolhido .cad-grupo__alternar svg { transform: rotate(-90deg); }
+.cad-grupo--recolhido > :not(.cad-grupo__topo) { display: none; }
+.cad-grupo--recolhido .cad-grupo__topo { border-bottom: 0; }
+.cad-grupo--ops .cad-grupo__fim { gap: 2px; }
+/* Tipo do grupo (29/11/2026): lista própria, com o ✓ na opção escolhida e "Já vinculado" à direita de Plantio e Colheita */
+.cad-tipo { position: relative; }
+.cad-tipo__botao { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 32px; min-width: 220px;
+  padding: 0 10px 0 12px; font-size: 14px; color: var(--texto); cursor: pointer; list-style: none; }
+.cad-tipo__botao::-webkit-details-marker { display: none; }
+.cad-tipo__botao svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--texto-suave); transition: transform .15s ease; }
+.cad-tipo[open] .cad-tipo__botao { border-color: var(--verde-600); }
+.cad-tipo[open] .cad-tipo__botao svg { transform: rotate(180deg); }
+.cad-tipo__lista { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; display: flex; flex-direction: column; min-width: 100%;
+  padding: 4px 0; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--superficie); box-shadow: 0 8px 24px rgba(16, 24, 20, .14); }
+.cad-tipo--acima .cad-tipo__lista { top: auto; bottom: calc(100% + 4px); }
+.cad-tipo--acima[open] .cad-tipo__botao svg { transform: none; }
+.cad-tipo__opcao { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 9px 14px; border: 0;
+  background: none; color: var(--texto); font: inherit; font-size: 14px; text-align: left; white-space: nowrap; cursor: pointer; }
+.cad-tipo__opcao:hover:not(:disabled), .cad-tipo__opcao:focus-visible { background: var(--superficie-2); outline: none; }
+.cad-tipo__opcao[aria-selected="true"] { background: var(--superficie-2); font-weight: 600; }
+.cad-tipo__opcao:disabled { color: var(--texto-fraco); cursor: not-allowed; }
+.cad-tipo__etiqueta { font-size: 12px; color: var(--texto-suave); }
+.cad-tipo__check { width: 16px; height: 16px; fill: none; stroke: var(--verde-600); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .cad-ops td:first-child, .cad-ops th:first-child { padding-left: 20px; }
 .cad-ops td:last-child, .cad-ops th:last-child { padding-right: 20px; }
 /* Plano (16/11/2026): ⓘ ao lado de "Grupo de operações", com a dica de que grupos e operações vêm do ERP */
@@ -4969,7 +5011,6 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-ops-quadro .cad-topo--cultura { padding-top: 8px; padding-bottom: 0; }
 .cad-ops-quadro .cad-nota--ops { margin: 0; padding: 0 20px 10px; }
 .cad-ops-quadro .cad-grupo__topo { padding-top: 6px; padding-bottom: 6px; }
-.cad-ops-quadro .cad-grupo__tipo select { height: 32px; }
 .cad-ops-quadro .cad-ops th, .cad-ops-quadro .cad-ops td { padding-top: 6px; padding-bottom: 6px; }
 .cad-ops-quadro .cad-ops .cad-campo { height: 28px; padding-top: 0; padding-bottom: 0; }
 /* Largura (16/11/2026): lista CULTURA mais fina; em Operações, o quadro com largura máxima (DAP perto do nome) */
