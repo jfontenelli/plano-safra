@@ -3086,7 +3086,7 @@ window.Telas.planoOperacoes = (function () {
         L.marker(pg.centro, { interactive: false, keyboard: false,
           icon: L.divIcon({ className: 'mapa-rotulo', html: esc(pg.talhao), iconSize: null }) }).addTo(mapa);
         if (propria) poligono.on('click', () => abrirPainel(pg.talhao));
-        pontos.push(...pg.coords);
+        pontos.push(...Geo.pontos(pg.coords));
         soma += pg.area; sLat += pg.centro[0] * pg.area; sLng += pg.centro[1] * pg.area;
       });
     });

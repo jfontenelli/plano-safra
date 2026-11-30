@@ -398,7 +398,7 @@ window.Telas.acompanhamentoOperacional = (function () {
       // Visão Geral: o talhão e, embaixo, a operação atual
       const rotulo = visao && l ? `<span class="ao-rotulo" style="color: ${textoSobre(corOperacao(l.nome))}"><strong>${esc(pg.talhao)}</strong><span>${esc(resumir(l.nome))}</span></span>` : esc(pg.talhao);
       L.marker(pg.centro, { interactive: false, keyboard: false, icon: L.divIcon({ className: visao && l ? 'ao-rotulo-mapa' : 'mapa-rotulo', html: rotulo, iconSize: null }) }).addTo(mapa);
-      pontos.push(...pg.coords);
+      pontos.push(...Geo.pontos(pg.coords));
     });
     mapa.fitBounds(L.latLngBounds(pontos), { padding: [12, 12] });
   }

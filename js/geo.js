@@ -1,6 +1,8 @@
 /*
  * Geometria dos talhões (10/11/2026): uma fonte só para o mapa do plano e para o menu Cadastros.
- * DADOS.geometriaTalhoes[fazenda][talhão] = [[lat, lng], ...] (um anel). As fazendas de exemplo começam com o
+ * DADOS.geometriaTalhoes[fazenda][talhão] = [[lat, lng], ...] (um anel) ou, no talhão com várias partes ou com buraco
+ * (30/11/2026, polígono multiparte), [[contorno, buraco, ...], [contorno], ...] (o mesmo formato que o Leaflet desenha).
+ * As fazendas de exemplo começam com o
  * desenho fictício (DADOS.geometriaFazendas, gerado pela área); a importação de SHP/KML/KMZ grava aqui.
  */
 window.Geo = (function () {
@@ -41,8 +43,23 @@ window.Geo = (function () {
     return DADOS.geometriaTalhoes[fazenda];
   }
 
+  // Formas do desenho (30/11/2026): um anel só ou várias partes, cada uma com contorno e buracos
+  const ehPonto = (c) => Array.isArray(c) && typeof c[0] === 'number';
+  // Sempre como lista de partes: [[contorno, buraco, ...], ...]
+  function partes(coords) {
+    if (!coords || !coords.length) return [];
+    if (ehPonto(coords[0])) return [[coords]];
+    if (ehPonto(coords[0][0])) return [coords];
+    return coords;
+  }
+  // Talhão com uma parte só e sem buraco: o único que o desenho à mão edita
+  const simples = (coords) => !!coords && coords.length > 0 && ehPonto(coords[0]);
+  // Todos os pontos dos contornos (para enquadrar o mapa)
+  const pontos = (coords) => partes(coords).flatMap((p) => p[0] || []);
+  const quantasPartes = (coords) => partes(coords).length;
+
   // Área do anel em hectares (plano local em metros; suficiente para talhões)
-  function areaHa(coords) {
+  function areaAnel(coords) {
     if (!coords || coords.length < 3) return 0;
     const lat0 = coords.reduce((s, c) => s + c[0], 0) / coords.length;
     const r = (lat0 * Math.PI) / 180;
@@ -55,10 +72,16 @@ window.Geo = (function () {
     }
     return Math.abs(soma) / 2 / 10000;
   }
+  // Área do talhão: soma das partes, menos os buracos
+  const areaHa = (coords) => partes(coords).reduce((s, [contorno, ...buracos]) =>
+    s + areaAnel(contorno) - buracos.reduce((b, h) => b + areaAnel(h), 0), 0);
 
+  // Centro para o nome do talhão: o da maior parte
   function centro(coords) {
-    const n = coords.length || 1;
-    return [coords.reduce((s, c) => s + c[0], 0) / n, coords.reduce((s, c) => s + c[1], 0) / n];
+    const ps = partes(coords);
+    const anel = ps.length ? ps.reduce((m, p) => (areaAnel(p[0]) > areaAnel(m[0]) ? p : m))[0] : [];
+    const n = anel.length || 1;
+    return [anel.reduce((s, c) => s + c[0], 0) / n, anel.reduce((s, c) => s + c[1], 0) / n];
   }
 
   // Como o mapa do plano espera: [{ talhao, area (do cadastro), coords, centro }], só dos talhões com geometria
@@ -68,5 +91,5 @@ window.Geo = (function () {
       .map((t) => ({ talhao: t.nome, area: t.area, coords: g[t.nome], centro: centro(g[t.nome]) }));
   }
 
-  return { daFazenda, poligonos, areaHa, centro };
+  return { daFazenda, poligonos, areaHa, centro, partes, pontos, simples, quantasPartes };
 })();

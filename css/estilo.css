@@ -4671,6 +4671,12 @@ select.cad-campo { cursor: pointer; }
 .cad-escolha[aria-expanded="true"] .icone { transform: rotate(180deg); }
 .cad-escolha--vazio { color: var(--texto-suave); }
 .cad-escolha__ha { color: var(--texto-suave); }
+/* 30/11/2026: com vários polígonos, os nomes em lista; o que não cabe termina em reticências (o nome inteiro na dica) */
+.cad-escolha > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Caixinha da lista de escolha múltipla (polígonos do arquivo para um talhão) */
+.cad-escolha__marca { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; border: 1.5px solid var(--borda-forte);
+  border-radius: 4px; background: var(--superficie); font-size: 11px; font-weight: 700; line-height: 1; color: #fff; }
+.cad-escolha__item--atual .cad-escolha__marca { border-color: var(--verde-600); background: var(--verde-600); }
 /* Lista: busca + grupos; altura limitada (8 linhas de 34 px) e rolagem que para no começo de uma linha */
 .cad-escolha__painel { position: fixed; z-index: 50; display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: 10px; background: var(--superficie);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .22); overflow: hidden; }
@@ -4874,8 +4880,9 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
    some ao buscar a localização, ao desenhar e quando a fazenda passa a ter polígono */
 .cad-mapa-aviso {
   display: flex; align-items: center; gap: 8px; flex: none; margin: 0; padding: 9px 14px;
-  border-bottom: 1px solid var(--aviso-borda); background: var(--aviso-fundo); color: var(--aviso-texto); font-size: 13px;
+  border-bottom: 1px solid var(--aviso-borda); background: var(--aviso-fundo); color: var(--aviso-texto); font-size: 14px;
 }
+/* 30/11/2026: texto novo; continua amarela para chamar a atenção */
 .cad-mapa-aviso .icone { flex: none; width: 16px; height: 16px; color: var(--aviso-texto); }
 .cad-mapa-aviso__texto { flex: 1; }
 .cad-mapa-aviso__fechar { flex: none; width: 28px; height: 28px; margin: -4px -6px -4px 0; }
@@ -4907,24 +4914,8 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
   .cad-geo__botoes { margin-left: 0; }
 }
 
-/* Importar geometria em duas abas (16/11/2026): Um talhão · Vários talhões */
-.cad-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--superficie-2); }
-.cad-modo__opcao { padding: 8px 12px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--texto-suave); cursor: pointer; }
-.cad-modo__opcao:hover { color: var(--texto); }
-.cad-modo__opcao--ativa { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
-.cad-modo__opcao:focus-visible { outline: 2px solid var(--verde-600); outline-offset: 2px; }
-.cad-imp__explica { margin: 0 0 14px; font-size: 14px; color: var(--texto-suave); }
-.cad-imp__talhao { margin: 0 0 14px; max-width: 360px; }
-.cad-imp__um { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 32px; margin-bottom: 14px; }
-.cad-imp__um .cad-imp__talhao { margin: 0; flex: 0 1 280px; }
-.cad-imp__numeros { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
-.cad-imp__numeros dt { font-size: 12px; color: var(--texto-suave); }
-.cad-imp__numeros dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: var(--texto); font-variant-numeric: tabular-nums; }
-.cad-imp__numeros dd small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--texto-suave); }
-.cad-imp__numeros .cad-imp__tag { margin-left: 0; }
+/* Importar geometria (30/11/2026: uma importação só, sem as abas Um talhão · Vários talhões) */
 .cad-imp__falta { font-size: 14px; font-weight: 600; color: var(--aviso-texto); }
-.modal--cad-imp .cad-imp__mapa-um { flex: 1; min-height: 320px; }
-.cad-imp__um .cad-imp__trocar { margin-left: auto; }
 .cad-imp__resumo .cad-imp__trocar { margin-left: auto; } /* 17/11/2026: sem o "N selecionados", fica sozinho à direita */
 /* Um talhão (16/11/2026): nome dos talhões cadastrados em preto sobre o cinza; legenda cinza = cadastrado, verde = importado */
 .cad-imp__rotulo--cadastrado { background: #ffffff; color: #1d1d1d; } /* mesma etiqueta do importado, com o nome em preto (16/11/2026) */
@@ -4933,20 +4924,6 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-imp__cor { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
 .cad-imp__cor--cadastrado { background: #9ca3a8; border: 1px solid #7d848a; }
 .cad-imp__cor--importado { background: #1baf7a; border: 1px solid #13875e; }
-/* Um talhão (16/11/2026): cabeçalho enxuto para sobrar espaço para o mapa — título menor, sem subtítulo, Talhão e áreas numa linha */
-.modal--imp-um .modal__corpo { padding-top: 16px; }
-.modal--imp-um .modal__titulo { font-size: 20px; }
-.modal--imp-um .modal__fechar { top: 10px; }
-.modal--imp-um .modal__subtitulo { display: none; }
-.modal--imp-um .cad-imp__um { align-items: center; gap: 8px 28px; margin: 10px 0 10px; }
-.modal--imp-um .cad-imp__um .cad-imp__talhao { display: flex; align-items: center; gap: 8px; flex: 0 1 300px; }
-.modal--imp-um .cad-imp__talhao .campo__rotulo { margin: 0; }
-.modal--imp-um .cad-imp__talhao .campo__controle { height: 36px; }
-.modal--imp-um .cad-imp__numeros { gap: 6px 24px; }
-.modal--imp-um .cad-imp__numeros div { display: flex; align-items: baseline; gap: 6px; }
-.modal--imp-um .cad-imp__numeros dt { font-size: 13px; }
-.modal--imp-um .cad-imp__numeros dd { margin: 0; font-size: 15px; }
-.modal--imp-um .cad-imp__legenda { margin-top: 8px; }
 /* Lote (16/11/2026): legenda embaixo do mapa (cinza cadastrado · amarelo sem talhão · verde ligado) */
 .cad-imp__lado-mapa { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .modal--cad-imp .cad-imp__lado-mapa .cad-mapa--p { flex: 1; }
@@ -5115,3 +5092,68 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .os-cal__corpo .cal-mestab, .os-cal__corpo .cal-grade { border: 0; border-radius: 0; }
 /* Acompanhamento com uma guia interna só (25/11/2026: Visão Atual em rascunho): sem a barra de guias */
 .ao-subguias[hidden] { display: none; }
+
+/* ===== Unir e Dividir polígono (Cadastros › Talhões, 30/11/2026) ===== */
+.modal--cad-unir { max-width: 520px; }
+.cad-unir { display: flex; flex-direction: column; margin-top: 16px; border: 1px solid var(--borda); border-radius: 10px; overflow: hidden; }
+.cad-unir__cab { display: flex; justify-content: space-between; padding: 8px 14px 8px 44px; background: var(--superficie-2, var(--fundo)); font-size: 12px; font-weight: 700; color: var(--texto-suave); }
+.cad-unir__linha { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-top: 1px solid var(--borda); cursor: pointer; }
+.cad-unir__linha:hover { background: var(--verde-100); }
+.cad-unir__linha input { width: 16px; height: 16px; margin: 0; accent-color: var(--verde-600); }
+.cad-unir__ha { margin-left: auto; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.cad-unir__total { margin: 12px 0 0; font-size: 14px; color: var(--texto-suave); }
+.cad-unir__total strong { color: var(--texto); }
+.modal--cad-dividir { max-width: 1040px; }
+.cad-dividir { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; margin-top: 16px; align-items: stretch; }
+.cad-dividir__tabela { align-self: start; }
+.cad-dividir__tabela .tabela__numero { font-variant-numeric: tabular-nums; }
+.cad-dividir__tabela select { min-width: 200px; }
+.cad-dividir__num, .cad-dividir__rotulo { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: #ffffff; color: var(--verde-800); font: 700 12px/1 var(--fonte); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.cad-dividir__num { box-shadow: inset 0 0 0 1px var(--borda-forte); }
+.cad-dividir__mapa { height: 420px; border-radius: 10px; }
+/* Troca do talhão na edição (30/11/2026): campo Talhão na barra embaixo do mapa */
+.cad-edicao__talhao { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-suave); }
+.cad-edicao__talhao .cad-escolha { width: auto; min-width: 150px; height: 32px; }
+.cad-edicao__nota { margin: 4px 0 0; font-size: 13px; color: var(--texto-suave); }
+/* Polígono sem talhão (30/11/2026): rótulo amarelo, como o "Polígono sem talhão" da importação */
+.mapa-rotulo.cad-rotulo--solto { background: #ffd400; color: #1d1d1d; white-space: nowrap; max-width: none; }
+/* Barra de edição e desenho (30/11/2026, layout da usuária): fundo branco, borda superior cinza, cerca de 64 px, uma
+   linha só; o amarelo fica só no polígono do mapa */
+.cad-geo .cad-edicao--ativa { min-height: 64px; padding: 10px 16px; border: 0; border-top: 1px solid var(--borda); border-radius: 0; background: var(--superficie); flex-wrap: nowrap; }
+html[data-tema="escuro"] .cad-geo .cad-edicao--ativa { border-color: var(--borda); background: var(--superficie); }
+.cad-edicao--ativa .cad-edicao__info { flex: 1 1 auto; }
+.cad-edicao--ativa .cad-edicao__titulo { flex-wrap: nowrap; gap: 12px; }
+.cad-edicao--ativa .cad-edicao__titulo > .icone { margin-right: -6px; }
+.cad-edicao--ativa .cad-edicao__titulo > strong { white-space: nowrap; }
+.cad-edicao__divisor { width: 1px; height: 24px; background: var(--borda); }
+.cad-edicao__talhao .cad-escolha { height: 40px; min-width: 170px; }
+.cad-edicao--ativa .cad-edicao__titulo .cad-erro { margin: 0; font-size: 13px; }
+.cad-edicao--ativa .cad-edicao__acoes { flex-wrap: nowrap; }
+/* Importar geometria · escolha do arquivo (30/11/2026, layout da usuária): 640 px, espaçamento de 24 px */
+.modal--cad-imp:not(.modal--tela) { max-width: 640px; }
+.modal--cad-imp:not(.modal--tela) .modal__corpo { padding: 24px 24px 20px; }
+.modal--cad-imp:not(.modal--tela) .modal__subtitulo { margin: 4px 0 0; }
+.modal--cad-imp:not(.modal--tela) .modal__rodape { padding: 16px 24px; }
+.modal--cad-imp:not(.modal--tela) .modal__fechar { top: 18px; right: 18px; }
+.cad-arq { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px 18px; border: 1px solid var(--borda-forte); border-radius: 10px; background: var(--superficie); transition: border-color .15s, background .15s; }
+.cad-arq--sobre { border-color: var(--verde-600); background: var(--verde-100); }
+.cad-arq__icone .icone { width: 28px; height: 28px; color: var(--verde-600); }
+.cad-arq__texto { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: 14px; color: var(--texto-suave); }
+.cad-arq__texto .cad-arq__titulo { font-size: 15px; color: var(--texto); }
+.cad-arq__botao { flex: none; cursor: pointer; }
+.cad-arq__formatos { margin-top: 14px; font-size: 14px; }
+.cad-arq__formatos > span { color: var(--texto-suave); }
+.cad-arq__formatos p { margin: 4px 0 0; color: var(--texto); }
+.modal__rodape .botao[hidden] { display: none; }
+.modal--cad-imp:not(.modal--tela) .modal__titulo { font-size: 20px; }
+/* Confirmação "Geometria sem vínculo" do Importar geometria (30/11/2026, layout da usuária) */
+.modal--sem-vinculo { max-width: 640px; }
+.modal--sem-vinculo .modal__corpo { padding: 24px 24px 16px; }
+.modal--sem-vinculo .modal__titulo { font-size: 18px; }
+.modal--sem-vinculo .modal__texto { margin: 16px 0 0; color: var(--texto); }
+.modal--sem-vinculo .modal__rodape { padding: 16px 24px; }
+.modal--sem-vinculo .modal__fechar { top: 18px; right: 18px; }
+/* Desenho (30/11/2026): a faixa da orientação volta a ser amarela, para ter destaque (a da edição continua branca) */
+.cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #e6c200; background: #fffbe0; }
+html[data-tema="escuro"] .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #8a7400; background: #2b2810; }

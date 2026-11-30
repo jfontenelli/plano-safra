@@ -4683,6 +4683,12 @@ select.cad-campo { cursor: pointer; }
 .cad-escolha[aria-expanded="true"] .icone { transform: rotate(180deg); }
 .cad-escolha--vazio { color: var(--texto-suave); }
 .cad-escolha__ha { color: var(--texto-suave); }
+/* 30/11/2026: com vários polígonos, os nomes em lista; o que não cabe termina em reticências (o nome inteiro na dica) */
+.cad-escolha > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Caixinha da lista de escolha múltipla (polígonos do arquivo para um talhão) */
+.cad-escolha__marca { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; border: 1.5px solid var(--borda-forte);
+  border-radius: 4px; background: var(--superficie); font-size: 11px; font-weight: 700; line-height: 1; color: #fff; }
+.cad-escolha__item--atual .cad-escolha__marca { border-color: var(--verde-600); background: var(--verde-600); }
 /* Lista: busca + grupos; altura limitada (8 linhas de 34 px) e rolagem que para no começo de uma linha */
 .cad-escolha__painel { position: fixed; z-index: 50; display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: 10px; background: var(--superficie);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .22); overflow: hidden; }
@@ -4886,8 +4892,9 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
    some ao buscar a localização, ao desenhar e quando a fazenda passa a ter polígono */
 .cad-mapa-aviso {
   display: flex; align-items: center; gap: 8px; flex: none; margin: 0; padding: 9px 14px;
-  border-bottom: 1px solid var(--aviso-borda); background: var(--aviso-fundo); color: var(--aviso-texto); font-size: 13px;
+  border-bottom: 1px solid var(--aviso-borda); background: var(--aviso-fundo); color: var(--aviso-texto); font-size: 14px;
 }
+/* 30/11/2026: texto novo; continua amarela para chamar a atenção */
 .cad-mapa-aviso .icone { flex: none; width: 16px; height: 16px; color: var(--aviso-texto); }
 .cad-mapa-aviso__texto { flex: 1; }
 .cad-mapa-aviso__fechar { flex: none; width: 28px; height: 28px; margin: -4px -6px -4px 0; }
@@ -4919,24 +4926,8 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
   .cad-geo__botoes { margin-left: 0; }
 }
 
-/* Importar geometria em duas abas (16/11/2026): Um talhão · Vários talhões */
-.cad-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--superficie-2); }
-.cad-modo__opcao { padding: 8px 12px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--texto-suave); cursor: pointer; }
-.cad-modo__opcao:hover { color: var(--texto); }
-.cad-modo__opcao--ativa { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
-.cad-modo__opcao:focus-visible { outline: 2px solid var(--verde-600); outline-offset: 2px; }
-.cad-imp__explica { margin: 0 0 14px; font-size: 14px; color: var(--texto-suave); }
-.cad-imp__talhao { margin: 0 0 14px; max-width: 360px; }
-.cad-imp__um { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 32px; margin-bottom: 14px; }
-.cad-imp__um .cad-imp__talhao { margin: 0; flex: 0 1 280px; }
-.cad-imp__numeros { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
-.cad-imp__numeros dt { font-size: 12px; color: var(--texto-suave); }
-.cad-imp__numeros dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: var(--texto); font-variant-numeric: tabular-nums; }
-.cad-imp__numeros dd small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--texto-suave); }
-.cad-imp__numeros .cad-imp__tag { margin-left: 0; }
+/* Importar geometria (30/11/2026: uma importação só, sem as abas Um talhão · Vários talhões) */
 .cad-imp__falta { font-size: 14px; font-weight: 600; color: var(--aviso-texto); }
-.modal--cad-imp .cad-imp__mapa-um { flex: 1; min-height: 320px; }
-.cad-imp__um .cad-imp__trocar { margin-left: auto; }
 .cad-imp__resumo .cad-imp__trocar { margin-left: auto; } /* 17/11/2026: sem o "N selecionados", fica sozinho à direita */
 /* Um talhão (16/11/2026): nome dos talhões cadastrados em preto sobre o cinza; legenda cinza = cadastrado, verde = importado */
 .cad-imp__rotulo--cadastrado { background: #ffffff; color: #1d1d1d; } /* mesma etiqueta do importado, com o nome em preto (16/11/2026) */
@@ -4945,20 +4936,6 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .cad-imp__cor { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
 .cad-imp__cor--cadastrado { background: #9ca3a8; border: 1px solid #7d848a; }
 .cad-imp__cor--importado { background: #1baf7a; border: 1px solid #13875e; }
-/* Um talhão (16/11/2026): cabeçalho enxuto para sobrar espaço para o mapa — título menor, sem subtítulo, Talhão e áreas numa linha */
-.modal--imp-um .modal__corpo { padding-top: 16px; }
-.modal--imp-um .modal__titulo { font-size: 20px; }
-.modal--imp-um .modal__fechar { top: 10px; }
-.modal--imp-um .modal__subtitulo { display: none; }
-.modal--imp-um .cad-imp__um { align-items: center; gap: 8px 28px; margin: 10px 0 10px; }
-.modal--imp-um .cad-imp__um .cad-imp__talhao { display: flex; align-items: center; gap: 8px; flex: 0 1 300px; }
-.modal--imp-um .cad-imp__talhao .campo__rotulo { margin: 0; }
-.modal--imp-um .cad-imp__talhao .campo__controle { height: 36px; }
-.modal--imp-um .cad-imp__numeros { gap: 6px 24px; }
-.modal--imp-um .cad-imp__numeros div { display: flex; align-items: baseline; gap: 6px; }
-.modal--imp-um .cad-imp__numeros dt { font-size: 13px; }
-.modal--imp-um .cad-imp__numeros dd { margin: 0; font-size: 15px; }
-.modal--imp-um .cad-imp__legenda { margin-top: 8px; }
 /* Lote (16/11/2026): legenda embaixo do mapa (cinza cadastrado · amarelo sem talhão · verde ligado) */
 .cad-imp__lado-mapa { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .modal--cad-imp .cad-imp__lado-mapa .cad-mapa--p { flex: 1; }
@@ -5127,6 +5104,71 @@ html[data-tema="escuro"] .cad-regiao--sul   { background: #33223D !important; co
 .os-cal__corpo .cal-mestab, .os-cal__corpo .cal-grade { border: 0; border-radius: 0; }
 /* Acompanhamento com uma guia interna só (25/11/2026: Visão Atual em rascunho): sem a barra de guias */
 .ao-subguias[hidden] { display: none; }
+
+/* ===== Unir e Dividir polígono (Cadastros › Talhões, 30/11/2026) ===== */
+.modal--cad-unir { max-width: 520px; }
+.cad-unir { display: flex; flex-direction: column; margin-top: 16px; border: 1px solid var(--borda); border-radius: 10px; overflow: hidden; }
+.cad-unir__cab { display: flex; justify-content: space-between; padding: 8px 14px 8px 44px; background: var(--superficie-2, var(--fundo)); font-size: 12px; font-weight: 700; color: var(--texto-suave); }
+.cad-unir__linha { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-top: 1px solid var(--borda); cursor: pointer; }
+.cad-unir__linha:hover { background: var(--verde-100); }
+.cad-unir__linha input { width: 16px; height: 16px; margin: 0; accent-color: var(--verde-600); }
+.cad-unir__ha { margin-left: auto; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.cad-unir__total { margin: 12px 0 0; font-size: 14px; color: var(--texto-suave); }
+.cad-unir__total strong { color: var(--texto); }
+.modal--cad-dividir { max-width: 1040px; }
+.cad-dividir { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; margin-top: 16px; align-items: stretch; }
+.cad-dividir__tabela { align-self: start; }
+.cad-dividir__tabela .tabela__numero { font-variant-numeric: tabular-nums; }
+.cad-dividir__tabela select { min-width: 200px; }
+.cad-dividir__num, .cad-dividir__rotulo { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: #ffffff; color: var(--verde-800); font: 700 12px/1 var(--fonte); box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+.cad-dividir__num { box-shadow: inset 0 0 0 1px var(--borda-forte); }
+.cad-dividir__mapa { height: 420px; border-radius: 10px; }
+/* Troca do talhão na edição (30/11/2026): campo Talhão na barra embaixo do mapa */
+.cad-edicao__talhao { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--texto-suave); }
+.cad-edicao__talhao .cad-escolha { width: auto; min-width: 150px; height: 32px; }
+.cad-edicao__nota { margin: 4px 0 0; font-size: 13px; color: var(--texto-suave); }
+/* Polígono sem talhão (30/11/2026): rótulo amarelo, como o "Polígono sem talhão" da importação */
+.mapa-rotulo.cad-rotulo--solto { background: #ffd400; color: #1d1d1d; white-space: nowrap; max-width: none; }
+/* Barra de edição e desenho (30/11/2026, layout da usuária): fundo branco, borda superior cinza, cerca de 64 px, uma
+   linha só; o amarelo fica só no polígono do mapa */
+.cad-geo .cad-edicao--ativa { min-height: 64px; padding: 10px 16px; border: 0; border-top: 1px solid var(--borda); border-radius: 0; background: var(--superficie); flex-wrap: nowrap; }
+html[data-tema="escuro"] .cad-geo .cad-edicao--ativa { border-color: var(--borda); background: var(--superficie); }
+.cad-edicao--ativa .cad-edicao__info { flex: 1 1 auto; }
+.cad-edicao--ativa .cad-edicao__titulo { flex-wrap: nowrap; gap: 12px; }
+.cad-edicao--ativa .cad-edicao__titulo > .icone { margin-right: -6px; }
+.cad-edicao--ativa .cad-edicao__titulo > strong { white-space: nowrap; }
+.cad-edicao__divisor { width: 1px; height: 24px; background: var(--borda); }
+.cad-edicao__talhao .cad-escolha { height: 40px; min-width: 170px; }
+.cad-edicao--ativa .cad-edicao__titulo .cad-erro { margin: 0; font-size: 13px; }
+.cad-edicao--ativa .cad-edicao__acoes { flex-wrap: nowrap; }
+/* Importar geometria · escolha do arquivo (30/11/2026, layout da usuária): 640 px, espaçamento de 24 px */
+.modal--cad-imp:not(.modal--tela) { max-width: 640px; }
+.modal--cad-imp:not(.modal--tela) .modal__corpo { padding: 24px 24px 20px; }
+.modal--cad-imp:not(.modal--tela) .modal__subtitulo { margin: 4px 0 0; }
+.modal--cad-imp:not(.modal--tela) .modal__rodape { padding: 16px 24px; }
+.modal--cad-imp:not(.modal--tela) .modal__fechar { top: 18px; right: 18px; }
+.cad-arq { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px 18px; border: 1px solid var(--borda-forte); border-radius: 10px; background: var(--superficie); transition: border-color .15s, background .15s; }
+.cad-arq--sobre { border-color: var(--verde-600); background: var(--verde-100); }
+.cad-arq__icone .icone { width: 28px; height: 28px; color: var(--verde-600); }
+.cad-arq__texto { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; font-size: 14px; color: var(--texto-suave); }
+.cad-arq__texto .cad-arq__titulo { font-size: 15px; color: var(--texto); }
+.cad-arq__botao { flex: none; cursor: pointer; }
+.cad-arq__formatos { margin-top: 14px; font-size: 14px; }
+.cad-arq__formatos > span { color: var(--texto-suave); }
+.cad-arq__formatos p { margin: 4px 0 0; color: var(--texto); }
+.modal__rodape .botao[hidden] { display: none; }
+.modal--cad-imp:not(.modal--tela) .modal__titulo { font-size: 20px; }
+/* Confirmação "Geometria sem vínculo" do Importar geometria (30/11/2026, layout da usuária) */
+.modal--sem-vinculo { max-width: 640px; }
+.modal--sem-vinculo .modal__corpo { padding: 24px 24px 16px; }
+.modal--sem-vinculo .modal__titulo { font-size: 18px; }
+.modal--sem-vinculo .modal__texto { margin: 16px 0 0; color: var(--texto); }
+.modal--sem-vinculo .modal__rodape { padding: 16px 24px; }
+.modal--sem-vinculo .modal__fechar { top: 18px; right: 18px; }
+/* Desenho (30/11/2026): a faixa da orientação volta a ser amarela, para ter destaque (a da edição continua branca) */
+.cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #e6c200; background: #fffbe0; }
+html[data-tema="escuro"] .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #8a7400; background: #2b2810; }
 
 </style>
 </head>
@@ -6260,10 +6302,13 @@ window.Icones = (function () {
     baixar: svg('<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/>'),
     alfinete: svg('<path d="M12 17v5"/><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3Z"/>'),
     // Geometria dos talhões (13/11/2026): importar arquivo (seta para cima), desenhar polígono e enquadrar a fazenda
+    // Arquivo com seta para cima (30/11/2026): escolha do arquivo no Importar geometria
+    arquivo: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M12 18v-6M9.5 14.5 12 12l2.5 2.5"/>'),
     importar: svg('<path d="M12 15V4M7 9l5-5 5 5"/><path d="M5 15v4h14v-4"/>'),
     poligono: svg('<path d="M4 8l8-5 8 5-2 12H6Z"/><path d="M12 9v6M9 12h6"/>'),
-    // Limpar seleção (como no QGIS): quadro tracejado com um X
-    desmarcar: svg('<rect x="3" y="3" width="13" height="13" rx="1" stroke-dasharray="2.5 2.5"/><path d="M14.5 14.5l6 6M20.5 14.5l-6 6"/>'),
+    // Unir polígonos (30/11/2026): dois quadrados sobrepostos, um tracejado; Dividir polígono: colchetes com uma linha no meio
+    unir: svg('<rect x="3" y="3" width="12" height="12" rx="1"/><rect x="9" y="9" width="12" height="12" rx="1" stroke-dasharray="2.5 2.5"/>'),
+    dividir: svg('<path d="M8 4H4v16h4M16 4h4v16h-4M12 3v18"/>'),
     enquadrar: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/>'),
     mais_opcoes: svg('<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>')
   };
@@ -7497,7 +7542,9 @@ window.TabelaAreas = (function () {
   <script>
 /*
  * Geometria dos talhões (10/11/2026): uma fonte só para o mapa do plano e para o menu Cadastros.
- * DADOS.geometriaTalhoes[fazenda][talhão] = [[lat, lng], ...] (um anel). As fazendas de exemplo começam com o
+ * DADOS.geometriaTalhoes[fazenda][talhão] = [[lat, lng], ...] (um anel) ou, no talhão com várias partes ou com buraco
+ * (30/11/2026, polígono multiparte), [[contorno, buraco, ...], [contorno], ...] (o mesmo formato que o Leaflet desenha).
+ * As fazendas de exemplo começam com o
  * desenho fictício (DADOS.geometriaFazendas, gerado pela área); a importação de SHP/KML/KMZ grava aqui.
  */
 window.Geo = (function () {
@@ -7538,8 +7585,23 @@ window.Geo = (function () {
     return DADOS.geometriaTalhoes[fazenda];
   }
 
+  // Formas do desenho (30/11/2026): um anel só ou várias partes, cada uma com contorno e buracos
+  const ehPonto = (c) => Array.isArray(c) && typeof c[0] === 'number';
+  // Sempre como lista de partes: [[contorno, buraco, ...], ...]
+  function partes(coords) {
+    if (!coords || !coords.length) return [];
+    if (ehPonto(coords[0])) return [[coords]];
+    if (ehPonto(coords[0][0])) return [coords];
+    return coords;
+  }
+  // Talhão com uma parte só e sem buraco: o único que o desenho à mão edita
+  const simples = (coords) => !!coords && coords.length > 0 && ehPonto(coords[0]);
+  // Todos os pontos dos contornos (para enquadrar o mapa)
+  const pontos = (coords) => partes(coords).flatMap((p) => p[0] || []);
+  const quantasPartes = (coords) => partes(coords).length;
+
   // Área do anel em hectares (plano local em metros; suficiente para talhões)
-  function areaHa(coords) {
+  function areaAnel(coords) {
     if (!coords || coords.length < 3) return 0;
     const lat0 = coords.reduce((s, c) => s + c[0], 0) / coords.length;
     const r = (lat0 * Math.PI) / 180;
@@ -7552,10 +7614,16 @@ window.Geo = (function () {
     }
     return Math.abs(soma) / 2 / 10000;
   }
+  // Área do talhão: soma das partes, menos os buracos
+  const areaHa = (coords) => partes(coords).reduce((s, [contorno, ...buracos]) =>
+    s + areaAnel(contorno) - buracos.reduce((b, h) => b + areaAnel(h), 0), 0);
 
+  // Centro para o nome do talhão: o da maior parte
   function centro(coords) {
-    const n = coords.length || 1;
-    return [coords.reduce((s, c) => s + c[0], 0) / n, coords.reduce((s, c) => s + c[1], 0) / n];
+    const ps = partes(coords);
+    const anel = ps.length ? ps.reduce((m, p) => (areaAnel(p[0]) > areaAnel(m[0]) ? p : m))[0] : [];
+    const n = anel.length || 1;
+    return [anel.reduce((s, c) => s + c[0], 0) / n, anel.reduce((s, c) => s + c[1], 0) / n];
   }
 
   // Como o mapa do plano espera: [{ talhao, area (do cadastro), coords, centro }], só dos talhões com geometria
@@ -7565,7 +7633,7 @@ window.Geo = (function () {
       .map((t) => ({ talhao: t.nome, area: t.area, coords: g[t.nome], centro: centro(g[t.nome]) }));
   }
 
-  return { daFazenda, poligonos, areaHa, centro };
+  return { daFazenda, poligonos, areaHa, centro, partes, pontos, simples, quantasPartes };
 })();
 
 </script>
@@ -7573,10 +7641,11 @@ window.Geo = (function () {
 
 /*
  * Leitura de arquivos de talhões no navegador: shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ (17/11/2026: sem GeoJSON; o .zip só com shapefile).
- * Shapefile: em um talhão, só o .shp é obrigatório; em vários talhões (lote), .shp, .shx, .dbf e .prj (23/11/2026: .prj obrigatório). O .shx (índice: onde
+ * Shapefile: .shp, .shx, .dbf e .prj obrigatórios (30/11/2026: uma importação só; antes, em um talhão, só o .shp). O .shx (índice: onde
  * começa cada polígono no .shp) é usado quando vem; sem ele, o .shp é lido na ordem. Sem .prj, as coordenadas são lidas como
  * geográficas (WGS 84, EPSG 4326); se forem projetadas (UTM), o .prj é necessário.
- * Devolve [{ atributos: { coluna: valor }, coords: [[lat, lng], ...] }] (o maior anel externo de cada feição).
+ * Devolve [{ atributos: { coluna: valor }, coords }]: coords é um anel [[lat, lng], ...] ou, com várias partes ou buraco
+ * (30/11/2026, polígono multiparte), [[contorno, buraco, ...], ...]; antes ficava só o maior anel.
  */
 window.ArquivoGeo = (function () {
   const texto = (u8) => {
@@ -7670,14 +7739,38 @@ window.ArquivoGeo = (function () {
     return [lat * 180 / Math.PI, (zona * 6 - 183) + lng * 180 / Math.PI];
   }
 
-  const areaAnel = (anel) => Math.abs(anel.reduce((s, c, i) => { const d = anel[(i + 1) % anel.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0)) / 2;
-  // Fica com o maior anel e tira o ponto repetido do fechamento
-  function maiorAnel(aneis) {
-    const validos = aneis.map((a) => a.filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]))).filter((a) => a.length >= 3);
-    if (!validos.length) return null;
-    const anel = validos.reduce((m, a) => (areaAnel(a) > areaAnel(m) ? a : m));
-    const [p, u] = [anel[0], anel[anel.length - 1]];
-    return p[0] === u[0] && p[1] === u[1] ? anel.slice(0, -1) : anel;
+  // Polígono multiparte (30/11/2026): o arquivo pode trazer, numa linha só, várias partes e buracos. Fica tudo:
+  // a saída é um anel só (uma parte, sem buraco) ou [[contorno, buraco, ...], ...], o formato que o Leaflet desenha.
+  const areaSinal = (anel) => anel.reduce((s, c, i) => { const d = anel[(i + 1) % anel.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0) / 2;
+  // Tira os pontos inválidos e o ponto repetido do fechamento; anel com menos de 3 pontos não conta
+  function limpar(anel) {
+    const a = (anel || []).filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]));
+    if (a.length > 1) { const [p, u] = [a[0], a[a.length - 1]]; if (p[0] === u[0] && p[1] === u[1]) a.pop(); }
+    return a.length >= 3 ? a : null;
+  }
+  function dentro([x, y], anel) {
+    let c = false;
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+      const [xi, yi] = anel[i]; const [xj, yj] = anel[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  // Pedaços já montados ([[contorno, buraco, ...], ...]) → formato guardado
+  function formato(partes) {
+    const ps = partes.map((p) => p.map(limpar).filter(Boolean)).filter((p) => p.length && p[0]);
+    if (!ps.length) return null;
+    return ps.length === 1 && ps[0].length === 1 ? ps[0][0] : ps;
+  }
+  // Shapefile: os anéis vêm soltos; no sentido horário é contorno, no anti-horário é buraco (fica no contorno que o contém)
+  function partesDoShp(aneis) {
+    const as = aneis.map(limpar).filter(Boolean);
+    const contornos = as.filter((a) => areaSinal(a) <= 0).map((a) => [a]);
+    as.filter((a) => areaSinal(a) > 0).forEach((b) => {
+      const dono = contornos.find((p) => dentro(b[0], p[0]));
+      if (dono) dono.push(b); else contornos.push([b]); // buraco fora de qualquer contorno: vira uma parte
+    });
+    return contornos;
   }
 
   function deShapefile(shp, dbf, prj, shx) {
@@ -7687,23 +7780,29 @@ window.ArquivoGeo = (function () {
     const saida = [];
     formas.forEach((aneis, i) => {
       if (!aneis) return;
-      let anel = maiorAnel(aneis); if (!anel) return;
-      const projetado = anel.some(([x, y]) => Math.abs(x) > 180 || Math.abs(y) > 90);
+      const partes = partesDoShp(aneis); if (!partes.length) return;
+      const projetado = partes.some((p) => p.some((a) => a.some(([x, y]) => Math.abs(x) > 180 || Math.abs(y) > 90)));
       if (projetado && !zona) {
         throw new Error('O arquivo está em coordenadas projetadas (UTM) e a zona não foi identificada. Envie o .prj junto ou exporte em coordenadas geográficas (SIRGAS 2000 ou WGS 84).');
       }
-      anel = projetado ? anel.map(([x, y]) => utmParaLatLng(x, y, Number(zona[1]), sul)) : anel.map(([x, y]) => [y, x]);
-      saida.push({ atributos: linhas[i] || {}, coords: anel });
+      const converter = (a) => (projetado ? a.map(([x, y]) => utmParaLatLng(x, y, Number(zona[1]), sul)) : a.map(([x, y]) => [y, x]));
+      const coords = formato(partes.map((p) => p.map(converter)));
+      if (coords) saida.push({ atributos: linhas[i] || {}, coords });
     });
     return saida;
   }
 
   function deKml(xml) {
     const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    const anel = (el) => { const c = el && el.getElementsByTagName('coordinates')[0];
+      return c ? c.textContent.trim().split(/\s+/).map((t) => { const [lng, lat] = t.split(',').map(Number); return [lat, lng]; }) : null; };
     return [...doc.getElementsByTagName('Placemark')].map((pm) => {
-      const aneis = [...pm.getElementsByTagName('outerBoundaryIs')].map((o) => o.getElementsByTagName('coordinates')[0]).filter(Boolean)
-        .map((c) => c.textContent.trim().split(/\s+/).map((t) => { const [lng, lat] = t.split(',').map(Number); return [lat, lng]; }));
-      const coords = maiorAnel(aneis); if (!coords) return null;
+      // Cada <Polygon> é uma parte (várias em um <MultiGeometry>): contorno em outerBoundaryIs, buracos em innerBoundaryIs
+      const partes = [...pm.getElementsByTagName('Polygon')].map((pg) => [
+        anel(pg.getElementsByTagName('outerBoundaryIs')[0]),
+        ...[...pg.getElementsByTagName('innerBoundaryIs')].map(anel)
+      ].filter(Boolean)).filter((p) => p.length);
+      const coords = formato(partes); if (!coords) return null;
       const atributos = {};
       const nome = [...pm.children].find((c) => c.localName === 'name');
       if (nome) atributos.name = nome.textContent.trim();
@@ -7717,23 +7816,24 @@ window.ArquivoGeo = (function () {
     const feicoes = json.type === 'FeatureCollection' ? json.features : json.type === 'Feature' ? [json] : [{ type: 'Feature', properties: {}, geometry: json }];
     return feicoes.map((f) => {
       const g = f.geometry || {};
-      const aneis = g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map((p) => p[0]) : [];
-      const coords = maiorAnel(aneis.map((a) => a.map(([lng, lat]) => [lat, lng])));
+      const polis = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      const coords = formato(polis.map((p) => p.map((a) => a.map(([lng, lat]) => [lat, lng]))));
       return coords ? { atributos: f.properties || {}, coords } : null;
     }).filter(Boolean);
   }
 
   const ext = (nome) => (nome.split('.').pop() || '').toLowerCase();
 
-  // Arquivos do shapefile que faltam, com a mensagem para quem importa (17/11/2026). lote: vários talhões
-  function conferirShp(tem, lote, noZip) {
-    const faltam = (lote ? ['shx', 'dbf', 'prj'] : []).filter((e) => !tem[e]).map((e) => `.${e}`);
+  // Arquivos do shapefile que faltam, com a mensagem para quem importa (17/11/2026). Desde 30/11/2026 (uma importação só),
+  // .shp, .shx, .dbf e .prj são sempre obrigatórios
+  function conferirShp(tem, noZip) {
+    const faltam = ['shx', 'dbf', 'prj'].filter((e) => !tem[e]).map((e) => `.${e}`);
     if (!faltam.length) return;
     const quais = faltam.length === 1 ? `o arquivo ${faltam[0]}` : `os arquivos ${faltam.slice(0, -1).join(', ') + ' e ' + faltam[faltam.length - 1]}`;
-    throw new Error(`${faltam.length === 1 ? 'Falta' : 'Faltam'} ${quais}${noZip ? ' dentro do .zip' : ''}. Para importar vários talhões, envie o shapefile com .shp, .shx, .dbf e .prj.`);
+    throw new Error(`${faltam.length === 1 ? 'Falta' : 'Faltam'} ${quais}${noZip ? ' dentro do .zip' : ''}. Para importar, envie o shapefile com .shp, .shx, .dbf e .prj.`);
   }
 
-  async function ler(arquivos, { lote = false } = {}) {
+  async function ler(arquivos) {
     const lista = [...arquivos];
     const por = {};
     for (const a of lista) por[ext(a.name)] = a;
@@ -7744,7 +7844,7 @@ window.ArquivoGeo = (function () {
       const shp = achar(z, 'shp');
       if (!shp) throw new Error('O arquivo .zip não tem um shapefile (.shp) dentro.');
       const shx = achar(z, 'shx');
-      conferirShp({ shx, dbf: achar(z, 'dbf'), prj: achar(z, 'prj') }, lote, true);
+      conferirShp({ shx, dbf: achar(z, 'dbf'), prj: achar(z, 'prj') }, true);
       const prj = achar(z, 'prj'); feicoes = deShapefile(shp, achar(z, 'dbf'), prj ? texto(prj) : '', shx);
     } else if (por.kmz) {
       const kml = achar(await lerZip(await por.kmz.arrayBuffer()), 'kml');
@@ -7752,12 +7852,12 @@ window.ArquivoGeo = (function () {
       feicoes = deKml(texto(kml));
     } else if (por.kml) feicoes = deKml(await por.kml.text());
     else if (por.shp) {
-      conferirShp(por, lote, false);
+      conferirShp(por, false);
       feicoes = deShapefile(new Uint8Array(await por.shp.arrayBuffer()), por.dbf ? new Uint8Array(await por.dbf.arrayBuffer()) : null,
         por.prj ? await por.prj.text() : '', por.shx ? new Uint8Array(await por.shx.arrayBuffer()) : null);
     } else throw new Error('Formato não reconhecido. Envie shapefile (.zip ou .shp + .shx + .dbf + .prj), .kml ou .kmz.');
     if (!feicoes.length) throw new Error('Nenhum polígono encontrado no arquivo.');
-    if (feicoes.some((f) => f.coords.some(([lat, lng]) => Math.abs(lat) > 90 || Math.abs(lng) > 180))) {
+    if (feicoes.some((f) => Geo.pontos(f.coords).some(([lat, lng]) => Math.abs(lat) > 90 || Math.abs(lng) > 180))) {
       throw new Error('As coordenadas do arquivo não parecem geográficas. Exporte em SIRGAS 2000 ou WGS 84.');
     }
     return feicoes;
@@ -14153,7 +14253,7 @@ window.Telas.acompanhamentoOperacional = (function () {
       // Visão Geral: o talhão e, embaixo, a operação atual
       const rotulo = visao && l ? `<span class="ao-rotulo" style="color: ${textoSobre(corOperacao(l.nome))}"><strong>${esc(pg.talhao)}</strong><span>${esc(resumir(l.nome))}</span></span>` : esc(pg.talhao);
       L.marker(pg.centro, { interactive: false, keyboard: false, icon: L.divIcon({ className: visao && l ? 'ao-rotulo-mapa' : 'mapa-rotulo', html: rotulo, iconSize: null }) }).addTo(mapa);
-      pontos.push(...pg.coords);
+      pontos.push(...Geo.pontos(pg.coords));
     });
     mapa.fitBounds(L.latLngBounds(pontos), { padding: [12, 12] });
   }
@@ -19174,7 +19274,7 @@ window.Telas.planoOperacoes = (function () {
         L.marker(pg.centro, { interactive: false, keyboard: false,
           icon: L.divIcon({ className: 'mapa-rotulo', html: esc(pg.talhao), iconSize: null }) }).addTo(mapa);
         if (propria) poligono.on('click', () => abrirPainel(pg.talhao));
-        pontos.push(...pg.coords);
+        pontos.push(...Geo.pontos(pg.coords));
         soma += pg.area; sLat += pg.centro[0] * pg.area; sLng += pg.centro[1] * pg.area;
       });
     });
@@ -21357,8 +21457,10 @@ window.Telas.cadastros = (function () {
   // 19/11/2026: na Primavera, só o T01 começa com polígono (arquivos de teste em geometria/)
   const SEM_GEOMETRIA = { 'São José': ['T04', 'T07', 'T10', 'T12'], 'Primavera': ['T02', 'T03', 'T04', 'T05', 'T06'] };
 
+  // 30/11/2026: Talhões abre na Empresa C (primeira fazenda dela em ordem alfabética); Limpar filtros volta para ela
+  const EMPRESA_INICIAL = 'Empresa C';
   const ui = { guia: 'safras', fazenda: null, talhao: null, selecionados: new Set(), filtroGeo: 'todos', listaRecolhida: false, culturasRecolhida: false, opsRecolhida: false, busca: '', buscaPonto: null, semAviso: new Set(), cultura: null /* 24/11/2026: abre na primeira cultura em ordem alfabética (preparar) */, culturaOp: null /* também em Tarefas */, safraCiclo: null, guiaCultura: 'variedades', filtroCiclo: { variedade: 'todos', regiao: 'todos' },
-    filtro: { empresa: '', filial: '', aglomerado: '' } };
+    filtro: { empresa: EMPRESA_INICIAL, filial: '', aglomerado: '' } };
   let conteudo = null; let mapa = null; let camadas = {};
   // Polígono em desenho ou edição: { talhao, modo: 'desenhar' | 'editar', novo, camada }
   let edicao = null;
@@ -21606,7 +21708,7 @@ window.Telas.cadastros = (function () {
             <div class="cad-geo__botoes" id="cad-geo-acoes" role="toolbar" aria-label="Ações do talhão">${barraAcoes()}</div>
           </div>
           <div class="cad-mapa-area">
-            ${ts.length && !Geo.poligonos(f).length && !ui.semAviso.has(f) ? `<div class="cad-mapa-aviso" role="status">${Icones.info}<span class="cad-mapa-aviso__texto">Esta fazenda ainda não tem talhões com polígonos cadastrados. Importe a geometria ou desenhe os talhões no mapa.</span>
+            ${ts.length && !Geo.poligonos(f).length && !ui.semAviso.has(f) ? `<div class="cad-mapa-aviso" role="status">${Icones.info}<span class="cad-mapa-aviso__texto">Nenhum polígono cadastrado. Importe ou desenhe os limites dos talhões no mapa.</span>
               <button class="botao-icone cad-mapa-aviso__fechar" type="button" data-acao="fechar-aviso-mapa" title="Fechar" aria-label="Fechar o aviso">${Icones.fechar}</button></div>` : ''}
             <div id="cad-mapa" class="cad-mapa" aria-label="Mapa dos talhões da fazenda ${esc(f)}"></div>
             <div class="cad-edicao" id="cad-edicao" aria-live="polite"></div>
@@ -21616,12 +21718,17 @@ window.Telas.cadastros = (function () {
   }
 
   // Ações da barra (13/11/2026): só ícones verdes; o nome aparece ao passar o mouse. Desenhar, Editar e Excluir agem
-  // sobre o talhão selecionado (na lista, no mapa ou no filtro Talhão); Limpar seleção tira a seleção
+  // sobre o talhão selecionado (na lista, no mapa ou no filtro Talhão). 30/11/2026: Limpar seleção saiu (clicar no mapa
+  // fora de um polígono limpa); entram Unir polígonos (2 ou mais talhões com polígono) e Dividir polígono (um talhão com
+  // mais de uma parte)
   // Com vários selecionados (Ctrl/Shift, 13/11/2026): Excluir vale para todos os que têm polígono; Desenhar e Editar, só com um
   function barraAcoes() {
     const ts = talhoesDa(); const sel = [...ui.selecionados];
     const t = sel.length === 1 ? ts.find((x) => x.nome === sel[0]) : null;
     const tem = !!(t && temGeo(t.nome)); const livre = !edicao;
+    const soltoEd = !!(edicao && edicao.solto !== undefined); // 30/11/2026: polígono sem talhão em edição pode ser excluído
+    // 30/11/2026: talhão com várias partes ou com buraco ainda não se edita no mapa (só importando de novo)
+    const multi = tem && !Geo.simples(Geo.daFazenda(ui.fazenda)[t.nome]);
     const nome = t ? ` ${esc(t.nome)}` : '';
     const comPoligono = sel.filter((n) => temGeo(n));
     const varios = sel.length > 1;
@@ -21632,10 +21739,11 @@ window.Telas.cadastros = (function () {
       `<button class="botao botao--primario botao--p cad-importar" type="button" data-acao="importar" title="Importar a geometria de um arquivo SHP, KML ou KMZ" ${livre && ts.length ? '' : 'disabled'}>${Icones.importar} Importar geometria</button>`,
       '<span class="cad-geo__divisor" aria-hidden="true"></span>',
       botao('desenhar', Icones.poligono, t && !tem ? `Desenhar o polígono do${nome}` : varios ? 'Desenhar polígono (selecione um talhão só)' : 'Desenhar polígono (selecione um talhão sem geometria)', livre && t && !tem),
-      botao('editar', Icones.lapis, tem ? `Editar o polígono do${nome}` : varios ? 'Editar polígono (selecione um talhão só)' : 'Editar polígono (selecione um talhão com geometria)', livre && tem),
+      botao('editar', Icones.lapis, multi ? `Editar o talhão do polígono do${nome} (o desenho com mais de uma parte não se edita)` : tem ? `Editar o polígono do${nome}` : varios ? 'Editar polígono (selecione um talhão só)' : 'Editar polígono (selecione um talhão com geometria)', livre && tem),
+      botao('unir', Icones.unir, comPoligono.length > 1 ? `Unir os polígonos de ${comPoligono.length} talhões` : 'Unir polígonos (selecione 2 ou mais talhões com geometria)', livre && comPoligono.length > 1),
+      botao('dividir', Icones.dividir, multi ? `Dividir o polígono do${nome} em partes` : 'Dividir polígono (selecione um talhão com mais de uma parte)', livre && multi && Geo.quantasPartes(Geo.daFazenda(ui.fazenda)[t.nome]) > 1),
       botao('excluir', Icones.lixeira, varios && comPoligono.length ? `Excluir o polígono de ${comPoligono.length} ${comPoligono.length === 1 ? 'talhão' : 'talhões'}`
-        : tem ? `Excluir o polígono do${nome}` : 'Excluir polígono (selecione um talhão com geometria)', livre && comPoligono.length > 0, 'cad-icone--perigo'),
-      botao('limpar-selecao', Icones.desmarcar, varios ? `Limpar seleção (${sel.length} talhões)` : 'Limpar seleção', livre && sel.length > 0)
+        : soltoEd ? 'Excluir o polígono sem talhão' : tem ? `Excluir o polígono do${nome}` : 'Excluir polígono (selecione um talhão com geometria)', (livre && comPoligono.length > 0) || soltoEd, 'cad-icone--perigo')
     ].join('');
   }
   function pintarAcoes() {
@@ -21646,16 +21754,24 @@ window.Telas.cadastros = (function () {
   const ESTILO = { color: '#ffffff', weight: 1.5, fillColor: '#1baf7a', fillOpacity: 0.45, opacity: 1 };
   const ESTILO_SELECIONADO = { color: '#ffd400', weight: 3, fillColor: '#1baf7a', fillOpacity: 0.6, opacity: 1 };
   const ESTILO_APAGADO = { fillOpacity: 0.15, opacity: 0.45 };
+  // Polígono sem talhão (30/11/2026): na edição, o talhão "Nenhum talhão" deixa o polígono no mapa, em amarelo (como na
+  // importação), até ser ligado a outro talhão. Guardado por fazenda em DADOS.geometriaSemTalhao[fazenda] = [coords, ...]
+  const ESTILO_SOLTO = { color: '#ffd400', weight: 2.5, fillColor: '#ffd400', fillOpacity: 0.3, opacity: 1, dashArray: '6 4' };
+  const soltos = (f = ui.fazenda) => { DADOS.geometriaSemTalhao = DADOS.geometriaSemTalhao || {}; return (DADOS.geometriaSemTalhao[f] = DADOS.geometriaSemTalhao[f] || []); };
+  let camadasSoltas = [];
   const ESTILO_EDICAO = { color: '#ffd400', weight: 2.5, fillColor: '#ffd400', fillOpacity: 0.25, opacity: 1 };
   const estiloDe = (nome) => (ui.selecionados.has(nome) ? ESTILO_SELECIONADO : ESTILO);
-  const dicaPoligono = (nome, coords) => `<strong>${esc(nome)}</strong> · Área geométrica: ${n1(Geo.areaHa(coords))} ha`;
+  // Polígono multiparte (30/11/2026): talhão com várias partes mostra quantos na dica
+  const partesTxt = (coords) => { const n = Geo.quantasPartes(coords); return n > 1 ? ` · ${n} partes` : ''; };
+  const dicaSolto = (coords) => `<strong>Polígono sem talhão</strong> · Área geométrica: ${n1(Geo.areaHa(coords))} ha${partesTxt(coords)}<br><span class="cad-imp__dica-mapa">Clique para escolher o talhão</span>`;
+  const dicaPoligono = (nome, coords) => `<strong>${esc(nome)}</strong> · Área geométrica: ${n1(Geo.areaHa(coords))} ha${partesTxt(coords)}`;
   // Abaixo deste zoom, os nomes dos talhões somem (aparecem ao passar o mouse), para não se sobreporem
   const ZOOM_ROTULOS = 13;
 
   // O mapa sempre abre enquadrando todos os talhões da fazenda. Ao redesenhar a mesma fazenda (salvar, filtrar), mantém a vista
   function enquadrar(animar) {
     if (!mapa) return;
-    const cs = Object.values(camadas);
+    const cs = [...Object.values(camadas), ...camadasSoltas];
     if (cs.length) { mapa.fitBounds(L.featureGroup(cs).getBounds(), { padding: [32, 32], maxZoom: 17, animate: animar }); return; }
     // Fazenda sem nenhum polígono (18/11/2026): o ERP não tem a coordenada da fazenda; o mapa mostra o Brasil inteiro
     // e o aviso sobre o mapa orienta a buscar a localização ou importar a geometria
@@ -21686,9 +21802,26 @@ window.Telas.cadastros = (function () {
     Geo.poligonos(f).forEach((pg) => {
       camadas[pg.talhao] = L.polygon(pg.coords, { ...estiloDe(pg.talhao) }).addTo(mapa)
         .bindTooltip(dicaPoligono(pg.talhao, pg.coords), { sticky: true, direction: 'top', className: 'mapa-detalhe' })
-        .on('click', (e) => { L.DomEvent.stopPropagation(e); if (!edicao) selecionar(pg.talhao, 'mapa', modoDe(e.originalEvent, true)); });
-      L.marker(pg.centro, { interactive: false, keyboard: false, pmIgnore: true,
-        icon: L.divIcon({ className: 'mapa-rotulo cad-rotulo', html: esc(pg.talhao), iconSize: null }) }).addTo(mapa);
+        .on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          if (!edicao) selecionar(pg.talhao, 'mapa', modoDe(e.originalEvent, true));
+          else if (edicao.talhao === pg.talhao && !edicao.novo) abrirTalhaoDaEdicao({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+        });
+      // 30/11/2026: talhão multiparte tem o nome em cada parte
+      Geo.partes(pg.coords).forEach((pt) => L.marker(Geo.centro([pt]), { interactive: false, keyboard: false, pmIgnore: true,
+        icon: L.divIcon({ className: 'mapa-rotulo cad-rotulo', html: esc(pg.talhao), iconSize: null }) }).addTo(mapa));
+    });
+    camadasSoltas = soltos(f).map((coords, i) => {
+      const c = L.polygon(coords, { ...ESTILO_SOLTO }).addTo(mapa)
+        .bindTooltip(dicaSolto(coords), { sticky: true, direction: 'top', className: 'mapa-detalhe' })
+        .on('click', (e) => {
+          L.DomEvent.stopPropagation(e);
+          if (!edicao) iniciarEdicaoSolto(i);
+          else if (edicao.solto === i) abrirTalhaoDaEdicao({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+        });
+      Geo.partes(coords).forEach((pt) => L.marker(Geo.centro([pt]), { interactive: false, keyboard: false, pmIgnore: true,
+        icon: L.divIcon({ className: 'mapa-rotulo cad-rotulo cad-rotulo--solto', html: 'Sem talhão', iconSize: null }) }).addTo(mapa));
+      return c;
     });
     if (ui.buscaPonto) marcarBusca(ui.buscaPonto);
     // Clicar fora de um polígono limpa a seleção (13/11/2026)
@@ -21870,7 +22003,7 @@ window.Telas.cadastros = (function () {
     if (mapa && mapa.pm) return true;
     Aviso.mostrar('O desenho no mapa precisa de conexão com a internet.'); return false;
   };
-  const cruza = () => !!(edicao && edicao.camada && edicao.camada.pm.hasSelfIntersection && edicao.camada.pm.hasSelfIntersection());
+  const cruza = () => !!(edicao && !edicao.soTalhao && edicao.camada && edicao.camada.pm.hasSelfIntersection && edicao.camada.pm.hasSelfIntersection());
 
   // Apaga os outros talhões para o escolhido ficar em destaque
   function destacar(nome) {
@@ -21917,16 +22050,90 @@ window.Telas.cadastros = (function () {
     if (d && d._removeLastVertex) { d._removeLastVertex(); if (edicao && edicao.ler) edicao.ler(); }
   }
 
+  // 30/11/2026: na edição também se troca o talhão da geometria (campo Talhão na barra embaixo do mapa ou clique no
+  // polígono). Talhão com várias partes ou com buraco: só a troca do talhão, sem mexer no desenho (soTalhao)
   function iniciarEdicao(nome) {
     if (!nome || !podeDesenhar()) return;
     if (edicao && edicao.talhao === nome) return;
     sairDaEdicao();
     const camada = camadas[nome]; if (!camada) return;
-    edicao = { talhao: nome, modo: 'editar', novo: false, camada };
+    const soTalhao = !Geo.simples(Geo.daFazenda(ui.fazenda)[nome]);
+    edicao = { talhao: nome, destino: nome, modo: 'editar', novo: false, camada, soTalhao };
     destacar(nome);
     camada.setStyle(ESTILO_EDICAO); camada.closeTooltip(); camada.unbindTooltip();
     mapa.fitBounds(camada.getBounds(), { padding: [40, 40], maxZoom: 17 });
+    if (soTalhao) { pintarBarra(); return; }
     ligarEdicao(camada);
+  }
+
+  // Clicar no polígono sem talhão abre a edição dele, já com "Nenhum talhão" no campo Talhão
+  function iniciarEdicaoSolto(i) {
+    if (!podeDesenhar()) return;
+    sairDaEdicao();
+    const camada = camadasSoltas[i]; const coords = soltos()[i]; if (!camada || !coords) return;
+    const soTalhao = !Geo.simples(coords);
+    edicao = { talhao: null, solto: i, destino: '', modo: 'editar', novo: false, camada, soTalhao };
+    ui.talhao = null; ui.selecionados.clear(); marcarLinha(null, false);
+    Object.values(camadas).forEach((c) => c.setStyle(ESTILO_APAGADO));
+    mapa.getContainer().classList.add('cad-mapa--editando');
+    camada.setStyle(ESTILO_EDICAO); camada.closeTooltip(); camada.unbindTooltip();
+    mapa.fitBounds(camada.getBounds(), { padding: [40, 40], maxZoom: 17 });
+    pintarAcoes();
+    if (soTalhao) { pintarBarra(); return; }
+    ligarEdicao(camada);
+  }
+
+  // Lista dos talhões da fazenda para trocar o talhão da geometria em edição: a mesma da importação (busca, "Sem
+  // geometria" e área). Abre embaixo do campo Talhão (ancora: elemento) ou no ponto do clique no polígono ({x, y}).
+  // Talhão que já tem geometria pode ser escolhido: ao salvar, a geometria dele é substituída
+  let listaEdicao = null;
+  function fecharListaEdicao() {
+    if (!listaEdicao) return;
+    document.removeEventListener('mousedown', listaEdicao.fora);
+    listaEdicao.painel.remove(); listaEdicao = null;
+    conteudo?.querySelector('#cad-edicao-talhao')?.setAttribute('aria-expanded', 'false');
+  }
+  function abrirTalhaoDaEdicao(ancora) {
+    if (!edicao || edicao.novo) return;
+    if (listaEdicao) { fecharListaEdicao(); if (ancora.getBoundingClientRect) return; }
+    const painel = document.createElement('div');
+    painel.className = 'cad-escolha__painel';
+    painel.innerHTML = `
+      <div class="cad-escolha__busca">${Icones.busca}<input type="text" placeholder="Buscar talhão..." aria-label="Buscar talhão" autocomplete="off"></div>
+      <div class="cad-escolha__lista" role="listbox" aria-label="Talhões do ${ERP}"></div>`;
+    document.body.appendChild(painel);
+    const r = ancora.getBoundingClientRect ? ancora.getBoundingClientRect() : { left: ancora.x, top: ancora.y, bottom: ancora.y, width: 0 };
+    const largura = Math.max(r.width, 300);
+    painel.style.width = `${largura}px`;
+    painel.style.left = `${Math.max(8, Math.min(r.left, innerWidth - largura - 8))}px`;
+    if (innerHeight - r.bottom < 360 && r.top > innerHeight - r.bottom) painel.style.bottom = `${innerHeight - r.top + 4}px`;
+    else painel.style.top = `${r.bottom + 4}px`;
+    const lista = painel.querySelector('.cad-escolha__lista'); const busca = painel.querySelector('input');
+    const pintarLista = () => {
+      const q = Util.normalizar(busca.value).trim();
+      const ts = talhoesDa().filter((t) => !q || Util.normalizar(t.nome).includes(q));
+      // 30/11/2026: sem a opção "Nenhum talhão" (a usuária tirou): a geometria sempre fica com um talhão
+      lista.innerHTML = (ts.length ? `<div class="cad-escolha__grupo" role="presentation"><span>Talhão</span><span>Área</span></div>${ts.map((t) => {
+        const atual = t.nome === edicao.destino;
+        return `<button class="cad-escolha__item ${atual ? 'cad-escolha__item--atual' : ''}" type="button" role="option" data-valor="${esc(t.nome)}" aria-selected="${atual}">
+          <span class="cad-escolha__nome">${esc(t.nome)}${!temGeo(t.nome) ? '<span class="cad-imp__tag">Sem geometria</span>' : ''}</span>
+          <span class="cad-escolha__area">${n1(t.area)} ha</span></button>`;
+      }).join('')}` : `<p class="cad-escolha__vazio">Nada encontrado com "${esc(busca.value.trim())}".</p>`);
+    };
+    pintarLista();
+    lista.querySelector('.cad-escolha__item--atual')?.scrollIntoView({ block: 'nearest' });
+    busca.addEventListener('input', pintarLista);
+    lista.addEventListener('click', (e) => {
+      const b = e.target.closest('.cad-escolha__item'); if (!b || !edicao) return;
+      edicao.destino = b.dataset.valor; fecharListaEdicao(); pintarBarra();
+      conteudo?.querySelector('#cad-edicao-talhao')?.focus();
+    });
+    painel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fecharListaEdicao(); } });
+    const btn = conteudo?.querySelector('#cad-edicao-talhao'); if (btn) btn.setAttribute('aria-expanded', 'true');
+    const fora = (e) => { if (!painel.contains(e.target) && !(btn && btn.contains(e.target))) fecharListaEdicao(); };
+    listaEdicao = { painel, fora };
+    setTimeout(() => document.addEventListener('mousedown', fora), 0);
+    busca.focus();
   }
   // Cantos (bolinha branca): arrastar move, botão direito remove; o que fazem aparece ao passar o mouse.
   // Criar canto como no QGIS (13/11/2026): ao passar o mouse sobre um lado, o lado se destaca e um "+" acompanha o mouse;
@@ -21951,7 +22158,7 @@ window.Telas.cadastros = (function () {
     el.addEventListener('mouseleave', esconderFantasma);
   }
   function aoMoverNaEdicao(e) {
-    if (!edicao || edicao.modo !== 'editar' || !edicao.camada || arrastandoCanto) { esconderFantasma(); return; }
+    if (!edicao || edicao.modo !== 'editar' || edicao.soTalhao || !edicao.camada || arrastandoCanto) { esconderFantasma(); return; }
     const anel = anelDe(edicao.camada);
     const p = mapa.latLngToLayerPoint(e.latlng);
     let melhor = null;
@@ -21989,7 +22196,7 @@ window.Telas.cadastros = (function () {
 
   // Sai do desenho ou da edição sem gravar: o mapa volta ao desenho gravado (o talhão continua selecionado)
   function sairDaEdicao() {
-    esconderFantasma();
+    esconderFantasma(); fecharListaEdicao();
     document.removeEventListener('keydown', escNoDesenho);
     if (!edicao) return;
     const e = edicao; edicao = null;
@@ -21999,12 +22206,16 @@ window.Telas.cadastros = (function () {
     }
     if (e.camada && e.camada.pm) { e.camada.pm.disable(); e.camada.off('pm:markerdrag pm:edit pm:vertexadded pm:vertexremoved'); }
     if (e.novo && e.camada) e.camada.remove();
-    if (!e.novo && e.camada) {
+    if (!e.novo && e.camada && e.solto !== undefined) {
+      const coords = soltos()[e.solto];
+      if (coords) { e.camada.setLatLngs(coords); e.camada.bindTooltip(dicaSolto(coords), { sticky: true, direction: 'top', className: 'mapa-detalhe' }); }
+    } else if (!e.novo && e.camada) {
       const g = Geo.daFazenda(ui.fazenda);
       e.camada.setLatLngs(g[e.talhao]);
       e.camada.bindTooltip(dicaPoligono(e.talhao, g[e.talhao]), { sticky: true, direction: 'top', className: 'mapa-detalhe' });
     }
     Object.entries(camadas).forEach(([t, c]) => c.setStyle(estiloDe(t)));
+    camadasSoltas.forEach((c) => c.setStyle(ESTILO_SOLTO));
     if (mapa) mapa.getContainer().classList.remove('cad-mapa--editando');
     marcarLinha(ui.talhao, false);
     pintarAcoes();
@@ -22013,13 +22224,40 @@ window.Telas.cadastros = (function () {
 
   function salvarEdicao() {
     if (!edicao || !edicao.camada) return;
-    esconderFantasma();
+    esconderFantasma(); fecharListaEdicao();
     if (cruza()) { pintarBarra('As linhas do polígono se cruzam. Ajuste os vértices para salvar.'); return; }
-    const coords = coordsDe(edicao.camada);
-    if (coords.length < 3) { pintarBarra('O polígono precisa de pelo menos 3 vértices.'); return; }
-    const nome = edicao.talhao; const novo = edicao.novo;
-    Geo.daFazenda(ui.fazenda)[nome] = coords;
-    edicao.camada.pm.disable(); edicao = null;
+    const g = Geo.daFazenda(ui.fazenda); const solto = edicao.solto;
+    const original = solto !== undefined ? soltos()[solto] : g[edicao.talhao];
+    const coords = edicao.soTalhao ? original : coordsDe(edicao.camada);
+    if (!edicao.soTalhao && coords.length < 3) { pintarBarra('O polígono precisa de pelo menos 3 vértices.'); return; }
+    const nome = edicao.talhao; const novo = edicao.novo; const destino = edicao.destino ?? nome;
+    if (edicao.camada.pm) edicao.camada.pm.disable(); edicao = null;
+    if (solto !== undefined) { // polígono sem talhão: continua sem talhão ou passa para o talhão escolhido
+      if (destino === '') { soltos()[solto] = coords; salvo('Polígono sem talhão atualizado'); redesenhar(); return; }
+      const substitui = !!g[destino];
+      soltos().splice(solto, 1); g[destino] = coords;
+      ui.selecionados.clear(); ui.selecionados.add(destino); ui.talhao = destino;
+      salvo(`Polígono ligado ao ${destino}`); redesenhar();
+      Aviso.mostrar(`Polígono ligado ao ${esc(destino)}${substitui ? ' (a geometria anterior do ' + esc(destino) + ' foi substituída)' : ''} · ${n1(Geo.areaHa(coords))} ha de área geométrica`);
+      return;
+    }
+    if (destino === '') { // Nenhum talhão: o polígono fica no mapa sem talhão, para ser ligado a outro talhão depois
+      delete g[nome]; soltos().push(coords);
+      ui.selecionados.clear(); ui.talhao = null;
+      salvo(`Polígono do ${nome} ficou sem talhão`); redesenhar();
+      Aviso.mostrar(`O polígono do ${esc(nome)} ficou sem talhão. Clique nele no mapa para ligar a outro talhão.`);
+      return;
+    }
+    if (destino !== nome) {
+      // 30/11/2026: a geometria passa para o outro talhão; se ele já tinha geometria, ela é substituída
+      const substitui = !!g[destino];
+      delete g[nome]; g[destino] = coords;
+      ui.selecionados.clear(); ui.selecionados.add(destino); ui.talhao = destino;
+      salvo(`Geometria passou do ${nome} para o ${destino}`); redesenhar();
+      Aviso.mostrar(`Geometria do ${esc(nome)} passou para o ${esc(destino)}${substitui ? ' (a geometria anterior do ' + esc(destino) + ' foi substituída)' : ''} · ${n1(Geo.areaHa(coords))} ha de área geométrica`);
+      return;
+    }
+    g[nome] = coords;
     salvo(novo ? `Polígono de ${nome} salvo` : `Polígono de ${nome} atualizado`); redesenhar();
     Aviso.mostrar(`${novo ? 'Polígono salvo' : 'Polígono atualizado'}: ${esc(nome)} · ${n1(Geo.areaHa(coords))} ha de área geométrica`);
   }
@@ -22028,6 +22266,14 @@ window.Telas.cadastros = (function () {
   // Talhão selecionado sem polígono é ignorado. Confirmação e Desfazer valem para todos de uma vez
   function excluirPoligono() {
     if (edicao && edicao.novo) return;
+    if (edicao && edicao.solto !== undefined) {
+      const i = edicao.solto;
+      Modal.confirmar({ titulo: 'Excluir o polígono sem talhão?', botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir', classe: 'perigo', acao: () => {
+        if (edicao && edicao.camada && edicao.camada.pm) edicao.camada.pm.disable();
+        edicao = null; soltos().splice(i, 1); salvo('Polígono sem talhão excluído'); redesenhar();
+      } }] });
+      return;
+    }
     const f = ui.fazenda; const g = Geo.daFazenda(f);
     const nomes = (edicao ? [edicao.talhao] : [...ui.selecionados]).filter((n) => g[n]);
     if (!nomes.length) return;
@@ -22046,11 +22292,110 @@ window.Telas.cadastros = (function () {
     });
   }
 
+  // Unir polígonos (30/11/2026): os polígonos dos talhões selecionados viram as partes de um talhão só, escolhido pela
+  // pessoa entre eles; os demais ficam sem geometria. As divisas entre as partes ficam (sem fundir os contornos)
+  function unirPoligonos() {
+    const f = ui.fazenda; const g = Geo.daFazenda(f);
+    const nomes = talhoesDa().map((t) => t.nome).filter((n) => ui.selecionados.has(n) && g[n]);
+    if (nomes.length < 2) return;
+    let alvo = ui.talhao && nomes.includes(ui.talhao) ? ui.talhao : nomes[0];
+    const modal = Modal.abrir(`
+      <div class="modal__corpo">
+        <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
+        <h2 class="modal__titulo" id="modal-titulo">Unir polígonos</h2>
+        <p class="modal__subtitulo">Escolha o talhão que fica com os polígonos unidos. Os demais talhões ficam sem geometria.</p>
+        <div class="cad-unir" role="radiogroup" aria-label="Talhão que fica com os polígonos unidos">
+          <div class="cad-unir__cab" aria-hidden="true"><span>Talhão</span><span>Área geométrica</span></div>
+          ${nomes.map((n) => `<label class="cad-unir__linha"><input type="radio" name="cad-unir" value="${esc(n)}" ${n === alvo ? 'checked' : ''}>
+            <strong>${esc(n)}</strong><span class="cad-unir__ha">${n1(Geo.areaHa(g[n]))} ha${partesTxt(g[n])}</span></label>`).join('')}
+        </div>
+        <p class="cad-unir__total">Total unido: <strong>${n1(nomes.reduce((s, n) => s + Geo.areaHa(g[n]), 0))} ha</strong> · ${nomes.reduce((s, n) => s + Geo.quantasPartes(g[n]), 0)} partes</p>
+      </div>
+      <div class="modal__rodape">
+        <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao--primario" type="button" id="unir-confirmar">Unir</button>
+      </div>`, { classe: 'modal--cad-unir' });
+    const raiz = modal.elemento;
+    raiz.querySelectorAll('input[name="cad-unir"]').forEach((r) => r.addEventListener('change', () => { alvo = r.value; }));
+    raiz.querySelector('#unir-confirmar').addEventListener('click', () => {
+      const partes = nomes.flatMap((n) => Geo.partes(g[n]));
+      nomes.forEach((n) => delete g[n]);
+      g[alvo] = partes;
+      ui.selecionados.clear(); ui.selecionados.add(alvo); ui.talhao = alvo;
+      modal.fechar(); salvo(`Polígonos unidos no ${alvo}`); redesenhar();
+      Aviso.mostrar(`Polígonos unidos no ${esc(alvo)} · ${partes.length} partes · ${n1(Geo.areaHa(partes))} ha de área geométrica`);
+    });
+  }
+
+  // Dividir polígono (30/11/2026): só no talhão selecionado com mais de uma parte. Cada parte aparece numerada no mapa e
+  // na lista, e a pessoa escolhe o talhão de cada uma (todas começam no talhão de origem). As partes que ficam no mesmo
+  // talhão continuam juntas; o talhão de destino que já tem geometria fica só com as partes recebidas
+  function dividirPoligono() {
+    const f = ui.fazenda; const g = Geo.daFazenda(f);
+    const origem = ui.selecionados.size === 1 ? [...ui.selecionados][0] : null;
+    if (!origem || !g[origem] || Geo.quantasPartes(g[origem]) < 2) return;
+    const partes = Geo.partes(g[origem]); const destino = partes.map(() => origem);
+    const ts = talhoesDa();
+    const opcoes = (i) => ts.map((t) => `<option value="${esc(t.nome)}" ${t.nome === destino[i] ? 'selected' : ''}>${esc(t.nome)}${t.nome !== origem && g[t.nome] ? ' · substitui a geometria' : t.nome !== origem ? ' · sem geometria' : ''}</option>`).join('');
+    const modal = Modal.abrir(`
+      <div class="modal__corpo">
+        <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
+        <h2 class="modal__titulo" id="modal-titulo">Dividir polígono · ${esc(origem)}</h2>
+        <p class="modal__subtitulo">Escolha o talhão de cada parte. As partes que ficam no mesmo talhão continuam unidas.</p>
+        <div class="cad-dividir">
+          <table class="tabela cad-dividir__tabela">
+            <thead><tr><th>Parte</th><th class="tabela__numero">Área (ha)</th><th>Talhão</th></tr></thead>
+            <tbody>${partes.map((pt, i) => `<tr><td><span class="cad-dividir__num">${i + 1}</span></td>
+              <td class="tabela__numero">${n1(Geo.areaHa([pt]))}</td>
+              <td><select class="campo__controle" data-i="${i}" aria-label="Talhão da parte ${i + 1}">${opcoes(i)}</select></td></tr>`).join('')}</tbody>
+          </table>
+          <div id="dividir-mapa" class="cad-mapa cad-dividir__mapa"></div>
+        </div>
+      </div>
+      <div class="modal__rodape">
+        <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao--primario" type="button" id="dividir-confirmar" disabled title="Escolha outro talhão para pelo menos uma parte">Dividir</button>
+      </div>`, { classe: 'modal--cad-largo modal--cad-dividir' });
+    const raiz = modal.elemento; const botao = raiz.querySelector('#dividir-confirmar');
+    let mapaDiv = null; let camadas = [];
+    const pintarMapa = () => camadas.forEach((c, i) => c.setStyle(destino[i] === origem
+      ? { color: '#ffffff', weight: 2, fillColor: '#1baf7a', fillOpacity: 0.5 }
+      : { color: '#ffd400', weight: 2.5, fillColor: '#ffd400', fillOpacity: 0.35 }));
+    raiz.querySelectorAll('select[data-i]').forEach((sel) => sel.addEventListener('change', () => {
+      destino[Number(sel.dataset.i)] = sel.value;
+      const muda = destino.some((d) => d !== origem);
+      botao.disabled = !muda; botao.title = muda ? '' : 'Escolha outro talhão para pelo menos uma parte';
+      pintarMapa();
+    }));
+    if (window.L) {
+      mapaDiv = L.map(raiz.querySelector('#dividir-mapa'), { zoomControl: true });
+      L.tileLayer(SATELITE, { maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagens © Esri, Maxar, Earthstar Geographics' }).addTo(mapaDiv);
+      camadas = partes.map((pt, i) => {
+        const c = L.polygon(pt, {}).addTo(mapaDiv).bindTooltip(() => `Parte ${i + 1} · ${n1(Geo.areaHa([pt]))} ha → ${destino[i] === '' ? 'Nenhum talhão' : esc(destino[i])}`, { sticky: true, className: 'mapa-detalhe' });
+        L.marker(Geo.centro([pt]), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'cad-dividir__rotulo', html: String(i + 1), iconSize: null }) }).addTo(mapaDiv);
+        return c;
+      });
+      pintarMapa();
+      setTimeout(() => { mapaDiv.invalidateSize(); mapaDiv.fitBounds(L.latLngBounds(Geo.pontos(g[origem])), { padding: [24, 24] }); }, 0);
+    } else raiz.querySelector('#dividir-mapa').innerHTML = `<p class="mapa__sem">${Icones.info} Mapa indisponível: sem conexão com a internet.</p>`;
+    botao.addEventListener('click', () => {
+      const porTalhao = new Map(); const semTalhao = [];
+      partes.forEach((pt, i) => { if (destino[i] === '') semTalhao.push(pt); else porTalhao.set(destino[i], [...(porTalhao.get(destino[i]) || []), pt]); });
+      if (!porTalhao.has(origem)) delete g[origem];
+      semTalhao.forEach((pt) => soltos().push(pt.length === 1 ? pt[0] : [pt]));
+      porTalhao.forEach((ps, n) => { g[n] = ps.length === 1 && ps[0].length === 1 ? ps[0][0] : ps; });
+      ui.selecionados.clear(); porTalhao.forEach((_, n) => ui.selecionados.add(n)); ui.talhao = origem;
+      if (mapaDiv) mapaDiv.remove();
+      const n = porTalhao.size; const k = semTalhao.length;
+      modal.fechar(); salvo(`Polígono do ${origem} dividido`); redesenhar();
+      Aviso.mostrar(`Polígono do ${esc(origem)} dividido${n ? ` em ${n} ${n === 1 ? 'talhão' : 'talhões'}` : ''}${k ? `${n ? ' e' : ''} ${k} ${k === 1 ? 'parte sem talhão' : 'partes sem talhão'}` : ''}`);
+    });
+  }
+
   // Barra embaixo do mapa, só durante o desenho ou a edição: o que está sendo feito, a área ao vivo e os botões
   function pintarBarra(erro = '') {
     const el = conteudo && conteudo.querySelector('#cad-edicao'); if (!el) return;
     if (!edicao) { el.className = 'cad-edicao'; el.innerHTML = ''; return; }
-    const t = talhaoDe(edicao.talhao) || { nome: edicao.talhao, area: 0 };
     const seCruza = edicao.modo === 'editar' && cruza();
     const aviso = erro || (seCruza ? 'As linhas do polígono se cruzam. Ajuste os vértices para salvar.' : '');
     el.className = 'cad-edicao cad-edicao--ativa';
@@ -22062,9 +22407,16 @@ window.Telas.cadastros = (function () {
       return;
     }
     // Edição (18/11/2026): só "Editando T04", sem as áreas e sem Excluir polígono (excluir fica no ícone da barra)
+    // 30/11/2026 (layout da usuária): uma linha só, fundo branco. "Editando polígono" · Talhão (vazio: "Selecionar talhão")
+    // · Cancelar e Salvar. Sem orientação embaixo: o campo já diz o que fazer; o amarelo fica só no polígono do mapa
+    const destino = edicao.destino ?? edicao.talhao;
     el.innerHTML = `<div class="cad-edicao__info">
-           <p class="cad-edicao__titulo">${Icones.lapis}<strong>Editando ${esc(t.nome)}</strong></p>
-           ${aviso ? `<p class="cad-erro" role="alert">${aviso}</p>` : ''}
+           <p class="cad-edicao__titulo">${Icones.lapis}<strong>Editando polígono</strong>
+             <span class="cad-edicao__divisor" aria-hidden="true"></span>
+             <span class="cad-edicao__talhao"><span id="cad-edicao-talhao-rotulo">Talhão</span>
+               <button class="cad-escolha ${destino === '' ? 'cad-escolha--vazio' : ''}" type="button" id="cad-edicao-talhao" data-acao="edicao-talhao" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cad-edicao-talhao-rotulo cad-edicao-talhao">
+                 <span>${destino === '' ? 'Selecionar talhão' : esc(destino)}</span>${Icones.abaixo}</button></span>
+             ${aviso ? `<span class="cad-erro" role="alert">${aviso}</span>` : ''}</p>
          </div>
          <div class="cad-edicao__acoes">
            <button class="botao botao--secundario botao--p" type="button" data-acao="edicao-cancelar">Cancelar</button>
@@ -22110,20 +22462,17 @@ window.Telas.cadastros = (function () {
   // ----- Importar geometria: arquivo → conferência (mapa + correspondência com o ERP Compass) → importar -----
   // Só recebe desenho o talhão que já existe no cadastro (vem do ERP). Talhão que não está no cadastro não é criado aqui.
   // Desde 12/11/2026, o arquivo também substitui o polígono de um talhão que já tem (desde 13/11/2026, já vem marcado).
-  // 16/11/2026: a janela abre com duas abas, **Um talhão** (escolhe o talhão, importa o polígono dele e confere no mapa) e
-  // **Vários talhões** (a importação em lote de antes, com a correspondência). Sempre abre em Um talhão, já com o talhão
-  // selecionado (sem seleção, o primeiro sem geometria). Pequena na escolha do arquivo; do tamanho da janela na conferência
+  // 30/11/2026: uma importação só (antes, abas Um talhão e Vários talhões): o arquivo vai sempre para a conferência, com a
+  // correspondência entre os talhões e os polígonos do arquivo. Com um talhão selecionado e o arquivo com uma linha só,
+  // essa linha já vem ligada ao talhão selecionado. Pequena na escolha do arquivo; do tamanho da janela na conferência
   function modalImportar() {
     const f = ui.fazenda; let feicoes = null; let coluna = ''; let mapaImp = null;
-    let modo = 'um'; // 16/11/2026: a janela sempre abre em Um talhão
-    const ts0 = DADOS.talhoes[f] || [];
-    let alvoUm = ui.selecionados.size === 1 ? [...ui.selecionados][0]
-      : ((ts0.find((t) => !Geo.daFazenda(f)[t.nome]) || ts0[0] || {}).nome || '');
+    const alvoUm = ui.selecionados.size === 1 ? [...ui.selecionados][0] : '';
     const modal = Modal.abrir(`
       <div class="modal__corpo">
         <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
-        <h2 class="modal__titulo" id="modal-titulo">Importar geometria · ${esc(f)}</h2>
-        <p class="modal__subtitulo" id="imp-sub">Escolha como deseja importar as geometrias.</p>
+        <h2 class="modal__titulo" id="modal-titulo">Importar geometria</h2>
+        <p class="modal__subtitulo" id="imp-sub">Fazenda: ${esc(f)}</p>
         <div id="imp-corpo"></div>
         <p class="cad-erro" role="alert"></p>
       </div>
@@ -22132,12 +22481,12 @@ window.Telas.cadastros = (function () {
         <label class="botao botao--secundario cad-imp__trocar-rodape" id="imp-trocar" tabindex="0" hidden>${Icones.importar} Trocar arquivo
           <input type="file" multiple accept=".zip,.shp,.shx,.dbf,.prj,.kml,.kmz" hidden></label>
         <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
-        <button class="botao botao--primario" type="button" id="imp-confirmar" disabled>Importar</button>
+        <button class="botao botao--primario" type="button" id="imp-confirmar" disabled hidden>Importar</button>
       </div>`, { classe: 'modal--cad-largo modal--cad-imp' });
     const raiz = modal.elemento; const corpo = raiz.querySelector('#imp-corpo'); const erro = raiz.querySelector('.cad-erro');
     const botao = raiz.querySelector('#imp-confirmar'); const sub = raiz.querySelector('#imp-sub');
     const avisoSubstitui = raiz.querySelector('#imp-substitui');
-    // Trocar arquivo (19/11/2026, Um talhão e Vários talhões): fica no rodapé, à esquerda de Cancelar, e abre de novo a
+    // Trocar arquivo (19/11/2026): fica no rodapé, à esquerda de Cancelar, e abre de novo a
     // escolha do arquivo (como "clique para escolher"); se o novo arquivo não servir, a prévia atual continua, com o erro embaixo
     const trocarRodape = raiz.querySelector('#imp-trocar');
     trocarRodape.querySelector('input').addEventListener('change', (e) => { receber(e.target.files); e.target.value = ''; });
@@ -22160,34 +22509,24 @@ window.Telas.cadastros = (function () {
       new Enquadrar().addTo(m);
     }
 
+    // Escolha do arquivo (30/11/2026, layout da usuária): "Fazenda: X" embaixo do título; quadro com o ícone, "Arraste os
+    // arquivos aqui", "ou selecione no computador" e o botão verde Selecionar arquivos; embaixo, os formatos aceitos (num
+    // lugar só). No rodapé, só Cancelar: escolher ou soltar o arquivo já abre a conferência
     function passoArquivo() {
       avisoSubstitui.hidden = true; trocarRodape.hidden = true;
-      const ts = DADOS.talhoes[f] || [];
       corpo.innerHTML = `
-        <div class="cad-modo" role="tablist" aria-label="Como importar">
-          <button class="cad-modo__opcao ${modo === 'um' ? 'cad-modo__opcao--ativa' : ''}" type="button" role="tab" aria-selected="${modo === 'um'}" data-modo="um">Um talhão</button>
-          <button class="cad-modo__opcao ${modo === 'varios' ? 'cad-modo__opcao--ativa' : ''}" type="button" role="tab" aria-selected="${modo === 'varios'}" data-modo="varios">Vários talhões</button>
+        <div class="cad-arq" id="imp-soltar">
+          <span class="cad-arq__icone">${Icones.arquivo}</span>
+          <div class="cad-arq__texto"><span class="cad-arq__titulo">Arraste os arquivos aqui</span><span>ou selecione no computador</span></div>
+          <label class="botao botao--primario cad-arq__botao" tabindex="0">Selecionar arquivos
+            <input type="file" multiple accept=".zip,.shp,.shx,.dbf,.prj,.kml,.kmz" hidden></label>
         </div>
-        ${modo === 'um' ? `<div class="campo cad-imp__talhao"><label class="campo__rotulo" for="imp-talhao">Talhão</label>
-            <select class="campo__controle" id="imp-talhao">${ts.map((t) => `<option value="${esc(t.nome)}" ${t.nome === alvoUm ? 'selected' : ''}>${esc(t.nome)}: ${n1(t.area)} ha${Geo.daFazenda(f)[t.nome] ? '' : ' · sem geometria'}</option>`).join('')}</select></div>`
-          : `<p class="cad-imp__explica">As geometrias serão associadas aos talhões da Fazenda ${esc(f)} após conferência.</p>`}
-        <label class="cad-soltar" id="imp-soltar">
-          ${Icones.importar}
-          <strong>Arraste o arquivo aqui ou clique para escolher</strong>
-          <span>Formatos aceitos: Shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ.</span>
-          <input type="file" multiple accept=".zip,.shp,.shx,.dbf,.prj,.kml,.kmz">
-        </label>`;
-      corpo.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => {
-        if (modo === b.dataset.modo) return;
-        modo = b.dataset.modo; erro.textContent = ''; passoArquivo();
-        corpo.querySelector(`[data-modo="${modo}"]`).focus();
-      }));
-      const selT = corpo.querySelector('#imp-talhao');
-      if (selT) selT.addEventListener('change', () => { alvoUm = selT.value; });
-      const soltar = corpo.querySelector('#imp-soltar');
-      soltar.querySelector('input').addEventListener('change', (e) => receber(e.target.files));
-      ['dragenter', 'dragover'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.add('cad-soltar--sobre'); }));
-      ['dragleave', 'drop'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.remove('cad-soltar--sobre'); }));
+        <div class="cad-arq__formatos"><span>Formatos aceitos</span><p>Shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ.</p></div>`;
+      const soltar = corpo.querySelector('#imp-soltar'); const entrada = soltar.querySelector('input');
+      entrada.addEventListener('change', (e) => { receber(e.target.files); e.target.value = ''; });
+      soltar.querySelector('.cad-arq__botao').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); entrada.click(); } });
+      ['dragenter', 'dragover'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.add('cad-arq--sobre'); }));
+      ['dragleave', 'drop'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.remove('cad-arq--sobre'); }));
       soltar.addEventListener('drop', (e) => receber(e.dataTransfer.files));
     }
 
@@ -22195,95 +22534,30 @@ window.Telas.cadastros = (function () {
       erro.textContent = '';
       if (!arquivos || !arquivos.length) return;
       try {
-        feicoes = await ArquivoGeo.ler(arquivos, { lote: modo === 'varios' }); // lote: .shp, .shx, .dbf e .prj obrigatórios
+        feicoes = await ArquivoGeo.ler(arquivos); // shapefile: .shp, .shx, .dbf e .prj obrigatórios
       } catch (e) { erro.textContent = e.message || 'Não foi possível ler o arquivo.'; return; }
       const colunas = [...new Set(feicoes.flatMap((x) => Object.keys(x.atributos)))];
       coluna = ['talh', 'nome', 'name', 'gleba', 'field', 'descr'].map((p) => colunas.find((c) => c.toLowerCase().includes(p))).find(Boolean) || colunas[0] || '';
       feicoes.forEach((x) => { x.area = Geo.areaHa(x.coords); x.alvo = ''; });
       feicoes.forEach((x, i) => ligarPeloNome(x, i));
-      // Um talhão (16/11/2026): o arquivo precisa ter um polígono só; com mais, avisa e fica na escolha do arquivo
-      if (modo === 'um' && feicoes.length !== 1) {
-        const n = feicoes.length;
-        const entrada = corpo.querySelector('#imp-soltar input');
-        if (entrada) { feicoes = null; entrada.value = ''; } else feicoes = [escolhidoUm]; // na prévia, mantém o arquivo atual
-        erro.textContent = `O arquivo tem ${n} polígonos. Para importar um talhão, use um arquivo com um polígono só. Para vários talhões, use a aba Vários talhões.`;
-        return;
-      }
-      // trocar o arquivo pelo rodapé refaz a prévia ou a conferência
+      // Talhão selecionado e arquivo com uma linha só (30/11/2026): a linha já vem ligada ao talhão selecionado
+      if (feicoes.length === 1 && alvoUm) { feicoes[0].alvo = alvoUm; feicoes[0].incluir = true; }
+      // trocar o arquivo pelo rodapé refaz a conferência
       fecharEscolha(); camadasImp = [];
       if (mapaImp) { mapaImp.remove(); mapaImp = null; }
       caixa.classList.add('modal--tela'); // a conferência ocupa a janela (13/11/2026)
-      trocarRodape.hidden = false; // 19/11/2026: nas duas abas, no rodapé
-      if (modo === 'um') passoUm();
-      else {
-        sub.textContent = `Cada talhão do ${ERP} recebe um polígono do arquivo. Confira a correspondência antes de importar.`;
-        caixa.classList.add('modal--imp-lote'); // 17/11/2026: cabeçalho enxuto, como em Um talhão, para o mapa ganhar espaço
-        passoConferir(colunas);
-      }
+      raiz.querySelector('#modal-titulo').textContent = `Importar geometria · ${f}`;
+      botao.hidden = false;
+      trocarRodape.hidden = false; // 19/11/2026: no rodapé
+      sub.textContent = `Cada talhão do ${ERP} recebe um ou mais polígonos do arquivo. Confira a correspondência antes de importar.`;
+      caixa.classList.add('modal--imp-lote'); // 17/11/2026: cabeçalho enxuto, para o mapa ganhar espaço
+      passoConferir(colunas);
     }
 
-    // Um talhão (16/11/2026): o arquivo tem um polígono só, que vai para o talhão escolhido. A conferência mostra no mapa
-    // o polígono do arquivo em verde e os talhões já cadastrados em cinza, com legenda, e as áreas em cima. Dá para trocar
-    // o talhão antes de importar
-    let escolhidoUm = null;
-    function passoUm() {
-      sub.textContent = 'Confira o polígono no mapa antes de importar.';
-      caixa.classList.add('modal--imp-um'); // cabeçalho enxuto, mais espaço para o mapa (16/11/2026)
-      const ts = talhoesFaz();
-      escolhidoUm = feicoes[0];
-      corpo.innerHTML = `
-        <div class="cad-imp__um">
-          <div class="campo cad-imp__talhao"><label class="campo__rotulo" for="imp-talhao">Talhão</label>
-            <select class="campo__controle" id="imp-talhao">${ts.map((t) => `<option value="${esc(t.nome)}" ${t.nome === alvoUm ? 'selected' : ''}>${esc(t.nome)}: ${n1(t.area)} ha${temPoligono(t.nome) ? '' : ' · sem geometria'}</option>`).join('')}</select></div>
-          <dl class="cad-imp__numeros" id="imp-numeros"></dl>
-        </div>
-        <div id="imp-mapa" class="cad-mapa cad-mapa--p cad-imp__mapa-um"></div>
-        <p class="cad-imp__legenda"><span><i class="cad-imp__cor cad-imp__cor--cadastrado"></i>Talhão cadastrado</span><span><i class="cad-imp__cor cad-imp__cor--importado"></i>Talhão importado</span></p>`;
-      const numeros = corpo.querySelector('#imp-numeros');
-      const selT = corpo.querySelector('#imp-talhao');
-      let rotuloNovo = null;
-      function pintarUm() {
-        const t = ts.find((tt) => tt.nome === alvoUm) || {}; const tem = temPoligono(alvoUm);
-        const atual = Geo.daFazenda(f)[alvoUm];
-        numeros.innerHTML = `
-          <div><dt>Área cadastrada</dt><dd>${n1(t.area || 0)} ha</dd></div>
-          <div><dt>Polígono atual</dt><dd>${tem ? `${n1(Geo.areaHa(atual))} ha` : '<span class="cad-imp__tag">Sem geometria</span>'}</dd></div>
-          <div><dt>Polígono do arquivo</dt><dd>${n1(escolhidoUm.area)} ha <small>${esc(escolhidoUm.nome)}</small></dd></div>`;
-        botao.disabled = !alvoUm;
-        // 19/11/2026: o botão é sempre "Importar"; se o talhão já tem polígono, aviso amarelo à esquerda no rodapé
-        botao.textContent = 'Importar';
-        avisoSubstitui.hidden = !tem;
-        if (!mapaImp) return;
-        const el = rotuloNovo && rotuloNovo.getElement(); if (el) el.textContent = alvoUm;
-      }
-      if (window.L) {
-        mapaImp = L.map(corpo.querySelector('#imp-mapa'), { zoomControl: true });
-        L.tileLayer(SATELITE, { maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagens © Esri, Maxar, Earthstar Geographics' }).addTo(mapaImp);
-        // 16/11/2026: talhões já cadastrados em cinza (borda e preenchimento) com o nome em preto; o importado em verde
-        Geo.poligonos(f).forEach((pg) => {
-          L.polygon(pg.coords, { color: '#e3e6e8', weight: 1.5, fillColor: '#9ca3a8', fillOpacity: 0.6, interactive: false }).addTo(mapaImp);
-          L.marker(pg.centro, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'cad-imp__rotulo cad-imp__rotulo--cadastrado', html: esc(pg.talhao), iconSize: null }) }).addTo(mapaImp);
-        });
-        L.polygon(escolhidoUm.coords, { color: '#ffffff', weight: 2, fillColor: '#1baf7a', fillOpacity: 0.7, interactive: false }).addTo(mapaImp);
-        rotuloNovo = L.marker(Geo.centro(escolhidoUm.coords), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'cad-imp__rotulo cad-imp__rotulo--ok', html: '', iconSize: null }) }).addTo(mapaImp);
-        const enquadrar = () => {
-          const atual = Geo.daFazenda(f)[alvoUm];
-          const pts = [...escolhidoUm.coords, ...(atual || [])];
-          mapaImp.fitBounds(L.latLngBounds(pts), { padding: [32, 32], maxZoom: 17 });
-        };
-        botaoEnquadrar(mapaImp, 'Enquadrar o polígono do arquivo', enquadrar); // 19/11/2026: como em Vários talhões
-        enquadrar(); pintarUm(); // o rótulo só existe depois que o mapa tem enquadramento
-        selT.addEventListener('change', () => { alvoUm = selT.value; pintarUm(); enquadrar(); });
-        const aoRedimensionar = () => { if (mapaImp && corpo.isConnected) mapaImp.invalidateSize(); else window.removeEventListener('resize', aoRedimensionar); };
-        window.addEventListener('resize', aoRedimensionar);
-      } else {
-        corpo.querySelector('#imp-mapa').innerHTML = `<p class="mapa__sem">${Icones.info} Mapa indisponível: sem conexão com a internet.</p>`;
-        selT.addEventListener('change', () => { alvoUm = selT.value; pintarUm(); });
-        pintarUm();
-      }
-    }
     // Correspondência com o ERP Compass (13/11/2026): cada polígono do arquivo é ligado a um talhão do cadastro. Nome igual
     // (sem diferença de maiúsculas e acentos) já vem ligado; nome diferente fica em "Selecionar talhão" para a pessoa escolher.
+    // 30/11/2026: N polígonos para 1 talhão. Os polígonos com o mesmo nome vão juntos para o talhão desse nome, e a pessoa
+    // pode ligar mais polígonos (de nomes diferentes) ao mesmo talhão; ao importar, cada polígono vira uma parte do talhão.
     // 13/11/2026: toda linha ligada a um talhão já vem marcada, inclusive a que substitui um polígono que já existe (a linha
     // avisa "Substitui o polígono atual"); quem não quiser trocar, desmarca. Antes (12/11/2026), a que substituía vinha desmarcada.
     let escolhaAberta = null;
@@ -22298,7 +22572,7 @@ window.Telas.cadastros = (function () {
     const temPoligono = (nome) => !!Geo.daFazenda(f)[nome];
     function ligarPeloNome(x, i) {
       x.nome = nomeDa(x, i);
-      const t = talhoesFaz().find((tt) => igual(tt.nome, x.nome) && !feicoes.slice(0, i).some((o) => o.alvo === tt.nome));
+      const t = talhoesFaz().find((tt) => igual(tt.nome, x.nome));
       x.alvo = t ? t.nome : '';
       x.incluir = !!t;
     }
@@ -22329,18 +22603,20 @@ window.Telas.cadastros = (function () {
         </div>`; // 17/11/2026: sem a dica embaixo, sem o "N selecionados" e sem o aviso dos polígonos sem talhão
       const linhas = corpo.querySelector('#imp-linhas'); const todos = corpo.querySelector('#imp-todos');
       const lado = corpo.querySelector('.cad-imp__lado'); const box = corpo.querySelector('.cad-imp__tabela');
-      const doTalhao = (nome) => feicoes.find((x) => x.alvo === nome);
+      // Polígonos do arquivo ligados ao talhão (30/11/2026: podem ser vários)
+      const doTalhao = (nome) => feicoes.filter((x) => x.alvo === nome);
       const pintar = () => {
         linhas.innerHTML = talhoesFaz().map((t, k) => {
-          const x = doTalhao(t.nome); const tem = temPoligono(t.nome);
+          const xs = doTalhao(t.nome); const tem = temPoligono(t.nome); const ha = xs.reduce((s, x) => s + x.area, 0);
+          const nomes = xs.map((x) => x.nome).join(', '); // mais de um polígono: os nomes em lista
           return `<tr>
-            <td class="tabela__marcar"><input type="checkbox" data-k="${k}" ${x && x.incluir ? 'checked' : ''} ${x ? '' : 'disabled'}
-                 aria-label="Importar o polígono do ${esc(t.nome)}" title="${x ? '' : 'Escolha o polígono do arquivo para poder importar'}"></td>
-            <td><strong>${esc(t.nome)}</strong>${!tem ? '<span class="cad-imp__tag">Sem geometria</span>' : x ? '<span class="cad-imp__tag cad-imp__tag--troca" title="O polígono atual deste talhão é substituído pelo do arquivo">Substitui</span>' : ''}</td>
+            <td class="tabela__marcar"><input type="checkbox" data-k="${k}" ${xs.length && xs.every((x) => x.incluir) ? 'checked' : ''} ${xs.length ? '' : 'disabled'}
+                 aria-label="Importar a geometria do ${esc(t.nome)}" title="${xs.length ? '' : 'Escolha o polígono do arquivo para poder importar'}"></td>
+            <td><strong>${esc(t.nome)}</strong>${!tem ? '<span class="cad-imp__tag">Sem geometria</span>' : xs.length ? '<span class="cad-imp__tag cad-imp__tag--troca" title="O polígono atual deste talhão é substituído pelo do arquivo">Substitui</span>' : ''}</td>
             <td class="tabela__numero">${n1(t.area)}</td>
-            <td><button class="cad-escolha ${x ? '' : 'cad-escolha--vazio'}" type="button" data-k="${k}" aria-haspopup="listbox" aria-expanded="false"
-                  aria-label="Polígono do arquivo para o ${esc(t.nome)}: ${x ? esc(x.nome) : 'nenhum'}">
-                  <span>${x ? `${esc(x.nome)} <span class="cad-escolha__ha">(${n1(x.area)} ha)</span>` : 'Selecionar talhão'}</span>${Icones.abaixo}</button></td></tr>`;
+            <td><button class="cad-escolha ${xs.length ? '' : 'cad-escolha--vazio'}" type="button" data-k="${k}" aria-haspopup="listbox" aria-expanded="false"
+                  aria-label="Polígonos do arquivo para o ${esc(t.nome)}: ${xs.length ? esc(nomes) : 'nenhum'}" title="${xs.length > 1 ? `${esc(nomes)} (${n1(ha)} ha)` : ''}">
+                  <span>${xs.length ? `${esc(nomes)} <span class="cad-escolha__ha">(${n1(ha)} ha)</span>` : 'Selecionar talhão'}</span>${Icones.abaixo}</button></td></tr>`;
         }).join('');
         const ligados = feicoes.filter((x) => x.alvo);
         const n = ligados.filter((x) => x.incluir).length;
@@ -22365,9 +22641,9 @@ window.Telas.cadastros = (function () {
       const aoRedimensionar = () => { if (box.isConnected) { ajustarImp(); if (mapaImp) mapaImp.invalidateSize(); } else window.removeEventListener('resize', aoRedimensionar); };
       window.addEventListener('resize', aoRedimensionar);
       linhas.addEventListener('change', (e) => {
-        const t = talhoesFaz()[e.target.dataset.k]; const x = t && doTalhao(t.nome);
-        if (!x || e.target.type !== 'checkbox') return;
-        x.incluir = e.target.checked;
+        const t = talhoesFaz()[e.target.dataset.k]; const xs = t ? doTalhao(t.nome) : [];
+        if (!xs.length || e.target.type !== 'checkbox') return;
+        xs.forEach((x) => { x.incluir = e.target.checked; });
         erro.textContent = '';
         pintar();
       });
@@ -22380,7 +22656,8 @@ window.Telas.cadastros = (function () {
       // Lista suspensa (nossa, não a do navegador): busca, uma lista só com o título Talhão · Área (23/11/2026: sem os grupos
       // Disponíveis e Já associados nesta importação, nem a etiqueta de onde está ligado; escolher um já associado passa para cá) e a opção de desfazer. Altura limitada, só linhas inteiras; a rolagem para no começo de
       // uma linha. Abre embaixo do botão (ancora: elemento) ou no ponto do clique no mapa (ancora: {x, y})
-      function abrirLista({ ancora, rotulo, placeholder, nenhum, itens, atual, aoEscolher }) {
+      // 30/11/2026, multi: caixinhas; escolher marca ou desmarca e a lista fica aberta (marcados: valores marcados)
+      function abrirLista({ ancora, rotulo, placeholder, nenhum, itens, atual, aoEscolher, multi, marcados }) {
         fecharEscolha();
         const painel = document.createElement('div');
         painel.className = 'cad-escolha__painel';
@@ -22395,14 +22672,16 @@ window.Telas.cadastros = (function () {
         if (innerHeight - r.bottom < 360 && r.top > innerHeight - r.bottom) painel.style.bottom = `${innerHeight - r.top + 4}px`;
         else painel.style.top = `${r.bottom + 4}px`;
         const lista = painel.querySelector('.cad-escolha__lista'); const busca = painel.querySelector('input');
-        const item = (it) => `<button class="cad-escolha__item ${it.valor === atual ? 'cad-escolha__item--atual' : ''}" type="button" role="option"
-            data-valor="${esc(it.valor)}" aria-selected="${it.valor === atual}">
-            <span class="cad-escolha__nome">${esc(it.nome)}${it.semGeo ? '<span class="cad-imp__tag">Sem geometria</span>' : ''}</span>
+        const sel = (it) => (multi ? marcados().has(it.valor) : it.valor === atual);
+        const item = (it) => `<button class="cad-escolha__item ${sel(it) ? 'cad-escolha__item--atual' : ''}" type="button" role="option"
+            data-valor="${esc(it.valor)}" aria-selected="${sel(it)}">
+            <span class="cad-escolha__nome">${multi ? `<span class="cad-escolha__marca" aria-hidden="true">${sel(it) ? '✓' : ''}</span>` : ''}${esc(it.nome)}${it.semGeo ? '<span class="cad-imp__tag">Sem geometria</span>' : ''}</span>
             <span class="cad-escolha__area">${n1(it.area)} ha</span></button>`;
         const pintarLista = () => {
           const q = Util.normalizar(busca.value).trim();
           const xs = itens().filter((it) => !q || Util.normalizar(it.nome).includes(q));
-          lista.innerHTML = (atual !== '' && !q ? `<button class="cad-escolha__item cad-escolha__limpar" type="button" role="option" data-valor="">${nenhum}</button>` : '')
+          const algum = multi ? marcados().size > 0 : atual !== '';
+          lista.innerHTML = (algum && !q ? `<button class="cad-escolha__item cad-escolha__limpar" type="button" role="option" data-valor="">${nenhum}</button>` : '')
             + (xs.length ? `<div class="cad-escolha__grupo" role="presentation"><span>Talhão</span><span>Área</span></div>${xs.map(item).join('')}` : '')
             + (xs.length ? '' : `<p class="cad-escolha__vazio">Nada encontrado com "${esc(busca.value.trim())}".</p>`);
           lista.scrollTop = 0;
@@ -22410,7 +22689,14 @@ window.Telas.cadastros = (function () {
         pintarLista();
         const marcado = lista.querySelector('.cad-escolha__item--atual'); if (marcado) marcado.scrollIntoView({ block: 'nearest' });
         busca.addEventListener('input', pintarLista);
-        lista.addEventListener('click', (e) => { const b = e.target.closest('.cad-escolha__item'); if (b && !b.disabled) aoEscolher(b.dataset.valor); });
+        lista.addEventListener('click', (e) => {
+          const b = e.target.closest('.cad-escolha__item'); if (!b || b.disabled) return;
+          const v = b.dataset.valor; aoEscolher(v);
+          if (multi && v !== '' && escolhaAberta && escolhaAberta.painel === painel) { // continua aberta, no mesmo lugar da rolagem
+            const topo = lista.scrollTop; pintarLista(); lista.scrollTop = topo;
+            lista.querySelector(`.cad-escolha__item[data-valor="${v}"]`)?.focus();
+          }
+        });
         const voltar = () => { if (ancora.focus) ancora.focus(); };
         painel.addEventListener('keydown', (e) => {
           const its = [...lista.querySelectorAll('.cad-escolha__item:not(:disabled)')];
@@ -22423,17 +22709,17 @@ window.Telas.cadastros = (function () {
         });
         const btn = ancora.setAttribute ? ancora : null;
         if (btn) btn.setAttribute('aria-expanded', 'true');
-        const fora = (e) => { if (!painel.contains(e.target) && !(btn && btn.contains(e.target))) fecharEscolha(); };
+        const fora = (e) => { const bt = escolhaAberta && escolhaAberta.btn; if (!painel.contains(e.target) && !(bt && bt.contains(e.target))) fecharEscolha(); };
         escolhaAberta = { painel, btn, fora };
         setTimeout(() => document.addEventListener('mousedown', fora), 0);
         busca.focus();
       }
 
-      // Pela tabela: na linha do talhão, escolher o polígono do arquivo
+      // Pela tabela: na linha do talhão, marcar os polígonos do arquivo (30/11/2026: um ou mais, com caixinhas)
       function abrirEscolha(k, btn) {
-        const t = talhoesFaz()[k]; const atual = doTalhao(t.nome);
-        abrirLista({ ancora: btn, rotulo: 'Polígonos do arquivo', placeholder: 'Buscar talhão...', nenhum: 'Nenhum talhão',
-          atual: atual ? String(feicoes.indexOf(atual)) : '',
+        const t = talhoesFaz()[k];
+        abrirLista({ ancora: btn, rotulo: 'Polígonos do arquivo', placeholder: 'Buscar talhão...', nenhum: 'Nenhum talhão', multi: true,
+          marcados: () => new Set(doTalhao(t.nome).map((x) => String(feicoes.indexOf(x)))),
           itens: () => feicoes.map((x, i) => ({ valor: String(i), nome: x.nome, area: x.area })),
           aoEscolher: (v) => escolher(k, v) });
       }
@@ -22444,8 +22730,7 @@ window.Telas.cadastros = (function () {
         abrirLista({ ancora: ponto, rotulo: 'Talhões do Compass', placeholder: 'Buscar talhão...', nenhum: 'Nenhum talhão', atual: x.alvo || '',
           itens: () => talhoesFaz().map((t) => ({ valor: t.nome, nome: t.nome, area: t.area, semGeo: !temPoligono(t.nome) })),
           aoEscolher: (nome) => {
-            // talhão já ligado a outro polígono: passa para este (um talhão recebe um polígono só)
-            if (nome) feicoes.forEach((o) => { if (o !== x && o.alvo === nome) { o.alvo = ''; o.incluir = false; } });
+            // 30/11/2026: talhão já ligado a outro polígono fica com os dois (um talhão recebe um ou mais polígonos)
             x.alvo = nome; x.incluir = !!nome;
             fecharEscolha(); erro.textContent = ''; pintar();
             const k = talhoesFaz().findIndex((t) => t.nome === nome);
@@ -22453,14 +22738,19 @@ window.Telas.cadastros = (function () {
             if (linha) { linha.scrollIntoView({ block: 'nearest' }); linha.classList.add('cad-imp__linha--nova'); setTimeout(() => linha.classList.remove('cad-imp__linha--nova'), 1400); }
           } });
       }
-      // Liga o polígono i ao talhão da linha k (i vazio: desliga). Escolher já marca a linha
+      // Marca ou desmarca o polígono i no talhão da linha k; i vazio desliga todos e fecha a lista. Marcar já marca a
+      // linha; um polígono ligado a outro talhão passa para este. Com a lista aberta, ela continua presa ao botão da linha
       function escolher(k, i) {
-        const t = talhoesFaz()[k]; const antes = doTalhao(t.nome);
-        if (antes) { antes.alvo = ''; antes.incluir = false; }
+        const t = talhoesFaz()[k];
         const x = i === '' || i === undefined ? null : feicoes[Number(i)];
-        if (x) { x.alvo = t.nome; x.incluir = true; }
-        fecharEscolha(); erro.textContent = ''; pintar();
-        const b = linhas.querySelector(`.cad-escolha[data-k="${k}"]`); if (b) b.focus();
+        if (!x) doTalhao(t.nome).forEach((o) => { o.alvo = ''; o.incluir = false; });
+        else if (x.alvo === t.nome) { x.alvo = ''; x.incluir = false; }
+        else { x.alvo = t.nome; doTalhao(t.nome).forEach((o) => { o.incluir = true; }); }
+        erro.textContent = '';
+        if (!x) { fecharEscolha(); pintar(); linhas.querySelector(`.cad-escolha[data-k="${k}"]`)?.focus(); return; }
+        pintar();
+        const b = linhas.querySelector(`.cad-escolha[data-k="${k}"]`);
+        if (escolhaAberta && b) { escolhaAberta.btn = b; b.setAttribute('aria-expanded', 'true'); }
       }
       todos.addEventListener('change', () => { feicoes.forEach((x) => { if (x.alvo) x.incluir = todos.checked; }); pintar(); });
       // Coluna com o nome dos talhões (17/11/2026): lista suspensa nossa, sempre visível, com busca, "Nenhum", uma linha
@@ -22533,19 +22823,20 @@ window.Telas.cadastros = (function () {
         Geo.poligonos(f).forEach((pg) => {
           // 16/11/2026: como em Um talhão, os já cadastrados em cinza com a etiqueta de nome preto
           L.polygon(pg.coords, { color: '#e3e6e8', weight: 1.5, fillColor: '#9ca3a8', fillOpacity: 0.6, interactive: false }).addTo(mapaImp);
-          L.marker(pg.centro, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'cad-imp__rotulo cad-imp__rotulo--cadastrado', html: esc(pg.talhao), iconSize: null }) }).addTo(mapaImp);
-          pontos.push(...pg.coords);
+          Geo.partes(pg.coords).forEach((pt) => L.marker(Geo.centro([pt]), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'cad-imp__rotulo cad-imp__rotulo--cadastrado', html: esc(pg.talhao), iconSize: null }) }).addTo(mapaImp));
+          pontos.push(...Geo.pontos(pg.coords));
         });
         camadasImp = feicoes.map((x, i) => {
           const c = L.polygon(x.coords, {}).addTo(mapaImp)
-            .bindTooltip(() => `${esc(x.nome)} · ${n1(x.area)} ha${x.alvo ? ` → ${esc(x.alvo)}` : ''}<br><span class="cad-imp__dica-mapa">Clique para escolher o talhão</span>`, { sticky: true, className: 'mapa-detalhe' })
+            .bindTooltip(() => `${esc(x.nome)} · ${n1(x.area)} ha${partesTxt(x.coords)}${x.alvo ? ` → ${esc(x.alvo)}` : ''}<br><span class="cad-imp__dica-mapa">Clique para escolher o talhão</span>`, { sticky: true, className: 'mapa-detalhe' })
             .on('click', (e) => { L.DomEvent.stopPropagation(e); abrirEscolhaMapa(i, { x: e.originalEvent.clientX, y: e.originalEvent.clientY }); });
-          const rotulo = L.marker(Geo.centro(x.coords), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'cad-imp__rotulo', html: '', iconSize: null }) }).addTo(mapaImp);
-          pontos.push(...x.coords);
-          return { c, rotulo };
+          // 30/11/2026: polígono multiparte com o nome em cada parte
+          const rotulos = Geo.partes(x.coords).map((pt) => L.marker(Geo.centro([pt]), { interactive: false, keyboard: false, icon: L.divIcon({ className: 'cad-imp__rotulo', html: '', iconSize: null }) }).addTo(mapaImp));
+          pontos.push(...Geo.pontos(x.coords));
+          return { c, rotulos };
         });
         mapaImp.on('movestart', () => fecharEscolha());
-        const caixaTudo = L.latLngBounds(pontos.length ? pontos : feicoes.flatMap((x) => x.coords));
+        const caixaTudo = L.latLngBounds(pontos.length ? pontos : feicoes.flatMap((x) => Geo.pontos(x.coords)));
         // 19/11/2026: Enquadrar volta a mostrar todos os polígonos (do arquivo e cadastrados)
         botaoEnquadrar(mapaImp, 'Enquadrar todos os polígonos', () => mapaImp.fitBounds(caixaTudo, { padding: [24, 24] }));
         mapaImp.fitBounds(caixaTudo, { padding: [24, 24] });
@@ -22554,35 +22845,48 @@ window.Telas.cadastros = (function () {
     }
     let camadasImp = [];
     function pintarMapaImp() {
-      camadasImp.forEach(({ c, rotulo }, i) => {
+      camadasImp.forEach(({ c, rotulos }, i) => {
         const x = feicoes[i]; const ok = !!x.alvo;
         c.setStyle(ok ? { color: '#ffffff', weight: 2, fillColor: '#1baf7a', fillOpacity: 0.55 } : { color: '#ffd400', weight: 2.5, fillColor: '#ffd400', fillOpacity: 0.3 });
-        const el = rotulo.getElement();
-        if (el) { el.textContent = ok ? x.alvo : x.nome; el.classList.toggle('cad-imp__rotulo--ok', ok); }
+        rotulos.forEach((rotulo) => {
+          const el = rotulo.getElement();
+          if (el) { el.textContent = ok ? x.alvo : x.nome; el.classList.toggle('cad-imp__rotulo--ok', ok); }
+        });
       });
     }
 
+    // 30/11/2026 (layout da usuária): polígono do arquivo sem talhão do ERP fica de fora da importação. Antes de importar,
+    // a confirmação "Geometria sem vínculo" diz quantos são; Cancelar volta para a conferência, Importar segue sem eles
     botao.addEventListener('click', () => {
-      if (modo === 'um') {
-        if (!escolhidoUm || !alvoUm) return;
-        const trocou = temPoligono(alvoUm);
-        Geo.daFazenda(f)[alvoUm] = escolhidoUm.coords;
-        if (mapaImp) mapaImp.remove();
-        modal.fechar(); salvo();
-        ui.selecionados.clear(); ui.selecionados.add(alvoUm); ui.talhao = alvoUm;
-        redesenhar({ enquadrar: true });
-        Aviso.mostrar(trocou ? `Polígono do ${alvoUm} substituído` : `Polígono do ${alvoUm} importado`);
-        return;
-      }
-      const escolhidas = feicoes.filter((x) => x.incluir && x.alvo);
-      const alvos = escolhidas.map((x) => x.alvo);
-      if (new Set(alvos).size !== alvos.length) { erro.textContent = 'Há mais de um polígono ligado ao mesmo talhão. Deixe só um.'; return; }
+      const sem = feicoes.filter((x) => !x.alvo).length;
+      if (!sem) { importar(); return; }
+      const um = sem === 1;
+      const conf = Modal.abrir(`
+        <div class="modal__corpo">
+          <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
+          <h2 class="modal__titulo" id="modal-titulo">Geometria sem vínculo</h2>
+          <p class="modal__texto">${sem} ${um ? 'polígono não está associado' : 'polígonos não estão associados'} a um talhão do ${ERP} e não ${um ? 'será importado' : 'serão importados'}.</p>
+          <p class="modal__texto"><strong>Deseja continuar com a importação?</strong></p>
+        </div>
+        <div class="modal__rodape">
+          <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
+          <button class="botao botao--primario" type="button" id="imp-sem-vinculo">Importar</button>
+        </div>`, { classe: 'modal--sem-vinculo' });
+      const ok = conf.elemento.querySelector('#imp-sem-vinculo');
+      ok.addEventListener('click', () => { conf.fechar(); importar(); });
+      ok.focus();
+    });
+    function importar() {
+      // 30/11/2026: os polígonos de um mesmo talhão viram as partes dele (cada parte com os seus buracos; as divisas ficam)
+      const porTalhao = new Map();
+      feicoes.filter((x) => x.incluir && x.alvo).forEach((x) => porTalhao.set(x.alvo, [...(porTalhao.get(x.alvo) || []), x]));
       const g = Geo.daFazenda(f);
-      escolhidas.forEach((x) => { g[x.alvo] = x.coords; });
+      porTalhao.forEach((xs, nome) => { g[nome] = xs.length === 1 ? xs[0].coords : xs.flatMap((x) => Geo.partes(x.coords)); });
       if (mapaImp) mapaImp.remove();
       fecharEscolha(); modal.fechar(); salvo(); redesenhar({ enquadrar: true });
-      Aviso.mostrar(`${escolhidas.length} ${escolhidas.length === 1 ? 'polígono importado' : 'polígonos importados'}`);
-    });
+      const n = porTalhao.size;
+      Aviso.mostrar(`Geometria importada em ${n} ${n === 1 ? 'talhão' : 'talhões'}`);
+    }
 
 
     passoArquivo();
@@ -22952,7 +23256,8 @@ window.Telas.cadastros = (function () {
       'filtro-geo'() { ui.filtroGeo = ui.filtroGeo === 'sem' ? 'todos' : 'sem'; redesenhar(); },
       'alternar-lista': alternarLista,
       'busca-limpar': limparBusca,
-      'limpar-selecao': () => selecionar(null, 'mapa'),
+      unir: unirPoligonos,
+      dividir: dividirPoligono,
       'busca-ir': () => { const r = resultados[Number(alvo.dataset.i)]; if (r) irPara(r); },
       importar() { sairDaEdicao(); modalImportar(); },
       desenhar: () => iniciarDesenho(ui.selecionados.size === 1 ? [...ui.selecionados][0] : null),
@@ -22962,10 +23267,11 @@ window.Telas.cadastros = (function () {
       'edicao-cancelar': () => sairDaEdicao(),
       'fechar-aviso-mapa': fecharAvisoMapa,
       'edicao-salvar': salvarEdicao,
+      'edicao-talhao': () => abrirTalhaoDaEdicao(alvo),
       'poligono-excluir': excluirPoligono,
       // Vassoura (17/11/2026): limpa os filtros e o Talhão (volta a Todos, sem seleção, e enquadra a fazenda).
       // 23/11/2026: volta à abertura, na primeira fazenda em ordem alfabética, com os níveis dela
-      'limpar-niveis'() { sairDaEdicao(); ui.filtro = { empresa: '', filial: '', aglomerado: '' }; ui.fazenda = null; ui.talhao = null; ui.selecionados.clear(); talhaoNenhum = false; caixaFiltro.busca = {}; preparar(); redesenhar({ enquadrar: true }); },
+      'limpar-niveis'() { sairDaEdicao(); ui.filtro = { empresa: EMPRESA_INICIAL, filial: '', aglomerado: '' }; ui.fazenda = null; ui.talhao = null; ui.selecionados.clear(); talhaoNenhum = false; caixaFiltro.busca = {}; preparar(); redesenhar({ enquadrar: true }); },
       cultura() {
         if (ui.cultura !== alvo.dataset.nome) ui.filtroCiclo.variedade = 'todos';
         ui.cultura = alvo.dataset.nome; const seta = alvo.classList.contains('op-navegar') && alvo.querySelector('path')?.getAttribute('d');

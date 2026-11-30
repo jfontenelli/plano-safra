@@ -44,3 +44,12 @@ Os mesmos 5 polígonos, mas com nomes que se ligam sozinhos aos talhões do cada
 ## Como regerar
 
 Os arquivos `.shp`, `.zip`, `.kmz` e `primavera-nomes.kml` são gerados a partir de `primavera-completa.kml` por `node ferramentas/gerar-geometria.js`. Se mudar o KML, rode o comando de novo.
+
+## Talhão multiparte (várias partes numa linha só)
+
+| Arquivo | O que tem |
+|---|---|
+| `primavera-multiparte.kml` | Fazenda **Primavera**: o **T02** numa linha só com **2 partes**, uma delas com um **buraco** (cerca de 98,6 ha = 48,0 + 54,9 − 4,3), e **T03, T04 e T05** com um polígono cada. Os nomes são iguais aos do cadastro: tudo se liga sozinho na conferência. |
+| `multipartes/` | Shapefile real de cliente (talhão **PA 01**, 3 partes e 1 buraco, 288,5 ha). Fica longe das fazendas de exemplo (norte de Mato Grosso): ligue a um talhão na conferência. |
+
+O KML de exemplo é gerado por `node ferramentas/gerar-multiparte.js` a partir do desenho da Primavera (`js/dados-exemplo.js`).

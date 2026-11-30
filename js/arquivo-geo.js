@@ -1,10 +1,11 @@
 
 /*
  * Leitura de arquivos de talhões no navegador: shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ (17/11/2026: sem GeoJSON; o .zip só com shapefile).
- * Shapefile: em um talhão, só o .shp é obrigatório; em vários talhões (lote), .shp, .shx, .dbf e .prj (23/11/2026: .prj obrigatório). O .shx (índice: onde
+ * Shapefile: .shp, .shx, .dbf e .prj obrigatórios (30/11/2026: uma importação só; antes, em um talhão, só o .shp). O .shx (índice: onde
  * começa cada polígono no .shp) é usado quando vem; sem ele, o .shp é lido na ordem. Sem .prj, as coordenadas são lidas como
  * geográficas (WGS 84, EPSG 4326); se forem projetadas (UTM), o .prj é necessário.
- * Devolve [{ atributos: { coluna: valor }, coords: [[lat, lng], ...] }] (o maior anel externo de cada feição).
+ * Devolve [{ atributos: { coluna: valor }, coords }]: coords é um anel [[lat, lng], ...] ou, com várias partes ou buraco
+ * (30/11/2026, polígono multiparte), [[contorno, buraco, ...], ...]; antes ficava só o maior anel.
  */
 window.ArquivoGeo = (function () {
   const texto = (u8) => {
@@ -98,14 +99,38 @@ window.ArquivoGeo = (function () {
     return [lat * 180 / Math.PI, (zona * 6 - 183) + lng * 180 / Math.PI];
   }
 
-  const areaAnel = (anel) => Math.abs(anel.reduce((s, c, i) => { const d = anel[(i + 1) % anel.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0)) / 2;
-  // Fica com o maior anel e tira o ponto repetido do fechamento
-  function maiorAnel(aneis) {
-    const validos = aneis.map((a) => a.filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]))).filter((a) => a.length >= 3);
-    if (!validos.length) return null;
-    const anel = validos.reduce((m, a) => (areaAnel(a) > areaAnel(m) ? a : m));
-    const [p, u] = [anel[0], anel[anel.length - 1]];
-    return p[0] === u[0] && p[1] === u[1] ? anel.slice(0, -1) : anel;
+  // Polígono multiparte (30/11/2026): o arquivo pode trazer, numa linha só, várias partes e buracos. Fica tudo:
+  // a saída é um anel só (uma parte, sem buraco) ou [[contorno, buraco, ...], ...], o formato que o Leaflet desenha.
+  const areaSinal = (anel) => anel.reduce((s, c, i) => { const d = anel[(i + 1) % anel.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0) / 2;
+  // Tira os pontos inválidos e o ponto repetido do fechamento; anel com menos de 3 pontos não conta
+  function limpar(anel) {
+    const a = (anel || []).filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]));
+    if (a.length > 1) { const [p, u] = [a[0], a[a.length - 1]]; if (p[0] === u[0] && p[1] === u[1]) a.pop(); }
+    return a.length >= 3 ? a : null;
+  }
+  function dentro([x, y], anel) {
+    let c = false;
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+      const [xi, yi] = anel[i]; const [xj, yj] = anel[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  // Pedaços já montados ([[contorno, buraco, ...], ...]) → formato guardado
+  function formato(partes) {
+    const ps = partes.map((p) => p.map(limpar).filter(Boolean)).filter((p) => p.length && p[0]);
+    if (!ps.length) return null;
+    return ps.length === 1 && ps[0].length === 1 ? ps[0][0] : ps;
+  }
+  // Shapefile: os anéis vêm soltos; no sentido horário é contorno, no anti-horário é buraco (fica no contorno que o contém)
+  function partesDoShp(aneis) {
+    const as = aneis.map(limpar).filter(Boolean);
+    const contornos = as.filter((a) => areaSinal(a) <= 0).map((a) => [a]);
+    as.filter((a) => areaSinal(a) > 0).forEach((b) => {
+      const dono = contornos.find((p) => dentro(b[0], p[0]));
+      if (dono) dono.push(b); else contornos.push([b]); // buraco fora de qualquer contorno: vira uma parte
+    });
+    return contornos;
   }
 
   function deShapefile(shp, dbf, prj, shx) {
@@ -115,23 +140,29 @@ window.ArquivoGeo = (function () {
     const saida = [];
     formas.forEach((aneis, i) => {
       if (!aneis) return;
-      let anel = maiorAnel(aneis); if (!anel) return;
-      const projetado = anel.some(([x, y]) => Math.abs(x) > 180 || Math.abs(y) > 90);
+      const partes = partesDoShp(aneis); if (!partes.length) return;
+      const projetado = partes.some((p) => p.some((a) => a.some(([x, y]) => Math.abs(x) > 180 || Math.abs(y) > 90)));
       if (projetado && !zona) {
         throw new Error('O arquivo está em coordenadas projetadas (UTM) e a zona não foi identificada. Envie o .prj junto ou exporte em coordenadas geográficas (SIRGAS 2000 ou WGS 84).');
       }
-      anel = projetado ? anel.map(([x, y]) => utmParaLatLng(x, y, Number(zona[1]), sul)) : anel.map(([x, y]) => [y, x]);
-      saida.push({ atributos: linhas[i] || {}, coords: anel });
+      const converter = (a) => (projetado ? a.map(([x, y]) => utmParaLatLng(x, y, Number(zona[1]), sul)) : a.map(([x, y]) => [y, x]));
+      const coords = formato(partes.map((p) => p.map(converter)));
+      if (coords) saida.push({ atributos: linhas[i] || {}, coords });
     });
     return saida;
   }
 
   function deKml(xml) {
     const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    const anel = (el) => { const c = el && el.getElementsByTagName('coordinates')[0];
+      return c ? c.textContent.trim().split(/\s+/).map((t) => { const [lng, lat] = t.split(',').map(Number); return [lat, lng]; }) : null; };
     return [...doc.getElementsByTagName('Placemark')].map((pm) => {
-      const aneis = [...pm.getElementsByTagName('outerBoundaryIs')].map((o) => o.getElementsByTagName('coordinates')[0]).filter(Boolean)
-        .map((c) => c.textContent.trim().split(/\s+/).map((t) => { const [lng, lat] = t.split(',').map(Number); return [lat, lng]; }));
-      const coords = maiorAnel(aneis); if (!coords) return null;
+      // Cada <Polygon> é uma parte (várias em um <MultiGeometry>): contorno em outerBoundaryIs, buracos em innerBoundaryIs
+      const partes = [...pm.getElementsByTagName('Polygon')].map((pg) => [
+        anel(pg.getElementsByTagName('outerBoundaryIs')[0]),
+        ...[...pg.getElementsByTagName('innerBoundaryIs')].map(anel)
+      ].filter(Boolean)).filter((p) => p.length);
+      const coords = formato(partes); if (!coords) return null;
       const atributos = {};
       const nome = [...pm.children].find((c) => c.localName === 'name');
       if (nome) atributos.name = nome.textContent.trim();
@@ -145,23 +176,24 @@ window.ArquivoGeo = (function () {
     const feicoes = json.type === 'FeatureCollection' ? json.features : json.type === 'Feature' ? [json] : [{ type: 'Feature', properties: {}, geometry: json }];
     return feicoes.map((f) => {
       const g = f.geometry || {};
-      const aneis = g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map((p) => p[0]) : [];
-      const coords = maiorAnel(aneis.map((a) => a.map(([lng, lat]) => [lat, lng])));
+      const polis = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      const coords = formato(polis.map((p) => p.map((a) => a.map(([lng, lat]) => [lat, lng]))));
       return coords ? { atributos: f.properties || {}, coords } : null;
     }).filter(Boolean);
   }
 
   const ext = (nome) => (nome.split('.').pop() || '').toLowerCase();
 
-  // Arquivos do shapefile que faltam, com a mensagem para quem importa (17/11/2026). lote: vários talhões
-  function conferirShp(tem, lote, noZip) {
-    const faltam = (lote ? ['shx', 'dbf', 'prj'] : []).filter((e) => !tem[e]).map((e) => `.${e}`);
+  // Arquivos do shapefile que faltam, com a mensagem para quem importa (17/11/2026). Desde 30/11/2026 (uma importação só),
+  // .shp, .shx, .dbf e .prj são sempre obrigatórios
+  function conferirShp(tem, noZip) {
+    const faltam = ['shx', 'dbf', 'prj'].filter((e) => !tem[e]).map((e) => `.${e}`);
     if (!faltam.length) return;
     const quais = faltam.length === 1 ? `o arquivo ${faltam[0]}` : `os arquivos ${faltam.slice(0, -1).join(', ') + ' e ' + faltam[faltam.length - 1]}`;
-    throw new Error(`${faltam.length === 1 ? 'Falta' : 'Faltam'} ${quais}${noZip ? ' dentro do .zip' : ''}. Para importar vários talhões, envie o shapefile com .shp, .shx, .dbf e .prj.`);
+    throw new Error(`${faltam.length === 1 ? 'Falta' : 'Faltam'} ${quais}${noZip ? ' dentro do .zip' : ''}. Para importar, envie o shapefile com .shp, .shx, .dbf e .prj.`);
   }
 
-  async function ler(arquivos, { lote = false } = {}) {
+  async function ler(arquivos) {
     const lista = [...arquivos];
     const por = {};
     for (const a of lista) por[ext(a.name)] = a;
@@ -172,7 +204,7 @@ window.ArquivoGeo = (function () {
       const shp = achar(z, 'shp');
       if (!shp) throw new Error('O arquivo .zip não tem um shapefile (.shp) dentro.');
       const shx = achar(z, 'shx');
-      conferirShp({ shx, dbf: achar(z, 'dbf'), prj: achar(z, 'prj') }, lote, true);
+      conferirShp({ shx, dbf: achar(z, 'dbf'), prj: achar(z, 'prj') }, true);
       const prj = achar(z, 'prj'); feicoes = deShapefile(shp, achar(z, 'dbf'), prj ? texto(prj) : '', shx);
     } else if (por.kmz) {
       const kml = achar(await lerZip(await por.kmz.arrayBuffer()), 'kml');
@@ -180,12 +212,12 @@ window.ArquivoGeo = (function () {
       feicoes = deKml(texto(kml));
     } else if (por.kml) feicoes = deKml(await por.kml.text());
     else if (por.shp) {
-      conferirShp(por, lote, false);
+      conferirShp(por, false);
       feicoes = deShapefile(new Uint8Array(await por.shp.arrayBuffer()), por.dbf ? new Uint8Array(await por.dbf.arrayBuffer()) : null,
         por.prj ? await por.prj.text() : '', por.shx ? new Uint8Array(await por.shx.arrayBuffer()) : null);
     } else throw new Error('Formato não reconhecido. Envie shapefile (.zip ou .shp + .shx + .dbf + .prj), .kml ou .kmz.');
     if (!feicoes.length) throw new Error('Nenhum polígono encontrado no arquivo.');
-    if (feicoes.some((f) => f.coords.some(([lat, lng]) => Math.abs(lat) > 90 || Math.abs(lng) > 180))) {
+    if (feicoes.some((f) => Geo.pontos(f.coords).some(([lat, lng]) => Math.abs(lat) > 90 || Math.abs(lng) > 180))) {
       throw new Error('As coordenadas do arquivo não parecem geográficas. Exporte em SIRGAS 2000 ou WGS 84.');
     }
     return feicoes;
