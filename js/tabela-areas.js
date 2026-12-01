@@ -1,5 +1,5 @@
 /*
- * Tabela de talhões com a área planejada (09/11/2026): Criar Plano de Safra (etapa Definir o plano) e Editar talhões.
+ * Tabela de talhões com a área planejada: Criar Plano de Safra (etapa Definir o plano) e Editar talhões.
  * Colunas: Talhão (caixa de marcar; no cabeçalho, marca ou desmarca todos) · Área cadastrada · Área planejada (lápis).
  * A área planejada começa igual à cadastrada; vale de 0,1 ha até a área cadastrada (DECISOES 4.2). Talhão desmarcado
  * fica fora do plano ("—"). No pé, a Área planejada total: "275 / 300 ha · 91,7% da área cadastrada".

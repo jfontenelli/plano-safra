@@ -5,7 +5,7 @@
  * versao        = { num: '0.1', status: 'construcao' | 'publicada', grupos (cópia do planejamento),
  *                   talhoes (nomes dos talhões incluídos na versão; null = todos os da fazenda),
  *                   areas (área planejada dos talhões, só as diferentes da cadastrada: { T02: 60 }; null = todas
- *                   as cadastradas; 09/11/2026),
+ *                   as cadastradas),
  *                   criadaEm, criadaPor, origem ('0.1' | null),
  *                   salvaEm, salvaPor (em construção), publicadaEm, publicadaPor }
  * plano.versaoAberta = número da versão na tela.
@@ -15,8 +15,7 @@
  *                      Na versão em construção, cada alteração é salva na hora (salvamento automático).
  *
  * Versão publicada é imutável. Só pode haver uma versão em construção por plano.
- * Status mostrado nas telas (11/11/2026): toda versão publicada tem o status "Atualizado" (antes a última era "Publicada" e as
- * publicadas antes dela, "Revisada"). Ficam só Em construção e Atualizado (e o plano Não iniciado), o mesmo nome no plano e nas versões.
+ * Status mostrado nas telas: toda versão publicada tem o status "Atualizado". Ficam só Em construção e Atualizado (e o plano Não iniciado), o mesmo nome no plano e nas versões.
  * A chave interna continua 'revisada'.
  */
 window.Versoes = (function () {
@@ -24,7 +23,7 @@ window.Versoes = (function () {
   const copiarTalhoes = (t) => (t ? [...t] : null);
   const copiarAreas = (a) => (a ? { ...a } : null);
 
-  // Versões de antes dos talhões (e das áreas) por versão: recebem os do plano (os escolhidos no Criar Plano)
+  // Versões sem talhões (e áreas) próprios: recebem os do plano (os escolhidos no Criar Plano)
   function garantirTalhoes(plano) {
     lista(plano).forEach((v) => {
       if (!('talhoes' in v)) v.talhoes = copiarTalhoes(plano.talhoes);
@@ -44,7 +43,7 @@ window.Versoes = (function () {
   }
   // A versão que a seta da Visão Geral abre: a em construção ou, se não houver, a última publicada
   // Última publicada com planejamento: a 0.1 vazia (registro da criação do plano) não conta. É a que entra nas telas
-  // que somam planos publicados (Orçamento, Calendário Agrícola, Agenda Agrícola)
+  // que somam planos publicados (Calendário Agrícola, Operações, Estoque)
   function publicadaComPlanejamento(plano) {
     const v = ultimaPublicada(plano);
     return v && v.grupos && v.grupos.length ? v : null;
@@ -163,7 +162,7 @@ window.Versoes = (function () {
     return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
   }
 
-  // 'construcao' | 'revisada' (toda versão publicada, mostrada como Atualizado; 11/11/2026)
+  // 'construcao' | 'revisada' (toda versão publicada, mostrada como Atualizado)
   function statusExibido(plano, v) {
     return v.status === 'construcao' ? 'construcao' : 'revisada';
   }

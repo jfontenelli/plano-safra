@@ -1,7 +1,7 @@
 /*
- * Geometria dos talhões (10/11/2026): uma fonte só para o mapa do plano e para o menu Cadastros.
+ * Geometria dos talhões: uma fonte só para o mapa do plano e para o menu Cadastros.
  * DADOS.geometriaTalhoes[fazenda][talhão] = [[lat, lng], ...] (um anel) ou, no talhão com várias partes ou com buraco
- * (30/11/2026, polígono multiparte), [[contorno, buraco, ...], [contorno], ...] (o mesmo formato que o Leaflet desenha).
+ * (polígono multiparte), [[contorno, buraco, ...], [contorno], ...] (o mesmo formato que o Leaflet desenha).
  * As fazendas de exemplo começam com o
  * desenho fictício (DADOS.geometriaFazendas, gerado pela área); a importação de SHP/KML/KMZ grava aqui.
  */
@@ -43,7 +43,7 @@ window.Geo = (function () {
     return DADOS.geometriaTalhoes[fazenda];
   }
 
-  // Formas do desenho (30/11/2026): um anel só ou várias partes, cada uma com contorno e buracos
+  // Formas do desenho: um anel só ou várias partes, cada uma com contorno e buracos
   const ehPonto = (c) => Array.isArray(c) && typeof c[0] === 'number';
   // Sempre como lista de partes: [[contorno, buraco, ...], ...]
   function partes(coords) {

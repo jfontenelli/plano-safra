@@ -1,7 +1,7 @@
 /*
  * Gestão da Lavoura (DECISOES 4.0): o cabeçalho das páginas (caminho, título e subtítulo) e o que a Central OS
  * (js/telas/central-corp.js) usa em comum: datas, planos publicados, safras, operações por talhão, OS de exemplo,
- * filtros e ordenação. Antes ficava em Minhas tarefas (guardada em rascunhos/minhas-tarefas/).
+ * filtros e ordenação.
  */
 window.Telas = window.Telas || {};
 
@@ -12,7 +12,7 @@ window.Telas.gestaoLavoura = (function () {
   const PAGINAS = {
     central: ['Central OS', '#/central-os', 'Acompanhe as ordens de serviço, recomendações e execução das operações agrícolas.']
   };
-  // Sem o caminho "⌂ Gestão da Lavoura › Página" no topo (03/11/2026: mais espaço no cabeçalho de todas as páginas)
+  // Sem o caminho "⌂ Gestão da Lavoura › Página" no topo (mais espaço no cabeçalho de todas as páginas)
   const caminho = () => '';
   function cabecalho(pagina) {
     const [titulo, , subtitulo] = PAGINAS[pagina];

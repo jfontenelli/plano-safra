@@ -1,5 +1,5 @@
 /*
- * Filtros padronizados (04/11/2026), no modelo da Planejado × Executado (que tem o código próprio, com o mesmo visual).
+ * Filtros padronizados, no modelo da Planejado × Executado (que tem o código próprio, com o mesmo visual).
  *
  * FiltrosBase: os seis filtros-base (Ano agrícola, Atividade produtiva, Safra, Cultura, Empresa e Fazenda), os mesmos em
  * todas as páginas. As escolhas acompanham o usuário entre as páginas (cada página só aproveita as que continuam
@@ -14,15 +14,15 @@
  *
  * cfg: {
  *   id: prefixo dos ids ('lp'),
- *   estado: () => o estado da página (chave: 'todos' ou a lista dos valores marcados),
- *   campos: () => [[chave, rótulo, [todos, nenhum, plural], largura mínima]] à mostra (na ordem),
- *   mais: () => [[chave, rótulo, textos]] sempre no Mais filtros,
+ *   estado:  => o estado da página (chave: 'todos' ou a lista dos valores marcados),
+ *   campos:  => [[chave, rótulo, [todos, nenhum, plural], largura mínima]] à mostra (na ordem),
+ *   mais:  => [[chave, rótulo, textos]] sempre no Mais filtros,
  *   opcoes: (chave) => [{ valor, nome, extra? }],
  *   depende: { chave: [chaves de que ela depende] },
- *   padrao: () => os valores de Limpar filtros (dos filtros da página; os base vêm de FiltrosBase),
- *   aoMudar: () => atualiza o resultado da página,
- *   unicos: () => [chaves com uma escolha só] (opcional; botões de opção, sem "Todas")
- *   empresaNoMais: true (opcional, 30/11/2026): a Empresa aparece no Mais filtros mesmo sem o nível Empresa
+ *   padrao:  => os valores de Limpar filtros (dos filtros da página; os base vêm de FiltrosBase),
+ *   aoMudar:  => atualiza o resultado da página,
+ *   unicos:  => [chaves com uma escolha só] (opcional; botões de opção, sem "Todas")
+ *   empresaNoMais: true (opcional): a Empresa aparece no Mais filtros mesmo sem o nível Empresa
  * }
  */
 window.FiltrosBase = (function () {

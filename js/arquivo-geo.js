@@ -1,11 +1,11 @@
 
 /*
- * Leitura de arquivos de talhões no navegador: shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ (17/11/2026: sem GeoJSON; o .zip só com shapefile).
- * Shapefile: .shp, .shx, .dbf e .prj obrigatórios (30/11/2026: uma importação só; antes, em um talhão, só o .shp). O .shx (índice: onde
+ * Leitura de arquivos de talhões no navegador: shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ (sem GeoJSON; o .zip só com shapefile).
+ * Shapefile: .shp, .shx, .dbf e .prj obrigatórios. O .shx (índice: onde
  * começa cada polígono no .shp) é usado quando vem; sem ele, o .shp é lido na ordem. Sem .prj, as coordenadas são lidas como
  * geográficas (WGS 84, EPSG 4326); se forem projetadas (UTM), o .prj é necessário.
  * Devolve [{ atributos: { coluna: valor }, coords }]: coords é um anel [[lat, lng], ...] ou, com várias partes ou buraco
- * (30/11/2026, polígono multiparte), [[contorno, buraco, ...], ...]; antes ficava só o maior anel.
+ * (polígono multiparte), [[contorno, buraco, ...], ...].
  */
 window.ArquivoGeo = (function () {
   const texto = (u8) => {
@@ -36,7 +36,7 @@ window.ArquivoGeo = (function () {
   }
 
   // Shapefile: polígonos (tipos 5, 15 e 25). Cada feição = lista de anéis [[x, y], ...]
-  // 17/11/2026: o .shx diz onde começa cada registro no .shp (posição em palavras de 16 bits, depois do cabeçalho de
+  // o .shx diz onde começa cada registro no .shp (posição em palavras de 16 bits, depois do cabeçalho de
   // 100 bytes, 8 bytes por registro). A ordem do .shx é a mesma do .dbf: o 1º polígono é a 1ª linha da tabela
   function posicoesShx(shx) {
     const dv = new DataView(shx.buffer, shx.byteOffset, shx.byteLength);
@@ -99,7 +99,7 @@ window.ArquivoGeo = (function () {
     return [lat * 180 / Math.PI, (zona * 6 - 183) + lng * 180 / Math.PI];
   }
 
-  // Polígono multiparte (30/11/2026): o arquivo pode trazer, numa linha só, várias partes e buracos. Fica tudo:
+  // Polígono multiparte: o arquivo pode trazer, numa linha só, várias partes e buracos. Fica tudo:
   // a saída é um anel só (uma parte, sem buraco) ou [[contorno, buraco, ...], ...], o formato que o Leaflet desenha.
   const areaSinal = (anel) => anel.reduce((s, c, i) => { const d = anel[(i + 1) % anel.length]; return s + c[0] * d[1] - d[0] * c[1]; }, 0) / 2;
   // Tira os pontos inválidos e o ponto repetido do fechamento; anel com menos de 3 pontos não conta
@@ -184,7 +184,7 @@ window.ArquivoGeo = (function () {
 
   const ext = (nome) => (nome.split('.').pop() || '').toLowerCase();
 
-  // Arquivos do shapefile que faltam, com a mensagem para quem importa (17/11/2026). Desde 30/11/2026 (uma importação só),
+  // Arquivos do shapefile que faltam, com a mensagem para quem importa:
   // .shp, .shx, .dbf e .prj são sempre obrigatórios
   function conferirShp(tem, noZip) {
     const faltam = ['shx', 'dbf', 'prj'].filter((e) => !tem[e]).map((e) => `.${e}`);

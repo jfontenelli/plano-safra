@@ -1,6 +1,6 @@
 /*
  * Tela 02 — Criar Plano de Safra (docs/telas/02-modal-criar-plano.md)
- * Desde 09/11/2026: ocupa a tela inteira e tem duas etapas, com o indicador "1 Definir o plano ── 2 Como iniciar".
+ * Ocupa a tela inteira e tem duas etapas, com o indicador "1 Definir o plano ── 2 Como iniciar".
  *  1. Definir o plano: informações gerais (Safra, Empresa (só com o nível Empresa), Cultura) e uma fazenda,
  *     com a tabela de talhões (TabelaAreas: Área cadastrada e Área planejada, editável). Próximo →.
  *  2. Como iniciar: as opções do "Como deseja iniciar o plano?" (Telas.inicioPlano.embutir). ‹ Voltar e
@@ -14,9 +14,9 @@ window.Telas = window.Telas || {};
 window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   const esc = Util.escapar;
   const NOVA_SAFRA = '__nova-safra__';
-  // Sem o nível Empresa (Util.comEmpresa, 09/11/2026), o campo Empresa não aparece: a lista de fazendas tem todas e
+  // Sem o nível Empresa (Util.comEmpresa), o campo Empresa não aparece: a lista de fazendas tem todas e
   // o plano fica com a empresa da sua fazenda (app.js, criarPlanos)
-  // 29/11/2026: sem o campo Atividade (o plano fica sempre em Agricultura, num campo escondido)
+  // sem o campo Atividade (o plano fica sempre em Agricultura, num campo escondido)
   const GERAIS = ['safra', 'empresa', 'cultura'].filter((c) => c !== 'empresa' || Util.comEmpresa());
 
   let etapa = 1;
@@ -52,7 +52,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
           <p class="modal__subtitulo">Defina as informações gerais e selecione as áreas que farão parte do plano.</p>
 
           <h3 class="cp-secao">Informações gerais</h3>
-          <!-- Safra · (Empresa) · Cultura · Fazenda numa linha; embaixo, só os talhões (09/11/2026; sem Atividade desde 29/11/2026) -->
+          <!-- Safra · (Empresa) · Cultura · Fazenda numa linha; embaixo, só os talhões (sem Atividade) -->
           <div class="cp-gerais ${Util.comEmpresa() ? '' : 'cp-gerais--3'}">
             <div class="campo">
               <label class="campo__rotulo" for="cp-safra">Safra ${asterisco()}</label>
@@ -104,7 +104,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   let safraAnterior = '';
 
   // Lista de safras: as do cadastro ou, vindo da lista de planos, só as do Ano Agrícola do filtro (inicial.safras)
-  // 25/11/2026: sempre da mais recente para a mais antiga, como nos filtros
+  // sempre da mais recente para a mais antiga, como nos filtros
   const listaSafras = Util.ordenarSafras(inicial.safras ? [...inicial.safras] : DADOS.safras);
   preencherSafras(inicial.safra && listaSafras.includes(inicial.safra) ? inicial.safra : '');
   preencherFazendas();
@@ -196,7 +196,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
 
   // ----- Criar nova safra (última opção da lista de safras) -----
   function preencherSafras(selecionada = '') {
-    // 11/11/2026: as safras vêm do ERP Compass (só consulta no produto): sem o "+ Criar nova safra" (o código continua)
+    // as safras vêm do ERP Compass (só consulta no produto): sem o "+ Criar nova safra" (o código continua)
     const CRIA_SAFRA = false;
     selectSafra.innerHTML = opcoes('Selecione', listaSafras, selecionada) +
       (CRIA_SAFRA ? `<option value="${NOVA_SAFRA}">+ Criar nova safra</option>` : '');
@@ -261,7 +261,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
 
   // ----- Validação -----
   // Informações gerais e a fazenda são obrigatórias; talhões, não (sem talhões, a área fica "Pendente").
-  // Um único plano por safra, fazenda e cultura (09/11/2026): não deixa criar um plano que já existe
+  // Um único plano por safra, fazenda e cultura: não deixa criar um plano que já existe
   // (ex.: com a soja 27/27 da Boa Vista, o milho 27/27 da Boa Vista pode).
   function problemas() {
     const f = form.elements;

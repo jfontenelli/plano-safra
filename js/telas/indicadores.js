@@ -3,7 +3,7 @@
  *  - Planejamento › Plantio › Indicadores (docs/telas/04.2-operacoes-sementes.md): os cartões Plantio e Colheita
  *    (período) e a distribuição da área (barras por dia, quinzena ou mês, de plantio ou de colheita).
  *  - Resumo › Produtos (docs/telas/05-calendario-agricola.md): o Planejamento de produto (necessidade de consumo de
- *    cada insumo, com a mesma conta do Orçamento), filtrado pela legenda dos grupos de insumo.
+ *    cada insumo, pela conta de js/consumo.js), filtrado pela legenda dos grupos de insumo.
  */
 window.Telas = window.Telas || {};
 
@@ -69,7 +69,7 @@ window.Telas.indicadores = (function () {
   function barras(linhas, campo, gran) {
     const comData = linhas.filter((l) => l[campo]);
     if (!comData.length) return [];
-    // Por período, a área total e a de cada variedade (a barra se divide pelas variedades; 09/11/2026)
+    // Por período, a área total e a de cada variedade (a barra se divide pelas variedades)
     const soma = new Map();
     const partes = new Map();
     comData.forEach((l) => {
@@ -96,10 +96,10 @@ window.Telas.indicadores = (function () {
     return { topo: Math.ceil(max / passo) * passo, passo };
   }
 
-  // ----- Planejamento de produto: necessidade de consumo por produto (a conta do Orçamento, na versão aberta) -----
+  // ----- Planejamento de produto: necessidade de consumo por produto (js/consumo.js, na versão aberta) -----
   function produtos(ctx) {
     const mapa = new Map();
-    Telas.orcamento.consumoDoPlano(ctx.plano, ctx.plano.grupos, ctx.talhoes).forEach((i) => {
+    Consumo.doPlano(ctx.plano, ctx.plano.grupos, ctx.talhoes).forEach((i) => {
       if (!i.quantidade) return;
       const x = mapa.get(i.produto) || { grupo: i.grupo, produto: i.produto, unidade: i.unidade, necessidade: 0, area: 0,
         unidadeDose: i.unidadeDose || (String(i.unidade).includes('/') ? i.unidade : `${i.unidade}/ha`) };
@@ -107,10 +107,10 @@ window.Telas.indicadores = (function () {
       x.area += i.areaAplicada || 0;
       mapa.set(i.produto, x);
     });
-    // Dose média (09/11/2026): a necessidade de consumo ÷ a área planejada do produto (a soma das áreas de cada aplicação)
-    // Volume em estoque e a ser comprado (25/11/2026): o estoque da fazenda do plano (o mesmo do Risco de falta de
+    // Dose média: a necessidade de consumo ÷ a área planejada do produto (a soma das áreas de cada aplicação)
+    // Volume em estoque e a ser comprado: o estoque da fazenda do plano (o mesmo do Risco de falta de
     // produto, DADOS.estoques); sem estoque, "—"
-    // Volume a reservar (01/12/2026): digitado pela pessoa em cada produto, até o menor entre o volume em
+    // Volume a reservar: digitado pela pessoa em cada produto, até o menor entre o volume em
     // estoque e a necessidade de consumo (guardado no plano, em plano.reservas); a ser comprado = necessidade de consumo − volume a reservar, nunca negativo
     const estoques = (DADOS.estoques || {})[ctx.plano.fazenda] || {};
     const reservas = ctx.plano.reservas || {};
@@ -131,7 +131,7 @@ window.Telas.indicadores = (function () {
     ['reservar', 'Volume a reservar', (l) => l.reservar, true],
     ['comprar', 'Volume a ser comprado', (l) => l.comprar, true],
     ['unidade', 'Unidade do produto', (l) => l.unidade],
-    // Área de aplicação (09/11/2026): a área planejada do produto (a soma das áreas de cada aplicação), a base da dose média
+    // Área de aplicação: a área planejada do produto (a soma das áreas de cada aplicação), a base da dose média
     ['area', 'Área de aplicação (ha)', (l) => l.area, true],
     ['doseMedia', 'Dose média', (l) => l.doseMedia ?? -1, true],
     ['unidadeDose', 'Unidade da dose', (l) => l.unidadeDose]
@@ -171,7 +171,7 @@ window.Telas.indicadores = (function () {
     }
     return `
       <section class="ind">
-        <!-- Sem o título "Indicadores do planejamento" e o subtítulo (09/11/2026): tudo cabe na tela, sem rolar -->
+        <!-- Sem o título "Indicadores do planejamento" e o subtítulo: tudo cabe na tela, sem rolar -->
         <div class="ind-cartoes">
           ${cartaoArea(linhas, ctx)}
           ${cartao(Icones.broto, 'Plantio', periodo(plantadas.map((l) => l.plantio)), 'Nenhum talhão com data de plantio ainda.')}
@@ -182,7 +182,7 @@ window.Telas.indicadores = (function () {
   }
 
   // ----- Desenho: Produtos (no Resumo) -----
-  // Guia Produtos (04/11/2026): filtros Insumos (os grupos de insumo, como no Orçamento) e Produto (os dos insumos
+  // Guia Produtos: filtros Insumos (os grupos de insumo) e Produto (os dos insumos
   // marcados), caixas de várias escolhas com Pesquisar, e Limpar filtros (no lugar da legenda colorida, que filtrava)
   function desenharProdutos(ctx) {
     const est = estadoPadrao(ctx);
@@ -216,8 +216,7 @@ window.Telas.indicadores = (function () {
 
   // Grupos de insumo na ordem do cadastro (os que não estão no cadastro, no fim) e a classe da cor de cada um
   const posGrupo = (g) => { const i = DADOS.gruposInsumo.indexOf(g); return i < 0 ? 99 : i; };
-  const classeGrupo = (g) => Util.normalizar(g).replace(/[^a-z0-9]+/g, '-');
-  // Área planejada (09/11/2026): a área com variedade no Plantio, de quanto é a área de cultivo do plano (os talhões
+  // Área planejada: a área com variedade no Plantio, de quanto é a área de cultivo do plano (os talhões
   // incluídos, na área planejada de cada um) e o percentual. Ex.: "650 ha" · "de 983 ha · 66,1%"
   function cartaoArea(linhas, ctx) {
     const planejada = linhas.reduce((s, l) => s + l.area, 0);
@@ -225,7 +224,7 @@ window.Telas.indicadores = (function () {
     const ha = (n) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ha`;
     const fracao = total ? Math.min(1, planejada / total) : 0;
     const pct = (fracao * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-    // Organização (09/11/2026, imagem da usuária): ícone e título em cima; a área à esquerda e o % à direita; a barra
+    // Organização: ícone e título em cima; a área à esquerda e o % à direita; a barra
     // de 0 a 100% embaixo, na largura toda
     return `
       <div class="cartao ind-cartao ind-cartao--area">
@@ -245,7 +244,7 @@ window.Telas.indicadores = (function () {
       </div>`;
   }
 
-  // Plantio e Colheita: o período previsto (sem a duração em dias, 09/11/2026); sem datas, um traço e o motivo
+  // Plantio e Colheita: o período previsto (sem a duração em dias); sem datas, um traço e o motivo
   function cartao(icone, titulo, per, semDatas) {
     return `
       <div class="cartao ind-cartao">
@@ -323,7 +322,7 @@ window.Telas.indicadores = (function () {
       </section>`;
   }
 
-  // Dados atualizados (25/11/2026): a mesma etiqueta do cabeçalho de Operações (data e hora em que a página foi aberta;
+  // Dados atualizados: a mesma etiqueta do cabeçalho de Operações (data e hora em que a página foi aberta;
   // no sistema, a última atualização do estoque)
   const carregadoEm = new Date();
   function textoAtualizacao() {
@@ -394,14 +393,14 @@ window.Telas.indicadores = (function () {
   function exportar(ctx) {
     const est = estadoPadrao(ctx);
     const p = ctx.plano;
-    // 25/11/2026: a primeira linha repete a etiqueta "Dados atualizados em…"; depois, uma linha em branco e a tabela
+    // a primeira linha repete a etiqueta "Dados atualizados em…"; depois, uma linha em branco e a tabela
     const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a reservar', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
       ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.reservar.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
         l.doseMedia === null ? '' : +l.doseMedia.toFixed(3), l.unidadeDose])];
     const limpo = (t) => Util.normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const livro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(livro, XLSX.utils.aoa_to_sheet(linhas), 'planejamento_produto');
-    XLSX.writeFile(livro, `planejamento-produto_${limpo(p.safra)}_${limpo(p.fazenda)}_${limpo(p.cultura)}.xlsx`); // 25/11/2026: com a cultura
+    XLSX.writeFile(livro, `planejamento-produto_${limpo(p.safra)}_${limpo(p.fazenda)}_${limpo(p.cultura)}.xlsx`); // com a cultura
   }
 
   // ----- Eventos (repassados pelo Resumo). Devolvem true quando o evento era daqui. -----

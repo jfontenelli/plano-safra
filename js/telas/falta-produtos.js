@@ -2,28 +2,27 @@
  * Previsão de Falta de Produtos: guia da página Planejado × Executado (Gestão da Lavoura › Operações), endereço
  * #/planejado-executado/falta. O cabeçalho (título e guias) vem de js/telas/monitoramento-aplicacoes.js.
  *
- * Barra de filtros padronizada (js/barra-filtros.js) e, embaixo, três cartões (04/11/2026): Estoque suficiente · Falta se
+ * Barra de filtros padronizada (js/barra-filtros.js) e, embaixo, três cartões: Estoque suficiente · Falta se
  * o desvio continuar · Falta mesmo sem desvio, com o número de produtos e "X% de N produtos".
  * Por produto (só os que ainda têm o que aplicar nos filtros):
- *   - necessidade restante: a quantidade planejada nas operações ainda não executadas (a mesma conta do Orçamento, nos
+ *   - necessidade restante: a quantidade planejada nas operações ainda não executadas (a conta de js/consumo.js, nos
  *     talhões marcados; executada: a simulação da Planejado × Executado);
  *   - necessidade com desvio: a restante × (1 + o desvio de quantidade do produto nas OS fechadas, como nos Desvios de
  *     Recomendação; sem OS fechada, 0%);
  *   - estoque: DADOS.estoques (por fazenda e produto; soma das fazendas dos planos filtrados).
  *   Não cobre a restante: Falta mesmo sem desvio; cobre a restante, mas não a com desvio: Falta se o desvio continuar;
  *   senão: Estoque suficiente.
- * Embaixo, o cartão "Disponibilidade de produtos para as operações planejadas" (05/11/2026; antes Simulação das
- * próximas aplicações, com os botões, que saíram): a tabela Insumo · Produto · Desvio médio de quantidade · Cobertura do
+ * Embaixo, o cartão "Disponibilidade de produtos para as operações planejadas": a tabela Insumo · Produto · Desvio médio de quantidade · Cobertura do
  * estoque (estoque ÷ necessidade com desvio) · Operação afetada (seguindo as aplicações na ordem da data planejada, a
  * primeira em que o estoque acaba) · Data prevista de falta (a data planejada dela) · Situação do estoque.
- * Clicar numa linha abre o modal do produto, na tela toda (04/11/2026): cabeçalho (produto, insumo, safra · cultura ·
+ * Clicar numa linha abre o modal do produto, na tela toda: cabeçalho (produto, insumo, safra · cultura ·
  * fazenda), três cartões (Estoque atual · Aplicando a dose recomendada · Se o desvio continuar), o gráfico "Quantidade
  * de produto por operação" (todas as operações que usam o produto: Recomendado verde, Aplicado azul, Previsto com desvio
  * azul tracejado, Falta prevista vermelha), o aviso da falta em texto e o rodapé com o desvio médio e Fechar.
  * À mostra: Safra · Cultura · Empresa · Fazenda · Talhão · Insumo · Produto; no Mais filtros: Ano agrícola · Atividade
  * produtiva · Operação agrícola (e os que não couberem na linha). Opções dos planos com versão publicada (a última).
  * Insumo: a classe do produto (Fungicida, Herbicida…; sem classe, o grupo de insumo), a mesma da coluna Insumo e da
- * etiqueta do modal (04/11/2026); Produto: os dos insumos marcados; Operação agrícola: as
+ * etiqueta do modal; Produto: os dos insumos marcados; Operação agrícola: as
  * operações planejadas que usam os insumos e produtos marcados. Dependentes: Ano e Atividade › Safra e Cultura;
  * Empresa › Fazenda › Talhão; Insumo › Produto › Operação agrícola. Os filtros-base acompanham entre as páginas.
  */
@@ -39,7 +38,7 @@ window.Telas.faltaProdutos = (function () {
     ['talhao', 'Talhão', ['Todos', 'Nenhum', 'talhões'], 104],
     ['insumo', 'Insumo', ['Todos', 'Nenhum', 'insumos'], 124],
     ['produto', 'Produto', ['Todos', 'Nenhum', 'produtos'], 124],
-    // Situação do estoque (05/11/2026): Suficiente · Insuficiente; filtra só a tabela (os cartões contam todos)
+    // Situação do estoque: Suficiente · Insuficiente; filtra só a tabela (os cartões contam todos)
     ['situacao', 'Situação do estoque', ['Todas', 'Nenhuma', 'situações'], 124]
   ];
   const SITUACOES = [{ valor: 'suficiente', nome: 'Suficiente' }, { valor: 'falta', nome: 'Insuficiente' }];
@@ -66,14 +65,14 @@ window.Telas.faltaProdutos = (function () {
   const planosFiltrados = () => comPublicada().filter((p) => Object.keys(valorDe).every((c) => marcado(c, valorDe[c](p))));
   const planosPara = (chave) => comPublicada().filter((p) => (DEPENDE[chave] || []).every((c) => marcado(c, valorDe[c](p))));
   // Insumos planejados dos planos filtrados (e dos talhões marcados): um por produto, operação e talhão, com o grupo de
-  // insumo (a mesma conta do Orçamento)
+  // insumo (js/consumo.js)
   function insumos() {
     const saida = [];
     planosFiltrados().forEach((p) => {
       const v = Versoes.ultimaPublicada(p);
       const talhoes = Util.talhoesPlano(p, v).filter((t) => marcado('talhao', `${p.fazenda}|${t.nome}`));
       Versoes.grupos(p, v).forEach((g) => g.operacoes.forEach((op) => {
-        Telas.orcamento.consumoDoPlano(p, [{ ...g, operacoes: [op] }], talhoes)
+        Consumo.doPlano(p, [{ ...g, operacoes: [op] }], talhoes)
           .filter((i) => i.quantidade > 0)
           .forEach((i) => saida.push({ ...i, operacao: op.nome }));
       }));
@@ -102,7 +101,7 @@ window.Telas.faltaProdutos = (function () {
           else if (base && op.dap !== null && op.dap !== undefined && op.dap !== '') planejado = MA().somaDias(base, Number(op.dap));
           const i = g.tipo === 'Sementes' ? iT : iT * 3 + iOp;
           if (planejado && MA().execucao(p, t.nome, op, g, planejado, iT, i).executada) return;
-          Telas.orcamento.consumoDoPlano(p, [{ ...g, operacoes: [op] }], [t])
+          Consumo.doPlano(p, [{ ...g, operacoes: [op] }], [t])
             .filter((x) => x.quantidade > 0 && marcado('insumo', classeDe(x)) && marcado('produto', x.produto))
             .forEach((x) => {
               const n = mapa.get(x.produto) || { produto: x.produto, grupo: x.grupo, unidade: x.unidade, restante: 0, porFazenda: {}, aplicacoes: [] };
@@ -128,11 +127,6 @@ window.Telas.faltaProdutos = (function () {
       });
     return (produto) => { const x = soma.get(produto); return x && x.rec ? x.apl / x.rec - 1 : 0; };
   }
-  const CARTOES = [
-    ['suficiente', 'Estoque suficiente'],
-    ['desvio', 'Falta com desvio'],
-    ['falta', 'Falta sem desvio']
-  ];
   function previsao() {
     const desvioDe = desvios();
     const fazendas = [...new Set(planosFiltrados().map((p) => p.fazenda))];
@@ -140,13 +134,13 @@ window.Telas.faltaProdutos = (function () {
       const desvio = desvioDe(n.produto);
       const comDesvio = n.restante * (1 + desvio);
       const estoque = fazendas.reduce((s, f) => s + (((DADOS.estoques || {})[f] || {})[n.produto] || 0), 0);
-      // Situação com a dose recomendada (05/11/2026): o estoque cobre ou não a necessidade restante
+      // Situação com a dose recomendada: o estoque cobre ou não a necessidade restante
       const situacao = estoque < n.restante ? 'falta' : 'suficiente';
       return { ...n, desvio, comDesvio, estoque, situacao };
     });
   }
   const fmt = (n) => n.toLocaleString('pt-BR');
-  // Cartão no formato do Resumo do orçamento (04/11/2026): ícone num círculo na cor da situação, rótulo pequeno, valor
+  // Cartão no formato do Resumo do orçamento: ícone num círculo na cor da situação, rótulo pequeno, valor
   // grande e o texto de apoio. Os mesmos ícones na página e no modal: caixa (estoque, verde), alerta (laranja) e proibido
   // (vermelho)
   const ICONE = { suficiente: () => Icones.caixa, desvio: () => Icones.alerta, falta: () => Icones.proibido,
@@ -156,20 +150,19 @@ window.Telas.faltaProdutos = (function () {
           <div class="orc-card fp-card fp-card--${id}"><span class="orc-card__icone" aria-hidden="true">${ICONE[id]()}</span>
             <div class="orc-card__corpo"><span class="orc-card__rotulo">${rotulo}</span><strong class="orc-card__numero">${valor}</strong>
               <span class="fp-card__texto">${texto}</span></div></div>`;
-  // No modal, os cartões das duas previsões escolhem a previsão do gráfico (no lugar dos botões; 04/11/2026)
-  const nomeSituacao = Object.fromEntries(CARTOES);
+  // No modal, os cartões das duas previsões escolhem a previsão do gráfico (no lugar dos botões)
   // Simulação: a necessidade com a dose recomendada (fator 1) ou mantendo o desvio médio do produto (1 + desvio).
   // Cobertura = estoque ÷ necessidade; a operação de risco: seguindo as aplicações pela data planejada (sem data, no fim),
   // a primeira em que a soma passa do estoque
   function simulacao(lista) {
     return lista.map((x) => {
-      const fator = 1; // dose recomendada (05/11/2026; antes mantendo o desvio médio)
+      const fator = 1; // dose recomendada
       const necessidade = x.restante * fator;
       const cobertura = necessidade > 0 ? x.estoque / necessidade : Infinity;
       const ordem = [...x.aplicacoes].sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999') || a.talhao.localeCompare(b.talhao, 'pt-BR', { numeric: true }));
       let soma = 0;
       const risco = ordem.find((a) => { soma += a.quantidade * fator; return soma > x.estoque + 1e-9; }) || null;
-      // Operações afetadas (05/11/2026): as das aplicações que o estoque já não cobre (fazenda + operação)
+      // Operações afetadas: as das aplicações que o estoque já não cobre (fazenda + operação)
       let acum = 0;
       const afetadas = new Set(ordem.filter((a) => { acum += a.quantidade * fator; return acum > x.estoque + 1e-9; })
         .map((a) => `${a.fazenda}|${a.operacao}`));
@@ -183,12 +176,11 @@ window.Telas.faltaProdutos = (function () {
   // Desvio médio de quantidade do produto nas OS fechadas (aplicado ÷ recomendado − 1, as somas, como o Top 10 dos
   // Desvios de dose em Quantidade): "+12%" aplicou a mais, "−3%" a menos (sem OS fechada, "0%")
   const pct = (d) => { const n = Math.round(d * 100); return `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n))}%`; };
-  // Tabela "Disponibilidade de produtos para as operações planejadas" (05/11/2026, imagem da usuária; antes "Simulação
-  // das próximas aplicações", com os botões Aplicar dose recomendada · Manter desvio médio, que saíram): sempre mantendo
+  // Tabela "Disponibilidade de produtos para as operações planejadas": sempre mantendo
   // o desvio médio do produto. Colunas: Insumo · Produto · Desvio médio de quantidade · Cobertura do estoque · Operação afetada
   // · Data prevista de falta · Situação do estoque (Suficiente ou Insuficiente; insuficiente = falta com ou sem desvio,
   // em vermelho, também o desvio da linha)
-  // Páginas (05/11/2026, como o Detalhamento por OS dos Desvios de dose): "1–10 de 9 produtos", ‹ Página 1 de 1 › e
+  // Páginas (como o Detalhamento por OS dos Desvios de dose): "1–10 de 9 produtos", ‹ Página 1 de 1 › e
   // Itens por página (10, 25, 50)
   const POR_PAGINA = [10, 25, 50];
   function tabela(lista) {
@@ -249,7 +241,7 @@ window.Telas.faltaProdutos = (function () {
     return { ...r, falta: Math.min(daOperacao, ate - x.estoque) };
   }
   // Todas as aplicações do produto (feitas e próximas), um ponto por data planejada, somando os talhões daquele dia, com
-  // o nome da(s) operação(ões) (04/11/2026; antes, um ponto por operação):
+  // o nome da(s) operação(ões):
   // recomendado (todas), aplicado (as feitas: o da OS fechada ou, sem ela, o recomendado) e previsto com desvio (as
   // próximas: o aplicado dos talhões já feitos + o recomendado × (1 + desvio) dos que faltam)
   function operacoesDoProduto(x) {
@@ -266,7 +258,7 @@ window.Telas.faltaProdutos = (function () {
         const base = plantio ? Planos.dataPlantioTalhao(plantio, t.nome) : null;
         grupos.forEach((g) => g.operacoes.forEach((op, iOp) => {
           if (g.tipo === 'Colheita' || !marcado('operacao', op.nome)) return;
-          const rec = Telas.orcamento.consumoDoPlano(p, [{ ...g, operacoes: [op] }], [t])
+          const rec = Consumo.doPlano(p, [{ ...g, operacoes: [op] }], [t])
             .filter((i) => i.produto === x.produto).reduce((s2, i) => s2 + i.quantidade, 0);
           if (!rec) return;
           let planejado = null;
@@ -289,16 +281,7 @@ window.Telas.faltaProdutos = (function () {
     return [...ops.values()].map((o) => ({ ...o, operacao: o.operacoes.join(' + '), feita: o.feitas === o.total }))
       .sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999'));
   }
-  // Nome da operação embaixo do ponto: em até duas linhas (quebra no espaço mais perto do meio)
-  function duasLinhas(nome) {
-    if (nome.length <= 18) return [nome];
-    const meio = nome.length / 2;
-    const espacos = [...nome].map((c, k) => (c === ' ' ? k : -1)).filter((k) => k > 0);
-    if (!espacos.length) return [nome];
-    const k = espacos.reduce((m, e) => (Math.abs(e - meio) < Math.abs(m - meio) ? e : m));
-    return [nome.slice(0, k), nome.slice(k + 1)];
-  }
-  // Eixo das datas (04/11/2026, opção 2): embaixo de todo ponto (toda aplicação planejada), em duas linhas retas, a
+  // Eixo das datas (opção 2): embaixo de todo ponto (toda aplicação planejada), em duas linhas retas, a
   // data e a operação abreviada para caber no espaço entre os pontos ("1ª Fungicida" → "1ª Fung."); o nome inteiro
   // aparece ao passar o mouse
   const alturaEixo = () => 44;
@@ -321,12 +304,11 @@ window.Telas.faltaProdutos = (function () {
         <text class="fp-graf__eixo-data" x="${x(i)}" y="${base + 18}" text-anchor="middle">${dataCurta(o.data)}</text>
         <text class="fp-graf__eixo-op" x="${x(i)}" y="${base + 33}" text-anchor="middle">${Util.escapar(abreviar(o.operacao, max))}</text></g>`).join('');
   }
-  // Gráfico "Projeção do estoque por operação" (05/11/2026, imagem da usuária; antes as previsões com desvio e com a dose
-  // recomendada): a mesma linha do tempo; o Estoque atual até hoje em linha verde cheia (reconstruído: o atual + o que
+  // Gráfico "Projeção do estoque por operação": a mesma linha do tempo; o Estoque atual até hoje em linha verde cheia (reconstruído: o atual + o que
   // foi aplicado depois de cada data) e o Estoque previsto em verde pontilhado, com a dose recomendada, caindo a cada
   // aplicação até zerar; na data planejada em que ele acaba, a linha vertical vermelha com o selo "Estoque insuficiente
-  // a partir de 05/12". dataFalta: a data (planejada) em que o estoque acaba com a dose recomendada (ou null)
-  // 05/11/2026 (teste da usuária): depois da falta, o previsto desce abaixo do zero, até o que falta comprar; com muitas
+  // a partir de 05/12". dataFalta: a data (planejada) em que o estoque acaba com a dose recomendada (ou null).
+  // Depois da falta, o previsto desce abaixo do zero, até o que falta comprar; com muitas
   // aplicações o gráfico fica mais largo que a área (rola na horizontal) e o eixo do estoque fica parado à esquerda
   // (eixoFixo: as marcas do eixo saem do svg e vão para o HTML ao lado). Devolve { svg, eixo, xDe }.
   function graficoEstoque(ops, un, x0, L = 1200, A = 300, dataFalta = null, eixoFixo = false) {
@@ -337,8 +319,8 @@ window.Telas.faltaProdutos = (function () {
     const ultimaFeita = comAplicado.length ? comAplicado[comAplicado.length - 1] : -1;
     // Até hoje: depois de cada aplicação feita, o atual + o aplicado nas datas seguintes
     const ate = comAplicado.map((i) => [i, x0.estoque + ops.slice(i + 1).reduce((t, o) => t + o.aplicado, 0)]);
-    // Previsto (dose recomendada): a partir do estoque atual, menos o recomendado de cada próxima aplicação
-    // 11/11/2026 (teste da usuária): o que ainda falta aplicar em datas até a última aplicação feita (operação feita só em
+    // Previsto (dose recomendada): a partir do estoque atual, menos o recomendado de cada próxima aplicação.
+    // O que ainda falta aplicar em datas até a última aplicação feita (operação feita só em
     // parte dos talhões, ou atrasada) não volta no tempo: entra no primeiro ponto previsto depois dela, para a linha
     // prevista sair do último ponto do Estoque atual e seguir sempre para a direita
     let usado = 0;
@@ -365,12 +347,12 @@ window.Telas.faltaProdutos = (function () {
     // Linha vertical vermelha na data da falta, com o selo em duas linhas, centrado nela (sem sair do gráfico)
     const iFalta = dataFalta ? ops.findIndex((o) => o.data === dataFalta) : -1;
     // Estoque previsto: verde pontilhado até a data da falta e, dali em diante (sem estoque, no zero), vermelho
-    // pontilhado (05/11/2026)
+    // pontilhado
     const linhasPrevistas = () => {
       if (prev.length < 2) return '';
       const k = iFalta >= 0 ? prev.findIndex(([i]) => i >= iFalta) : -1;
       if (k < 1) return `<path class="fp-graf__linha fp-graf__linha--prevista" d="${linha(prev)}"/>`;
-      // Verde até o ponto do estoque insuficiente (a linha vertical); vermelho só dali em diante (05/11/2026)
+      // Verde até o ponto do estoque insuficiente (a linha vertical); vermelho só dali em diante
       const verde = linha(prev.slice(0, k + 1));
       const vermelho = linha(prev.slice(k));
       return `<path class="fp-graf__linha fp-graf__linha--prevista" d="${verde}"/>
@@ -405,11 +387,11 @@ window.Telas.faltaProdutos = (function () {
   }
 
   // Etiqueta ao lado do nome do produto e coluna Insumo da tabela: a classe do cadastro (Fungicida, Herbicida, Inseticida, Micronutriente…);
-  // sem classe (ex.: sementes), o grupo de insumo (04/11/2026)
+  // sem classe (ex.: sementes), o grupo de insumo
   const classeDe = (x) => ((DADOS.defensivos || []).find((d) => d.produto === x.produto) || {}).classe || x.grupo;
   // Modal do produto (tela toda): cabeçalho, três cartões no padrão da página (Estoque · Se o desvio continuar · Aplicando
-  // a dose recomendada), o gráfico do estoque (sem o aviso embaixo, 04/11/2026) e, no rodapé, ‹ Produto 1 de 9 › (05/11/2026: sem o desvio médio)
-  // Tabela das OS do produto no modal (05/11/2026): as OS fechadas do produto nos filtros da página, só com a
+  // a dose recomendada), o gráfico do estoque (sem o aviso embaixo) e, no rodapé, ‹ Produto 1 de 9 › (sem o desvio médio)
+  // Tabela das OS do produto no modal: as OS fechadas do produto nos filtros da página, só com a
   // quantidade (Nº OS · Safra · Empresa · Fazenda · Talhão · Operação · Produto · Quantidade recomendada · Quantidade
   // aplicada · Desvio Qtd (%)), no formato do Detalhamento por OS dos Desvios de dose. Abre do maior para o menor
   // desvio; todas as colunas ordenam (1º clique crescente, 2º decrescente); 5 OS por página.
@@ -476,7 +458,7 @@ window.Telas.faltaProdutos = (function () {
         <button class="botao-icone painel-talhao__seta" type="button" data-fp-ir="${alvo ? Util.escapar(alvo) : ''}" data-fp-passo="${passo}" ${alvo ? '' : 'disabled'}
                 title="${alvo ? `${rotulo}: ${Util.escapar(alvo)}` : rotulo}" aria-label="${rotulo}${alvo ? `: ${Util.escapar(alvo)}` : ''}">${icone}</button>`;
     const un = x.unidade;
-    // Com a dose recomendada (05/11/2026): a operação em que o estoque acaba e quanto falta
+    // Com a dose recomendada: a operação em que o estoque acaba e quanto falta
     const rRec = risco(x, 1);
     const faltante = Math.max(0, x.restante - x.estoque);
     const ops = operacoesDoProduto(x);
@@ -485,7 +467,7 @@ window.Telas.faltaProdutos = (function () {
     const contexto = [...new Set(planos.map((p) => `Safra ${p.safra} · ${p.cultura} · Fazenda ${p.fazenda}`))].join(' | ');
     const sinal = (d) => `${d > 0 ? '+' : d < 0 ? '−' : ''}${fmt(Math.round(Math.abs(d * 100)))}%`;
     const daRestante = (v) => (x.restante > 0 ? `${fmt(Math.round(v / x.restante * 100))}% da necessidade restante` : '—');
-    // Cartões (05/11/2026, imagem da usuária): Quantidade total planejada · Necessidade restante · Estoque disponível ·
+    // Cartões: Quantidade total planejada · Necessidade restante · Estoque disponível ·
     // Quantidade faltante (em vermelho; sem falta, "Sem falta" em verde), no padrão dos cartões da página
     const cartaoModal = (id, icone, titulo, valor, texto) => `
           <div class="orc-card fp-ind fp-mc fp-mc--${id}"><span class="orc-card__icone" aria-hidden="true">${icone}</span>
@@ -517,9 +499,9 @@ window.Telas.faltaProdutos = (function () {
           </ul>
           ${ops.length ? '<div class="fp-graf-area" data-fp-graf></div>' : '<p class="ind-vazio">Nenhuma operação com esse produto nos filtros.</p>'}
         </section>
-        <!-- OS do produto (05/11/2026): fechada ao abrir; o botão abre a tabela embaixo e o gráfico diminui para caber -->
+        <!-- OS do produto: fechada ao abrir; o botão abre a tabela embaixo e o gráfico diminui para caber -->
         <section class="fp-secao fp-modal__os" aria-labelledby="fp-os-titulo">
-          <!-- O título abre e fecha a tabela (05/11/2026, imagem da usuária): a seta verde à esquerda -->
+          <!-- O título abre e fecha a tabela: a seta verde à esquerda -->
           <h3 class="fp-secao__titulo fp-os__cab" id="fp-os-titulo">
             <button class="fp-os__alternar" type="button" data-fp-os-alternar aria-expanded="false" aria-controls="fp-os-tabela"></button>
           </h3>
@@ -611,8 +593,7 @@ window.Telas.faltaProdutos = (function () {
     const lista = previsao();
     return `${cartoes(lista)}${tabela(lista)}`;
   }
-  // Indicadores (05/11/2026, imagem da usuária; antes o quadro "Resumo da situação dos produtos" com três cartões):
-  // o título "Risco de falta de produto" e três cartões lado a lado, Total de produtos · Estoque suficiente · Estoque
+  // Indicadores: o título "Risco de falta de produto" e três cartões lado a lado, Total de produtos · Estoque suficiente · Estoque
   // insuficiente (falta com ou sem desvio: as situações Falta com desvio e Falta sem desvio da tabela juntas), com o
   // ícone ao lado do título, o número grande e "X% do total" (no Total, "Produtos analisados").
   const ICONE_IND = { total: () => Icones.caixa, suficiente: () => Icones.caixaOk, desvio: () => Icones.alerta, falta: () => Icones.caixaX, afetadas: () => Icones.alerta };
@@ -634,7 +615,6 @@ window.Telas.faltaProdutos = (function () {
               const n = lista.filter(conta).length;
               return ind(id, titulo, n, total ? `${fmt(Math.round(n / total * 100))}% do total` : '—');
             }).join('')}
-            <!-- O cartão Operações afetadas saiu em 05/11/2026 (não contribuiu muito) -->
           </div>
         </section>`;
   }
@@ -652,7 +632,7 @@ window.Telas.faltaProdutos = (function () {
     }
     if (chave === 'insumo' || chave === 'produto' || chave === 'operacao') {
       const lista = insumos().filter((i) => (DEPENDE[chave] || []).every((c) => marcado(c, c === 'insumo' ? classeDe(i) : i.produto)));
-      // Insumo (04/11/2026): a classe do produto (Fungicida, Herbicida…), a mesma da coluna Insumo e da etiqueta do modal
+      // Insumo: a classe do produto (Fungicida, Herbicida…), a mesma da coluna Insumo e da etiqueta do modal
       if (chave === 'insumo') {
         return [...new Set(lista.map((i) => classeDe(i)))].sort((a, b) => a.localeCompare(b, 'pt-BR')).map((g) => ({ valor: g, nome: g }));
       }

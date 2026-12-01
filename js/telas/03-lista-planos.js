@@ -2,22 +2,22 @@
  * Tela 03 — Planos de Safra, lista de planos (docs/telas/03-lista-planos.md)
  * Aparece no menu Plano de Safra › Planos quando existe ao menos um plano.
  * Duas guias com os mesmos filtros: Planos de Safra (o Painel: Telas.painelPlanos, uma linha por fazenda e safra) e
- * Histórico de versões (uma linha por versão de cada plano). O Cronograma de Safras, que foi guia aqui, virou item do
- * menu em 11/11/2026 (js/telas/cronograma-safras.js).
+ * Histórico de versões (uma linha por versão de cada plano). O Cronograma de Safras é item do
+ * menu (js/telas/cronograma-safras.js).
  */
 window.Telas = window.Telas || {};
 
 window.Telas.listaPlanos = (function () {
   const esc = Util.escapar;
 
-  // 29/11/2026: sem a coluna Atividade (Atividade saiu de todo o protótipo; os planos ficam em Agricultura)
-  // Filtros (04/11/2026, padronizados: js/barra-filtros.js): os seis filtros-base (Ano agrícola, Atividade produtiva,
+  // sem a coluna Atividade (os planos são todos de Agricultura)
+  // Filtros (padronizados: js/barra-filtros.js): os seis filtros-base (Ano agrícola, Atividade produtiva,
   // Safra, Cultura, Empresa e Fazenda), compartilhados com as outras páginas, e o filtro de cada guia: Situação do plano
   // (Planos de Safra) e Status do plano (Histórico de versões, o status de cada versão). Caixas de várias escolhas;
   // o que não cabe na linha vai para o Mais filtros. Dependentes: Ano agrícola e Atividade limitam Safra e Cultura;
   // Empresa limita Fazenda (as da empresa, mesmo sem plano)
-  // Status do plano (30/11/2026: nome nas duas guias, antes Situação do plano no Planos de Safra): só Em construção e
-  // Atualizado (o plano criado já nasce Em construção; o Não iniciado saiu do filtro)
+  // Status do plano (nome nas duas guias): só Em construção e
+  // Atualizado (o plano criado já nasce Em construção; o filtro não tem Não iniciado)
   const STATUS_PLANO = [['construcao', 'Em construção'], ['publicada', 'Atualizado']];
   const STATUS = [['construcao', 'Em construção'], ['revisada', 'Atualizado']];
   const filtros = { statusPlano: 'todos', status: 'todos', filial: 'todos', aglomerado: 'todos', busca: {}, filtroAberto: null };
@@ -27,7 +27,7 @@ window.Telas.listaPlanos = (function () {
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124]
   ];
-  // 30/11/2026: Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
+  // Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
   // fazenda de cada plano, como em Cadastros › Talhões)
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa', 'filial', 'aglomerado'] };
   const nivelDe = (fazenda, campo) => ((DADOS.filialAglomerado || {})[fazenda] || {})[campo] || '';
@@ -108,11 +108,11 @@ window.Telas.listaPlanos = (function () {
   const GUIAS = [['painel', 'Planos de Safra'], ['historico', 'Histórico de versões']];
   let guia = 'painel';
   // Status de uma versão: a 0.1 de um plano ainda não iniciado aparece como "Não iniciado"
-  // Status de cada versão (11/11/2026): toda versão publicada tem o status Atualizado (Versoes.statusExibido)
+  // Status de cada versão: toda versão publicada tem o status Atualizado (Versoes.statusExibido)
   const statusVersao = (p, v) => (Versoes.aIniciar(p) ? 'nao-iniciado' : Versoes.statusExibido(p, v));
 
   function desenhar() {
-    // Abre sempre só no Ano agrícola (09/11/2026): o ano vem das outras páginas (no começo, o atual) e os demais filtros
+    // Abre sempre só no Ano agrícola: o ano vem das outras páginas (no começo, o atual) e os demais filtros
     // em Todas (as safras, culturas e fazendas daquele ano), também ao voltar de um plano. Depois de criar planos, no
     // ano agrícola deles. Os demais filtros só mudam as outras páginas se a pessoa mexer neles aqui.
     if (safraPedida) {

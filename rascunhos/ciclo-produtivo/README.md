@@ -21,4 +21,6 @@ Em 11/11/2026 a usuária pediu para **deixar o Ciclo Produtivo em rascunho**: a 
 | `js/telas/05-calendario.js` · guias do Resumo | saiu `['infografico', Icones.grafico, 'Ciclo Produtivo']` da lista Tabela · Ciclo Produtivo · Produtos | voltar o item entre Tabela e Produtos |
 | `js/telas/05-calendario.js` · visão aberta | `estado.visao` só aceita `'produtos'` (senão, Tabela) | voltar `['infografico', 'produtos']` |
 
+**Desde 01/12/2026 esse código saiu do protótipo** (limpeza do código sem uso, para os devs). Ele está na marca do git `codigo-parado-01-12-2026`; para retomar, traga de lá os trechos citados abaixo.
+
 **O código continua no protótipo, adormecido:** a função `infografico(ctx, lista)` e as fases (`faseDe`, `visualDe`, `colunas`, `tituloColuna`, `IMAGENS`) em `js/telas/05-calendario.js`, os estilos do infográfico em `css/estilo.css` e as imagens em `img/fenologia/`. Recolocando a guia, ela volta a funcionar (pelo DAP, sem a fenologia).

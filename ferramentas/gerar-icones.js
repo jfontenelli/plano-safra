@@ -43,21 +43,21 @@ const TELAS = {
   limpar: 'icone_filtros_limpar', ajustes: 'icone_filtros_mais_filtros', filtro: 'icone_filtros_recolher_expandir', busca: 'icone_filtros_pesquisar',
   fechar: 'icone_geral_fechar', mais: 'icone_botao_criar', lista: 'icone_geral_lista', lapis: 'icone_acao_editar',
   lixeira: 'icone_acao_excluir', copiar: 'icone_acao_copiar', desfazer: 'icone_acao_desfazer',
-  baixar: 'icone_botao_exportar', planilha: 'icone_inicio_plano_importar_planilha', disquete: 'icone_plano_alteracoes_salvas',
+  baixar: 'icone_botao_exportar', disquete: 'icone_plano_alteracoes_salvas',
   carregando: 'icone_plano_salvando', voltar: 'icone_botao_voltar', seta: 'icone_geral_seta_direita',
   anterior: 'icone_geral_anterior', proxima: 'icone_geral_proxima', abaixo: 'icone_geral_abrir_abaixo', acima: 'icone_geral_fechar_acima',
   recolher: 'icone_geral_recolher', expandir: 'icone_geral_expandir', ampliar: 'icone_painel_ampliar', reduzir: 'icone_painel_reduzir',
   certo: 'icone_geral_confirmado', info: 'icone_aviso_informacao', alerta: 'icone_aviso_alerta',
-  calendario: 'icone_geral_calendario', relogio: 'icone_geral_relogio', grafico: 'icone_geral_grafico',
-  documento: 'icone_planos_lista_cadastrados', casa: 'icone_plano_trilha_inicio', inserir: 'icone_plano_inserir_operacao',
+  calendario: 'icone_geral_calendario', relogio: 'icone_geral_relogio',
+  documento: 'icone_planos_lista_cadastrados', casa: 'icone_plano_trilha_inicio',
   broto: 'icone_plano_grupo_fertilidade', talhoes: 'icone_plano_talhoes', tabela: 'icone_plantio_visao_tabela',
   mapa: 'icone_plantio_visao_mapa', pizza: 'icone_plantio_visao_indicadores', colheita: 'icone_indicadores_colheita',
   caixa: 'icone_resumo_produtos', prancheta: 'icone_validacao_resumo', proibido: 'icone_validacao_ignorar',
-  olhoFechado: 'icone_validacao_pendencia_ignorada', ordenar: 'icone_tabela_ordenar', alfinete: 'icone_tabela_fixar_coluna',
+  olhoFechado: 'icone_validacao_pendencia_ignorada', ordenar: 'icone_tabela_ordenar',
   mais_opcoes: 'icone_tabela_mais_acoes', pendente: 'icone_status_atrasada', executada: 'icone_status_executada',
   sincronizar: 'icone_operacoes_dados_atualizados', caixaOk: 'icone_estoque_suficiente', caixaX: 'icone_estoque_insuficiente',
   camadas: 'icone_estoque_quantidade_planejada', importar: 'icone_talhoes_importar_geometria',
-  poligono: 'icone_talhoes_desenhar_poligono', desmarcar: 'icone_talhoes_limpar_selecao', enquadrar: 'icone_talhoes_enquadrar_fazenda'
+  poligono: 'icone_talhoes_desenhar_poligono', enquadrar: 'icone_talhoes_enquadrar_fazenda'
 };
 Object.entries(TELAS).forEach(([chave, nome]) => salvar(nome, miolo(window.Icones[chave])));
 

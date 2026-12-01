@@ -2,7 +2,7 @@
  * Cálculos e formatação usados por várias telas.
  */
 window.Util = {
-  // Região Gerencial da fazenda (24/11/2026; no ERP Compass): a ligada à fazenda; sem ela, a do aglomerado da fazenda
+  // Região Gerencial da fazenda (no ERP Compass): a ligada à fazenda; sem ela, a do aglomerado da fazenda
   regiaoDaFazenda(fazenda) {
     const aglomerado = ((DADOS.filialAglomerado || {})[fazenda] || {}).aglomerado;
     return (DADOS.regiaoFazenda || {})[fazenda] || (DADOS.regiaoAglomerado || {})[aglomerado] || '';
@@ -27,7 +27,7 @@ window.Util = {
     const regiao = Util.regiaoDaFazenda(fazenda);
     return regiao ? Util.cicloNaRegiao(v, regiao, safra) : null;
   },
-  // Nível Empresa à mostra? (DADOS.usaEmpresa; escondido no protótipo desde 09/11/2026)
+  // Nível Empresa à mostra? (DADOS.usaEmpresa; escondido no protótipo)
   comEmpresa() { return DADOS.usaEmpresa !== false; },
   // Listas de filtros, colunas e níveis ([chave, rótulo, ...]): sem o nível Empresa, tira a entrada 'empresa'
   semEmpresa(lista) { return lista.filter((x) => (Array.isArray(x) ? x[0] : x) !== 'empresa' || Util.comEmpresa()); },
@@ -49,8 +49,8 @@ window.Util = {
   },
 
   // Talhões incluídos no plano (Criar Plano; depois, Editar talhões), da versão aberta ou da versão indicada.
-  // Sem a lista: todos os da fazenda. A área é a planejada no plano (09/11/2026: Criar Plano e Editar talhões; vale
-  // em tudo: quantidades, Orçamento, OS); a do cadastro fica em areaCadastrada.
+  // Sem a lista: todos os da fazenda. A área é a planejada no plano (Criar Plano e Editar talhões; vale
+  // em tudo: quantidades, OS); a do cadastro fica em areaCadastrada.
   talhoesPlano(plano, versao) {
     const todos = DADOS.talhoes[plano.fazenda] || [];
     const nomes = versao && window.Versoes ? Versoes.talhoes(plano, versao) : plano.talhoes;
@@ -95,7 +95,7 @@ window.Util = {
     const [a, b] = String(nome).split('/').map((x) => 2000 + Number(x));
     if (!Number.isFinite(a)) return { nome, anoAgricola: null };
     const ano = a === b ? a - 1 : a;
-    // 24/11/2026: sem sobreposição: safra de 01/09 ao fim de fevereiro; safrinha de 01/03 a 31/08
+    // sem sobreposição: safra de 01/09 ao fim de fevereiro; safrinha de 01/03 a 31/08
     const fimFev = (y) => `${y}-02-${(y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28}`;
     return { nome, descricao: a === b ? `${a}/${a}` : `${a}/${a + 1}`, apelido: String(a),
       inicio: a === b ? `${a}-03-01` : `${a}-09-01`, fim: a === b ? `${a}-08-31` : fimFev(a + 1), anoAgricola: ano };
@@ -125,7 +125,7 @@ window.Util = {
   },
 
   // Ano agrícola que os filtros mostram ao abrir: o de hoje (01/09 a 31/08) se tiver planos; senão, o mais recente
-  // Ano agrícola mais recente com planos (Calendário Agrícola e Orçamento abrem nele)
+  // Ano agrícola mais recente com planos (o Calendário Agrícola abre nele)
   anoAgricolaMaisRecente(anos) {
     return anos[anos.length - 1] ?? '';
   },

@@ -1,10 +1,10 @@
 /*
- * Operações Agrícolas (antes Planejado x Executado e, antes ainda, Aplicações do menu Monitoramento), no menu Gestão da Lavoura › Operações Agrícolas.
- * A primeira guia, Calendário Agrícola, é a página de js/telas/os-calendario.js (com o mesmo cabeçalho).
+ * Gestão › Operações e Gestão › Estoque: o cabeçalho com as guias e a guia Desvios de data.
+ * A guia Calendário é a página de js/telas/os-calendario.js (com o mesmo cabeçalho).
  * Filtros com várias escolhas (as caixas da Agenda Agrícola): Safra (as do cadastro dos anos marcados: 26/27, 27/27…),
  * Cultura, Empresa, Fazenda, Talhão, Grupo de operação (abre em Defensivo) e Operação (abre com as fungicidas do modelo);
  * em "Mais filtros", o painel "Filtros adicionais" com Ano agrícola e Atividade produtiva (e os que não couberem na
- * linha); e Limpar filtros (04/11/2026).
+ * linha); e Limpar filtros.
  * Tabela com uma linha por talhão: Fazenda, Talhão, Variedade, Plantas/m, Data de plantio, uma coluna por operação
  * marcada (na ordem do DAP), Aplicações executadas e Dias sem aplicação. Botões Planejado e Executado
  * (ao menos um ligado); com os dois, aparece a Dif. (dias). Usa a última versão publicada de cada plano.
@@ -16,7 +16,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
   const Cal = () => Telas.calendario;
   const esc = Util.escapar;
   // Base de filtros de todas as páginas (Ano agrícola, Atividade produtiva, Safra, Cultura, Empresa, Fazenda, Talhão), ora
-  // à mostra, ora no Mais filtros. Aqui (04/11/2026): à mostra, de Safra a Talhão, Grupo de operação e Operação; no Mais
+  // à mostra, ora no Mais filtros. Aqui: à mostra, de Safra a Talhão, Grupo de operação e Operação; no Mais
   // filtros, Ano agrícola e Atividade produtiva
   // Sem o nível Empresa (Util.comEmpresa), sem o filtro Empresa (fica em Todas)
   const FILTROS = Util.semEmpresa([
@@ -29,7 +29,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
     ['operacao', 'Operação', ['Todas', 'Nenhuma', 'operações']]
   ]);
   // Largura mínima de cada filtro à mostra (o rótulo e o valor inteiros). O que não couber na linha vai para o Mais
-  // filtros, a partir do último (Operação, Grupo de operação…); quantos ficam à mostra depende da largura da tela (04/11/2026)
+  // filtros, a partir do último (Operação, Grupo de operação…); quantos ficam à mostra depende da largura da tela
   const MINIMO = { safra: 92, cultura: 104, empresa: 124, fazenda: 124, talhao: 104, grupo: 136, operacao: 124 };
   let visiveis = FILTROS.length;
   const MAIS_FILTROS = [
@@ -42,7 +42,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
   // Estado da tela: filtros ('todos' ou a lista do que está marcado), a visão (Tabela ou Linha do tempo), o status
   // escolhido na legenda e a ordenação. Mantém-se ao navegar.
   // Abre (e Limpar filtros volta) na safra atual e no ano agrícola dela; Atividade, Cultura, Empresa, Fazenda e Talhão em
-  // Todas/Todos (as opções são só as dos planos com planejado e executado); o grupo Defensivo e as fungicidas (04/11/2026)
+  // Todas/Todos (as opções são só as dos planos com planejado e executado); o grupo Defensivo e as fungicidas
   const novoEstado = () => {
     const safra = safraAtual();
     return { ano: safra ? [String(Util.anoAgricola(safra))] : 'todos', atividade: 'todos', safra: safra ? [safra] : 'todos',
@@ -76,7 +76,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
   const gruposDe = (p) => Versoes.grupos(p, Versoes.ultimaPublicada(p));
   const marcado = (chave, valor) => Cal().marcado(est, chave, valor);
   // Planos que passam por Ano, Atividade, Safra, Cultura, Empresa, Fazenda e Talhão (com ao menos um talhão marcado).
-  // Filtros dependentes (04/11/2026): Ano agrícola e Atividade limitam as opções de Safra e Cultura; Empresa limita
+  // Filtros dependentes: Ano agrícola e Atividade limitam as opções de Safra e Cultura; Empresa limita
   // Fazenda; Empresa e Fazenda limitam Talhão (ver DEPENDE)
   function passa(p) {
     if (!Object.keys(valorDe).every((c) => marcado(c, valorDe[c](p)))) return false;
@@ -89,30 +89,11 @@ window.Telas.monitoramentoAplicacoes = (function () {
   // com os outros filtros (ex.: as fungicidas da soja com a safra 27/27, de milho), volta a "Todas", para a tabela
   // mostrar o planejado. "Nenhuma" ([]) fica; sem nenhuma opção, também fica.
   function ajustarFiltros() {
-    // Duração › Por talhão: uma Safra, uma Empresa e uma Fazenda por vez (fica a primeira marcada; sem nenhuma, a safra
-    // atual ou a primeira opção)
-    if (filtroUnico()) UNICOS.forEach((chave) => {
-      const ops = opcoes(chave).map((o) => o.valor);
-      const marcadas = ops.filter((v) => marcado(chave, v));
-      if (marcadas.length === 1) return;
-      const atual = chave === 'safra' && ops.includes(safraAtual()) ? safraAtual() : null;
-      est[chave] = [marcadas[0] || atual || ops[0]].filter(Boolean);
-    });
     const v = est.operacao;
     if (est.ultimo === 'operacao' || !Array.isArray(v) || !v.length) return;
     const ops = opcoes('operacao');
     if (ops.length && !ops.some((o) => v.includes(o.valor))) est.operacao = 'todos';
   }
-  const UNICOS = Util.semEmpresa(['safra', 'empresa', 'fazenda']);
-  // Duração › Por talhão: abre (e Limpar filtros volta) com todos os grupos e todas as operações, na primeira operação
-  // pela ordem do DAP; depois, obedece aos filtros
-  function padraoDuracao() {
-    if (!filtroUnico()) return;
-    est.grupo = 'todos';
-    est.operacao = 'todos';
-    est.opDuracao = null;
-  }
-  const filtroUnico = () => est.visao === 'duracao' && (est.duracao || 'talhao') === 'talhao';
   // DAP da operação para a ordem das colunas: Plantio 0; Colheita no fim (vem do ciclo da variedade); sem DAP, no fim
   function dapDe(g, op) {
     if (g.tipo === 'Sementes') return 0;
@@ -226,7 +207,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
         const prazoPlantio = Cal().prazoDe(plantio, gPlantio);
         const dataPlantio = { planejado: base, executada: execPlantio, prazo: prazoPlantio,
           fechamento: fechamento(p, t.nome, 'Plantio', execPlantio, prazoPlantio, iT) };
-        // Colheita (09/11/2026): sempre, como a Data de plantio, qualquer que seja o filtro: plantio + ciclo da
+        // Colheita: sempre, como a Data de plantio, qualquer que seja o filtro: plantio + ciclo da
         // primeira variedade; sem ciclo, "—"
         const gColheita = grupos.find((g) => g.tipo === 'Colheita');
         const opColheita = gColheita && gColheita.operacoes[0];
@@ -290,23 +271,19 @@ window.Telas.monitoramentoAplicacoes = (function () {
   }
 
   // Cabeçalho: título, subtítulo e as guias. A guia Calendário é outra página (js/telas/os-calendario.js, #/calendario-agricola)
-  // com este mesmo cabeçalho (11/11/2026: o Calendário saiu do menu e virou a primeira guia de Operações).
-  // O item Operações do menu abre a página Planejado × Executado (03/11/2026), com as guias Planejado × Executado (a
-  // tabela por talhão), Desvios de Recomendação e Previsão de Falta de Produtos: o título da guia (sem o caminho no topo,
-  // desde 03/11/2026). A Duração da Operação saiu em 29/10/2026; o código dela continua aqui
+  // com este mesmo cabeçalho.
   const GUIAS = [
     ['calendario', 'Calendário', 'Consulte as operações agrícolas planejadas e executadas por ano, mês, semana ou dia.'],
-    // Acompanhamento (11/11/2026; no mesmo dia, Acompanhamento Operacional e Progresso das operações): js/telas/acompanhamento-operacional.js
-    // O subtítulo muda com a guia interna (js/telas/acompanhamento-operacional.js); aqui, o da Visão Atual, que abre primeiro
+    // Acompanhamento: js/telas/acompanhamento-operacional.js
     ['acompanhamento', 'Acompanhamento', 'Acompanhe a área executada, em execução e planejada e a evolução ao longo do tempo da operação selecionada.'],
     ['tabela', 'Desvios de data', 'Compare as datas planejadas e executadas das operações por talhão.'],
-    ['desvios', 'Desvio de produto', 'Analise os desvios entre o recomendado e o executado nas Ordens de Serviço, por produto, operação e nível de análise.'],
+    ['desvios', 'Desvio de produto', 'Analise os desvios entre o recomendado e o executado nas Ordens de Serviço'],
     ['falta', 'Risco de falta de produto', 'Estime a falta de produtos para as operações planejadas.'],
-    // Central OS (11/11/2026: saiu do menu e virou a última guia de Operações): outra página (js/telas/central-corp.js, #/central-os)
+    // Central OS (última guia de Operações): outra página (js/telas/central-corp.js, #/central-os)
     ['central', 'Central OS', 'Acompanhe as ordens de serviço, recomendações e execução das operações agrícolas.']
   ];
-  // Duas páginas no menu Gestão da Lavoura (11/11/2026): Operações (Acompanhamento · Calendário · Desvios de data · Central OS)
-  // e Estoque (Desvios de dose · Risco de falta de produto), com o mesmo cabeçalho; o título é o da página
+  // Duas páginas no menu Gestão: Operações (Acompanhamento · Calendário · Desvios de data · Central OS)
+  // e Estoque (Desvio de produto · Risco de falta de produto), com o mesmo cabeçalho; o título é o da página
   const PAGINAS = {
     operacoes: { titulo: 'Operações', guias: ['acompanhamento', 'calendario', 'tabela', 'central'] },
     estoque: { titulo: 'Estoque', guias: ['desvios', 'falta'] }
@@ -320,8 +297,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
   const marcarCalendario = () => { ultimaGuia.operacoes = 'calendario'; };
   const marcarCentral = () => { ultimaGuia.operacoes = 'central'; };
   // visao: a guia (o Calendário chama com 'calendario'). Só no Calendário, a etiqueta das versões publicadas.
-  // Título da página (05/11/2026; antes "Planejado × Executado"): sempre "Operações", em qualquer guia (Desvios de data ·
-  // Desvios de dose · Risco de falta de produto, antes Previsão de Falta de Produtos); o subtítulo é o da guia aberta.
+  // Título da página: o da página (Operações ou Estoque), em qualquer guia; o subtítulo é o da guia aberta.
   // No Calendário, o nome dele
   const carregadoEm = new Date();
   function seloAtualizacao() {
@@ -338,8 +314,8 @@ window.Telas.monitoramentoAplicacoes = (function () {
           <h1 class="cabecalho__titulo">${pagina.titulo}</h1>
           <p class="cabecalho__subtitulo">${subtitulo}</p>
         </div>`;
-    // Dados atualizados (05/11/2026): a data e a hora em que a página foi aberta (no protótipo, os dados das OS fechadas e
-    // dos estoques não vêm de um sistema), à direita do título, nas quatro guias (também no Calendário, 11/11/2026)
+    // Dados atualizados: a data e a hora em que a página foi aberta (no protótipo, os dados das OS fechadas e
+    // dos estoques não vêm de um sistema), à direita do título, nas quatro guias (também no Calendário)
     return `
       <div class="oa-cabecalho__abas">${titulo}${seloAtualizacao()}</div>
       <nav class="ma-guias" aria-label="Guias de ${pagina.titulo}">
@@ -351,20 +327,17 @@ window.Telas.monitoramentoAplicacoes = (function () {
   function irParaGuia(visao) {
     if (visao === 'calendario') { location.hash = '#/calendario-agricola'; return; }
     if (visao === 'central') { location.hash = '#/central-os'; return; }
-    if (!GUIAS.some(([id]) => id === visao)) visao = 'tabela'; // guia que saiu (Executadas antiga, linha, duracao): abre em Operações
-    if (est.visao !== visao) {
-      est.visao = visao;
-      padraoDuracao();
-    }
+    if (!GUIAS.some(([id]) => id === visao)) visao = 'tabela'; // guia que não existe: abre em Desvios de data
+    est.visao = visao;
   }
 
   // Filtros à mostra; à direita, depois de um traço, Mais filtros (abre o painel "Filtros adicionais", como nos Desvios de
-  // Recomendação) e Limpar filtros (04/11/2026)
+  // Recomendação) e Limpar filtros
   function filtros() {
     const campo = ([chave, rotulo, textos]) => `
         <div class="campo">
           <span class="campo__rotulo">${rotulo}</span>
-          ${Cal().filtroCaixa(est, chave, opcoes(chave), textos, rotulo, { unico: filtroUnico() && UNICOS.includes(chave) })}
+          ${Cal().filtroCaixa(est, chave, opcoes(chave), textos, rotulo)}
         </div>`;
     return `
       ${FILTROS.slice(0, visiveis).map((f) => campo(f).replace('class="campo"', `class="campo" style="min-width: ${MINIMO[f[0]]}px"`)).join('')}
@@ -383,11 +356,9 @@ window.Telas.monitoramentoAplicacoes = (function () {
       </div>`;
   }
 
-  // Status da aplicação, mostrado numa etiqueta na célula dela, com a legenda. Nomes desde 29/10/2026: Antecipada (antes
-  // Iniciada antes), Iniciada na data, Postergada (antes Iniciada com atraso), Atrasada (antes Não iniciada) e Planejada.
-  // As chaves continuam as antigas: 'atrasada' é a Postergada (iniciada depois) e 'pendente' é a Atrasada (não iniciada)
-  // 25/11/2026: Antecipada e Postergada viraram uma só, "Iniciada fora da data" (laranja; chave 'atrasada'), antes ou
-  // depois da data planejada. Ficam Atrasada (vermelha) · Iniciada na data (verde) · Iniciada fora da data · Planejada (cinza)
+  // Status da aplicação, mostrado numa etiqueta na célula dela, com a legenda. Chaves: 'prazo' é Iniciada na data,
+  // 'atrasada' é Iniciada fora da data (laranja; antes ou depois da data planejada), 'pendente' é Atrasada (não
+  // iniciada) e 'futura' é Planejada. Na legenda: Atrasada (vermelha) · Iniciada na data (verde) · Iniciada fora da data · Planejada (cinza)
   const STATUS = [['prazo', 'Iniciada na data'], ['atrasada', 'Iniciada fora da data'], ['pendente', 'Atrasada'], ['futura', 'Planejada']];
   function statusDe(a) {
     if (!a.executada) return a.planejado <= hoje() ? 'pendente' : 'futura';
@@ -439,7 +410,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
     }).map((x) => x.r);
   }
 
-  // ----- Operações (antes Planejadas × Executadas): etiqueta de cada operação, em Datas ou em Dias (Visualizar por) -----
+  // ----- Desvios de data: etiqueta de cada operação, em Datas ou em Dias (Visualizar por) -----
   // Desvio em dias: executada, da planejada à executada (+ depois, − antes); Atrasada, da planejada até hoje; Planejada,
   // de hoje até a planejada (negativo: ainda falta). Usado também para ordenar em Dias.
   function desvioDias(a) {
@@ -463,7 +434,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
 
   // Cartão do talhão (coluna Talhão, parada ao rolar para o lado): o nome, a fazenda, as variedades, uma barrinha por
   // operação na cor do status e "2 de 4 executadas 50%"
-  // O plantio entra nas barrinhas e na conta de executadas (04/11/2026), primeiro, na cor do status dele
+  // O plantio entra nas barrinhas e na conta de executadas, primeiro, na cor do status dele
   function cartaoTalhao(r, cols) {
     const comPlantio = r.plantio && r.plantio.planejado;
     const ops = [...(comPlantio ? [{ nome: 'Plantio' }] : []), ...cols.filter((c) => r.aplic[c.nome])];
@@ -487,124 +458,13 @@ window.Telas.monitoramentoAplicacoes = (function () {
       </div>`;
   }
 
-  // ----- Duração da Operação: só as OS fechadas; duração = da abertura da recomendação (data executada) até o
-  // fechamento da OS, em dias. Por talhão: um gráfico por operação marcada, uma barra por talhão, com a linha do prazo de
-  // conclusão. Por operação: um gráfico, uma barra por operação com a média das durações dos talhões (arredondada) e um
-  // tracejado curto no prazo. Barras verdes; números em cinza escuro. -----
-  const MD_ALTURA = 220;
-  const duracaoDe = (a) => (a && a.fechamento ? diasEntre(a.executada, a.fechamento) : null);
-  const media = (xs) => Math.round(xs.reduce((s, x) => s + x, 0) / xs.length);
-  const plural = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
-  // Eixo: de 0 ao passo acima do maior valor (duração ou prazo), com 5 marcas no máximo
-  function escalaDuracao(maior) {
-    const passo = [1, 2, 5, 10, 20, 50].find((p) => p * 5 >= maior + 1) || 100;
-    return { topo: passo * Math.ceil((maior + 1) / passo), passo };
-  }
-  // barras: [{ rotulo, sub, valor, texto, prazo, titulo }]; prazoUnico: o prazo da linha inteira (Por talhão, se igual em todos).
-  // O número fica acima da barra e do prazo, para o tracejado não passar por cima dele
-  function graficoDuracao(barras, { prazoUnico = null, eixoX = '', larga = false } = {}) {
-    const { topo, passo } = escalaDuracao(Math.max(...barras.map((b) => Math.max(b.valor, b.prazo))));
-    const pct = (v) => `${(v / topo) * 100}%`;
-    const marcas = [];
-    for (let v = 0; v <= topo; v += passo) marcas.push(v);
-    return `
-      <div class="md-grafico ${larga ? 'md-grafico--larga' : ''}">
-        <p class="md-grafico__eixo-y">Duração (dias)</p>
-        <div class="md-plot" style="height:${MD_ALTURA}px">
-          ${marcas.map((v) => `<div class="md-grade" style="bottom:${pct(v)}"><span>${v}</span></div>`).join('')}
-          ${prazoUnico !== null ? `<div class="md-prazo" style="bottom:${pct(prazoUnico)}"><span>${plural(prazoUnico)}</span></div>` : ''}
-          ${barras.map((b) => `
-            <div class="md-col" title="${esc(b.titulo)}">
-              ${prazoUnico === null ? `<span class="md-prazo-curto" style="bottom:${pct(b.prazo)}"></span>` : ''}
-              <div class="md-barra" style="height:${pct(b.valor)}"></div>
-              <span class="md-valor" style="bottom:calc(${pct(Math.max(b.valor, prazoUnico ?? b.prazo))} + 6px)">${b.texto}</span>
-            </div>`).join('')}
-        </div>
-        <div class="md-rotulos">
-          ${barras.map((b) => `<div class="md-rotulo"><strong>${esc(b.rotulo)}</strong>${b.sub ? `<span>${esc(b.sub)}</span>` : ''}</div>`).join('')}
-        </div>
-        ${eixoX ? `<p class="md-grafico__eixo-x">${eixoX}</p>` : ''}
-        <ul class="md-legenda" aria-label="Legenda">
-          <li><span class="md-legenda__barra" aria-hidden="true"></span>Duração da execução</li>
-          <li><span class="md-legenda__prazo" aria-hidden="true"></span>Prazo de conclusão</li>
-        </ul>
-      </div>`;
-  }
-
-  // Todas as operações marcadas, inclusive o Plantio e a Colheita, na ordem do DAP
-  function duracao(ls, cols) {
-    const variasFazendas = new Set(ls.map((r) => r.plano.fazenda)).size > 1;
-    if (est.duracao === 'operacao') {
-      const barras = cols.map((c) => {
-        const aps = ls.map((r) => r.aplic[c.nome]).filter((a) => duracaoDe(a) !== null);
-        if (!aps.length) return null;
-        const valor = media(aps.map(duracaoDe));
-        const prazo = media(aps.map((a) => a.prazo));
-        return { rotulo: c.nome, sub: `Prazo: ${prazo} d`, valor, texto: `${valor} d`, prazo,
-          titulo: `${c.nome} · média de ${plural(valor)} em ${aps.length} ${aps.length === 1 ? 'talhão' : 'talhões'} · prazo de ${plural(prazo)}` };
-      }).filter(Boolean);
-      return `<div class="md-rolagem"><section class="md-secao">
-        <div class="md-nav">${chaveDuracao()}</div>
-        ${barras.length ? graficoDuracao(barras, { larga: true }) : '<p class="ma-construcao">Nenhuma OS fechada nessas operações.</p>'}
-      </section></div>`;
-    }
-    // Por talhão: uma operação por vez (est.opDuracao), com ‹ › para recuar e avançar; só as operações com ao menos uma
-    // OS fechada (est.opsDuracao: a lista do ‹ ›)
-    if (!cols.length) return semOperacao();
-    cols = cols.filter((c) => ls.some((r) => duracaoDe(r.aplic[c.nome]) !== null));
-    est.opsDuracao = cols.map((c) => c.nome);
-    if (!cols.length) return semOperacao('Nenhuma OS fechada nessas operações.');
-    const iOp = Math.max(0, cols.findIndex((c) => c.nome === est.opDuracao));
-    est.opDuracao = cols[iOp].nome;
-    const secoes = [cols[iOp]].map((c) => {
-      const barras = ls.filter((r) => duracaoDe(r.aplic[c.nome]) !== null).map((r) => {
-        const a = r.aplic[c.nome];
-        const valor = duracaoDe(a);
-        return { rotulo: r.talhao, sub: variasFazendas ? r.plano.fazenda : '', valor, texto: String(valor), prazo: a.prazo,
-          titulo: `${r.talhao} · ${r.plano.fazenda} · ${plural(valor)} (abertura ${Util.data(a.executada)}, fechamento ${Util.data(a.fechamento)}) · prazo de ${plural(a.prazo)}` };
-      });
-      const prazos = [...new Set(barras.map((b) => b.prazo))].sort((x, y) => x - y);
-      const prazoTexto = !barras.length ? '' : prazos.length === 1 ? plural(prazos[0]) : `de ${prazos[0]} a ${plural(prazos[prazos.length - 1])}`;
-      return `
-        <section class="md-secao">
-          <div class="md-nav">
-            <div class="md-nav__setas">
-              <button class="botao-icone" type="button" data-ma-op="-1" aria-label="Operação anterior" ${iOp === 0 ? 'disabled' : ''}>${Icones.anterior}</button>
-              <button class="botao-icone" type="button" data-ma-op="1" aria-label="Próxima operação" ${iOp === cols.length - 1 ? 'disabled' : ''}>${Icones.proxima}</button>
-            </div>
-            <div class="md-nav__titulo">
-              <h3 class="md-secao__titulo">${esc(c.nome)} <span class="md-nav__conta">${iOp + 1} de ${cols.length}</span></h3>
-              ${barras.length ? `<p class="md-secao__prazo">Prazo de conclusão: ${prazoTexto}</p>` : ''}
-            </div>
-            ${chaveDuracao()}
-          </div>
-          ${barras.length ? `
-            ${graficoDuracao(barras, { prazoUnico: prazos.length === 1 ? prazos[0] : null, eixoX: 'Talhões' })}`
-            : '<p class="md-secao__vazio">Nenhuma OS fechada nesta operação.</p>'}
-        </section>`;
-    }).join('');
-    return `<div class="md-rolagem">${secoes}</div>`;
-  }
-
-  // Chave Por talhão | Por operação: à direita, no alto da área do gráfico (a legenda fica no rodapé do gráfico)
-  function chaveDuracao() {
-    const modo = est.duracao || 'talhao';
-    const botao = (valor, nome) => `<button class="md-modo__botao ${modo === valor ? 'md-modo__botao--ativo' : ''}" type="button"
-      data-ma-duracao="${valor}" aria-pressed="${modo === valor}">${nome}</button>`;
-    return `<div class="md-modo" role="group" aria-label="Agrupar por">${botao('talhao', 'Por talhão')}${botao('operacao', 'Por operação')}</div>`;
-  }
-  const semOperacao = (texto = 'Marque ao menos uma operação no filtro Operação.') => `<section class="md-secao"><div class="md-nav">${chaveDuracao()}</div>
-    <p class="ma-construcao">${texto}</p></section>`;
-
   function tabela() {
     let cols = operacoes().filter((o) => Cal().marcado(est, 'operacao', o.nome));
-    // Duração: sem a legenda de status (não filtra pelo status escolhido nas outras guias)
-    if (est.visao === 'duracao') return cols.length ? duracao(linhas(cols), cols) : semOperacao();
     // Status escolhido na legenda: só os talhões com ao menos uma aplicação nesse status
     const ls = ordenar(linhas(cols).filter((r) => !est.status || [r.plantio, r.colheita, ...Object.values(r.aplic)].some((a) => a && a.planejado && statusDe(a) === est.status)));
     // O Plantio marcado não ganha coluna: é a Data de plantio
     const temOperacao = cols.length > 0;
-    // A Colheita também não: tem a coluna própria, sempre no fim (09/11/2026)
+    // A Colheita também não: tem a coluna própria, sempre no fim
     cols = cols.filter((c) => !c.plantio && !c.colheita);
     // Com um status escolhido, só as operações que têm aplicação nesse status
     if (est.status) cols = cols.filter((c) => ls.some((r) => r.aplic[c.nome] && statusDe(r.aplic[c.nome]) === est.status));
@@ -617,9 +477,8 @@ window.Telas.monitoramentoAplicacoes = (function () {
           type="button" data-ma-ordenar="${esc(id)}" title="Ordenar por ${esc(rotulo.toLowerCase())}" aria-label="Ordenar por ${esc(rotulo.toLowerCase())}">${ativa ? Icones.acima : Icones.ordenar}</button></span></th>`;
     };
     // Colunas: Talhão (resumo), Estande e Data de plantio paradas à esquerda; as operações; Colheita (sempre, como a
-    // Data de plantio; 09/11/2026); Dias sem aplicação.
-    // A Data de plantio também na etiqueta do status da legenda (04/11/2026; antes a executada numa etiqueta neutra; o
-    // Plantio marcado não ganha coluna própria)
+    // Data de plantio); Dias sem aplicação.
+    // A Data de plantio também na etiqueta do status da legenda (o Plantio marcado não ganha coluna própria)
     const colunas = 5 + cols.length;
     return `
       ${barra()}
@@ -666,7 +525,7 @@ window.Telas.monitoramentoAplicacoes = (function () {
     t.querySelectorAll('[data-fixa]').forEach((c) => { c.style.left = `${esquerda[c.dataset.fixa]}px`; });
   }
 
-  // Barra acima da tabela: legenda dos status da aplicação (clicável). 11/11/2026: cada status no fundo da etiqueta da tabela,
+  // Barra acima da tabela: legenda dos status da aplicação (clicável). cada status no fundo da etiqueta da tabela,
   // com o ícone dela (o calendário; a Atrasada, a exclamação) na cor do texto da etiqueta
   const LEGENDA = ['pendente', 'prazo', 'atrasada', 'futura'].map((id) => STATUS.find(([x]) => x === id));
   // Dica de cada item da legenda (ao clicar, filtra os talhões; clicado de novo, mostra todos)
@@ -762,9 +621,8 @@ window.Telas.monitoramentoAplicacoes = (function () {
         // Limpar filtros não muda a guia, a ordenação nem o Visualizar por
         // Os filtros-base voltam ao começo em todas as páginas
         FiltrosBase.limpar();
-        est = { ...novoEstado(), visao: est.visao, ordem: est.ordem, duracao: est.duracao, modo: est.modo };
+        est = { ...novoEstado(), visao: est.visao, ordem: est.ordem, modo: est.modo };
         FiltrosBase.ler(est);
-        padraoDuracao();
         ctx.estado = est;
         redesenhar('[data-acao="ma-limpar"]');
         return;
@@ -776,24 +634,6 @@ window.Telas.monitoramentoAplicacoes = (function () {
         est.ordem = est.ordem && est.ordem.coluna === coluna
           ? { coluna, sentido: est.ordem.sentido === 'asc' ? 'desc' : 'asc' } : { coluna, sentido: 'asc' };
         redesenhar(`[data-ma-ordenar="${CSS.escape(coluna)}"]`);
-        return;
-      }
-      // Duração: Por talhão | Por operação
-      const porDuracao = e.target.closest('[data-ma-duracao]');
-      if (porDuracao) {
-        const entrou = (est.duracao || 'talhao') !== porDuracao.dataset.maDuracao;
-        est.duracao = porDuracao.dataset.maDuracao;
-        if (entrou) padraoDuracao();
-        redesenhar(`[data-ma-duracao="${est.duracao}"]`);
-        return;
-      }
-      // Duração › Por talhão: recuar e avançar a operação
-      const passo = e.target.closest('[data-ma-op]');
-      if (passo) {
-        const nomes = est.opsDuracao || [];
-        const i = Math.max(0, nomes.indexOf(est.opDuracao)) + Number(passo.dataset.maOp);
-        est.opDuracao = nomes[Math.min(nomes.length - 1, Math.max(0, i))];
-        redesenhar(`[data-ma-op="${passo.dataset.maOp}"]`);
         return;
       }
       // Visualizar por: Datas · Dias

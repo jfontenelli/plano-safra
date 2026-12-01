@@ -21,4 +21,6 @@ Em 11/11/2026 a usuária pediu para **tirar o pré-cadastro desta entrega** e gu
 |---|---|---|
 | `js/telas/04-operacoes.js` | nova constante `PRE_CADASTRO = false`: as buscas de variedade (`opcoesVariedade`) e de princípio ativo/produto (`opcoesCombo`) não oferecem mais o "+ Pré-cadastrar"; os avisos dizem só "Escolha na lista"; a busca de produto sem resultado mostra "Nenhum item encontrado no cadastro" | trocar para `PRE_CADASTRO = true` |
 
+**Desde 01/12/2026 esse código saiu do protótipo** (limpeza do código sem uso, para os devs). Ele está na marca do git `codigo-parado-01-12-2026`; para retomar, traga de lá os trechos citados abaixo.
+
 **O código continua no protótipo, adormecido** (nada mais o chama): `linhaPreCadastro`, `salvarPreCadastro`, `preCadastrarVariedade`, `salvarPrePainel`, os estados `ui.preCadastro` e `ui.prePainel`, a etiqueta `etiqueta-pre` e os estilos `.pre-cadastro*` em `css/estilo.css`. Os dados de exemplo não têm itens em pré-cadastro, então a etiqueta não aparece.

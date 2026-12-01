@@ -31,7 +31,7 @@ window.Telas.painelPlanos = (function () {
   const posicaoSafra = (safra) => Util.posicaoSafra(safra, DADOS.planos.map((p) => p.safra));
   function linhas(f) {
     const texto = (a, b) => String(a || '').localeCompare(String(b || ''), 'pt-BR');
-    // f.passa: os filtros-base; f.passaStatus: a Situação do plano (Telas.listaPlanos, 04/11/2026)
+    // f.passa: os filtros-base; f.passaStatus: a Situação do plano (Telas.listaPlanos)
     return DADOS.planos
       .filter(f.passa)
       .map((p) => ({ plano: p, empresa: p.empresa, fazenda: p.fazenda, safra: p.safra, cultura: p.cultura, atividade: p.atividade }))
@@ -100,7 +100,7 @@ window.Telas.painelPlanos = (function () {
   let ultimo = null; // { conteudo, filtros } do último desenho, para redesenhar ao ordenar
   const ORDEM_STATUS = ['nao-iniciado', 'construcao', 'publicada'];
   // Sem o nível Empresa (Util.comEmpresa), sem a coluna Empresa
-  // Ordem das colunas (09/11/2026): Safra · (Empresa) · Fazenda · Cultura · Área · Status
+  // Ordem das colunas: Safra · (Empresa) · Fazenda · Cultura · Área · Status
   const TODAS_COLUNAS = [
     ['safra', 'Safra', (l) => posicaoSafra(l.safra)],
     ['empresa', 'Empresa', (l) => l.empresa],

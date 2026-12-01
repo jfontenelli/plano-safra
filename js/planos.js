@@ -6,7 +6,7 @@
  * receita      = { id, numero, nome, produtos: [linha] }
  *                Receita agronômica = conjunto de produtos + doses padrão. A composição de produtos
  *                determina a identidade da receita; a dose pode variar por talhão sem mudar a receita.
- * linha        = { id, principioAtivo, produto, unidade, dose, preCadastro }
+ * linha        = { id, principioAtivo, produto, unidade, dose }
  *                dose = dose padrão, sempre do produto comercial (princípio ativo só filtra o produto).
  * ajuste       = { receitaId, doses: { linhaId: dose } }
  *                Talhão presente em "talhoes" = recebe a operação, por uma receita só.
@@ -24,13 +24,13 @@ window.Planos = (function () {
 
   function novaLinha(dados = {}) {
     return { id: novoId('l'), principioAtivo: '', produto: '', unidade: '', dose: null,
-             preCadastro: false, ...dados };
+             ...dados };
   }
 
   function linhaDoProduto(nome, dose) {
     const d = produtoDoCadastro(nome);
     return novaLinha({ principioAtivo: d.principioAtivo || '', produto: d.produto || '', unidade: d.unidade,
-                       dose, preCadastro: !!d.preCadastro });
+                       dose });
   }
 
   // prazo: prazo para encerramento da OS, em dias (informado no Calendário Agrícola; null = padrão do grupo)
@@ -46,7 +46,7 @@ window.Planos = (function () {
     return op.receitas.reduce((m, r) => Math.max(m, r.numero), 0) + 1;
   }
 
-  // Nome padrão: "Recomendação 1"; no tratamento de sementes, "TSI 1"
+  // Nome padrão: "Recomendação 1"
   function novaReceita(op, produtos = [], base = 'Recomendação') {
     const numero = proximoNumero(op);
     return { id: novoId('r'), numero, nome: `${base} ${numero}`, produtos };
@@ -103,7 +103,7 @@ window.Planos = (function () {
       const d = detalhes[op.nome];
       if (!d) return;
       if (d.fenologia) op.fenologia = d.fenologia; // senão, fica a do modelo
-      if (d.dap !== undefined) op.dap = d.dap; // operação sem DAP no modelo (ex.: TSI)
+      if (d.dap !== undefined) op.dap = d.dap; // tarefa sem DAP no modelo
       // Plantio: uma entrada por variedade; o mesmo talhão pode aparecer mais de uma vez (cada uma com a sua área)
       (d.plantio || []).forEach(({ talhao, variedade, data, populacao, area }) => {
         (op.plantio[talhao] = op.plantio[talhao] || []).push({ variedade, data, populacao, area: area ?? null, germinacao: d.germinacao || null,
@@ -111,12 +111,6 @@ window.Planos = (function () {
       });
       // Germinação dos exemplos: o número geral do plano
       if (d.germinacao) op.germinacao = d.germinacao;
-      // Tratamento de sementes (TSI): cada um vira "TSI N", nos talhões listados
-      (d.tsi || []).forEach(({ produtos, talhoes }) => {
-        const r = novaReceita(op, produtos.map(([nome, dose]) => linhaDoProduto(nome, dose)), 'TSI');
-        op.receitas.push(r);
-        talhoes.forEach((t) => { op.talhoes[t] = novoAjuste(r.id); });
-      });
       if (!d.produtos || !d.produtos.length) return;
       const receita = novaReceita(op, d.produtos.map(([nome, dose]) => linhaDoProduto(nome, dose)));
       op.receitas.push(receita);
@@ -207,7 +201,7 @@ window.Planos = (function () {
     return linhasTalhao(op, ajuste).find((l) => chaveLinha(l) === chaveLinha(coluna)) || null;
   }
 
-  // "L/ha"; unidade do cadastro que já traz a base (TSI: "mL/100 kg") fica como está.
+  // "L/ha"; unidade do cadastro que já traz a base ("mL/100 kg") fica como está.
   // Sem produto comercial não há unidade (a dose é do produto).
   function unidadeDose(linha) {
     if (!linha.produto || !linha.unidade) return '';

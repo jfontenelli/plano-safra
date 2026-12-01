@@ -106,7 +106,7 @@ window.Telas.centralCorp = (function () {
   // ----- Desenho -----
   function desenhar() {
     est = est || novoEstado();
-    // Última guia de Operações (11/11/2026; antes item do menu): o cabeçalho de Operações, com as guias
+    // Última guia de Operações: o cabeçalho de Operações, com as guias
     Telas.monitoramentoAplicacoes.marcarCentral();
     return `
       <header class="cabecalho oa-cabecalho ma-cabecalho">${Telas.monitoramentoAplicacoes.cabecalho('central')}</header>
@@ -356,7 +356,7 @@ window.Telas.centralCorp = (function () {
       <p class="cc-tabela__rodape">${contar(ls).toLocaleString('pt-BR')} ${contar(ls) === 1 ? 'registro' : 'registros'} · ${ls.length.toLocaleString('pt-BR')} ${ls.length === 1 ? 'linha' : 'linhas'} (uma por talhão)</p>`;
   }
 
-  // Notificar: pede a justificativa das linhas marcadas (Minhas tarefas, que as mostrava, saiu em 26/10/2026)
+  // Notificar: pede a justificativa das linhas marcadas
   function notificar(rs) {
     const { hoje } = B();
     const marcadas = rs.filter((r) => est.selecao.has(r.chave));

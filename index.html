@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="img/icone-unisystem.png">
   <!-- Leaflet (mapa da visão Mapa do grupo Semente) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <!-- Leaflet-Geoman (12/11/2026): desenhar e editar o polígono do talhão em Cadastros › Talhões (Mapa de talhões) -->
+  <!-- Leaflet-Geoman: desenhar e editar o polígono do talhão em Cadastros › Talhões (Mapa de talhões) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
@@ -15,15 +15,14 @@
   <div class="app">
     <!-- Menu lateral -->
     <aside class="menu" id="menu">
-      <!-- Ícone da UniSystem (29/11/2026): expande e minimiza o menu (a setinha da borda saiu) -->
+      <!-- Ícone da UniSystem: expande e minimiza o menu -->
       <button class="menu__topo" id="menu-alternar" type="button" aria-controls="menu" aria-expanded="false" title="Expandir menu">
         <img class="menu__logo" src="img/icone-unisystem.png" alt="">
         <span class="menu__marca">UniSystem</span>
       </button>
 
       <nav class="menu__nav" aria-label="Menu principal">
-        <!-- Plano de Safra (11/11/2026): Planos e Cronograma de Safras (antes guia de Planos); o Orçamento foi para
-             rascunhos/orcamento/; o plano abre pela lista -->
+        <!-- Plano de Safra: Planos e Cronograma de Safras; o plano abre pela lista -->
         <div class="menu__grupo">
           <a class="menu__item menu__pai" href="#/plano-safra" title="Plano de Safra">
             <svg class="menu__icone" viewBox="0 0 24 24" aria-hidden="true">
@@ -56,11 +55,11 @@
             </a>
           </div>
         </div>
-        <!-- Gestão da Lavoura (11/11/2026): Operações (guias Acompanhamento, Calendário, Desvios de data e Central OS) e Estoque; o nome leva a Operações -->
+        <!-- Gestão da Lavoura: Operações (guias Acompanhamento, Calendário, Desvios de data e Central OS) e Estoque; o nome leva a Operações -->
         <div class="menu__grupo">
           <a class="menu__item menu__pai" href="#/planejado-executado" title="Gestão">
             <svg class="menu__icone" viewBox="0 0 24 24" aria-hidden="true">
-              <!-- Lavoura: o broto (antes o ícone do Plano de Safra) -->
+              <!-- Lavoura: o broto -->
               <path d="M12 21v-9"/>
               <path d="M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5Z"/>
               <path d="M12 14c0-3.5-2.2-5.5-6.5-5.5 0 3.8 2.2 5.5 6.5 5.5Z"/>
@@ -79,7 +78,7 @@
               </svg>
               <span class="menu__texto">Operações</span>
             </a>
-            <!-- Estoque (11/11/2026): guias Desvios de dose e Risco de falta de produto. A Central OS virou a última guia de Operações -->
+            <!-- Estoque: guias Desvios de dose e Risco de falta de produto. A Central OS é a última guia de Operações -->
             <a class="menu__item menu__sub" href="#/estoque" data-rota="estoque" title="Estoque">
               <svg class="menu__icone" viewBox="0 0 24 24" aria-hidden="true">
                 <!-- Armazém com as caixas -->
@@ -89,7 +88,7 @@
             </a>
           </div>
         </div>
-        <!-- Cadastros (12/11/2026): cada guia virou um item do grupo; ordem Safras · Talhões · Culturas e variedades · Operações e o nome leva a Safras (17/11/2026; Talhões: título da página Mapa de talhões) -->
+        <!-- Cadastros: cada guia é um item do grupo; ordem Safras · Talhões · Culturas e variedades · Operações e o nome leva a Safras (Talhões: título da página Mapa de talhões) -->
         <div class="menu__grupo">
           <a class="menu__item menu__pai" href="#/cadastros/safras" title="Cadastros">
             <svg class="menu__icone" viewBox="0 0 24 24" aria-hidden="true">
@@ -106,7 +105,7 @@
           <div class="menu__subitens" id="menu-subitens-cadastros">
             <a class="menu__item menu__sub" href="#/cadastros/safras" data-rota="cadastros-safras" title="Safras">
               <svg class="menu__icone" viewBox="0 0 24 24" aria-hidden="true">
-                <!-- Bandeira (17/11/2026; antes, calendário) -->
+                <!-- Bandeira -->
                 <path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>
               </svg>
               <span class="menu__texto">Safras</span>
@@ -180,7 +179,7 @@
   <script src="js/arquivo-plano.js"></script>
   <script src="js/barra-filtros.js"></script>
   <script src="js/tabela-areas.js"></script>
-  <!-- Cadastros (11/11/2026): geometria dos talhões e leitura de SHP/KML/KMZ/GeoJSON -->
+  <!-- Cadastros: geometria dos talhões e leitura de SHP/KML/KMZ/GeoJSON -->
   <script src="js/geo.js"></script>
   <script src="js/arquivo-geo.js"></script>
   <script src="js/telas/em-construcao.js"></script>
@@ -199,8 +198,8 @@
   <script src="js/telas/desvios-recomendacao.js"></script>
   <script src="js/telas/falta-produtos.js"></script>
   <script src="js/telas/acompanhamento-operacional.js"></script>
-  <!-- Orçamento fora do menu (rascunhos/orcamento/), mas carregado: Risco de falta e Indicadores usam consumoDoPlano -->
-  <script src="js/telas/orcamento.js"></script>
+  <!-- Necessidade de insumos do plano: Resumo › Produtos e Risco de falta de produto -->
+  <script src="js/consumo.js"></script>
   <script src="js/telas/indicadores.js"></script>
   <script src="js/telas/04.0-operacoes-plano.js"></script>
   <script src="js/telas/inicio-plano.js"></script>

@@ -95,7 +95,7 @@ window.Telas.validacao = (function () {
         const k = talhoes.filter((t) => recebe(g, op, t) && falta(t)).length;
         if (k) lista.push({ chave: `${versao}|${chave}|${op.id}`, nome: op.nome, texto: medida(k, problema), corrigir: { op } });
       });
-      // 5. Área do talhão alterada no Editar talhões (09/11/2026), com o plantio já feito: as variedades foram
+      // 5. Área do talhão alterada no Editar talhões, com o plantio já feito: as variedades foram
       // ajustadas na mesma proporção; uma pendência por talhão, até ser ignorada (a revisão foi feita)
       if (g.tipo === 'Sementes' && op.areaAlterada) {
         talhoes.filter((t) => op.areaAlterada[t.nome] && recebe(g, op, t)).forEach((t) => {
@@ -208,29 +208,6 @@ window.Telas.validacao = (function () {
       </li>`;
   }
 
-  // ----- Excluir grupo (botão direito na guia do Planejamento): sai com as operações dele, com os talhões e
-  // produtos planejados. Confirma (com operações); depois, Desfazer (o grupo volta inteiro, no mesmo lugar). -----
-  function excluirGrupo(g, ctx, acoes) {
-    const { plano } = ctx;
-    const n = g.operacoes.length;
-    const excluir = () => {
-      const i = plano.grupos.indexOf(g);
-      plano.grupos.splice(i, 1);
-      acoes.alterou(); acoes.redesenhar(null);
-      Aviso.mostrar(`Grupo ${esc(g.nome)} excluído${n ? ` com ${plural(n, 'tarefa', 'tarefas')}` : ''}`, { acao: 'Desfazer', aoAgir: () => {
-        plano.grupos.splice(Math.min(i, plano.grupos.length), 0, g);
-        acoes.alterou(); acoes.redesenhar(null);
-      } });
-    };
-    if (!n) { excluir(); return; }
-    Modal.confirmar({
-      titulo: `Excluir o grupo ${esc(g.nome)}?`,
-      texto: `${n === 1 ? 'A tarefa dele, com os talhões e produtos planejados, também será excluída.'
-        : `As ${n} tarefas dele, com os talhões e produtos planejados, também serão excluídas.`}`,
-      botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir grupo', classe: 'perigo', acao: excluir }]
-    });
-  }
-
   // ----- Cliques (repassados pela Tela 04). Devolve true quando o clique era daqui. -----
   function aoClicar(e, ctx, acoes) {
     const alvo = e.target.closest('[data-acao^="val-"]');
@@ -276,5 +253,5 @@ window.Telas.validacao = (function () {
     return true;
   }
 
-  return { desenhar, aoClicar, excluirGrupo, naoTratadas };
+  return { desenhar, aoClicar, naoTratadas };
 })();

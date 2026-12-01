@@ -11,7 +11,7 @@ window.DADOS = {
 
   // Listas do modal "Criar Plano de Safra". Safras novas criadas no modal entram aqui.
   safras:   ['24/25', '25/26'],
-  // Cadastro de safras (como no sistema). As safras não se sobrepõem (24/11/2026, calendário de MT): a safra vai de
+  // Cadastro de safras (como no sistema). As safras não se sobrepõem (calendário de MT): a safra vai de
   // 01/09 ao fim de fevereiro do ano seguinte (plantio da soja de set. a jan., colheita até fev.); a safrinha ("27/27"),
   // de 01/03 a 31/08 (milho 2ª safra, colhido até agosto). O Ano Agrícola ("Ano Saldo" no sistema) é o ano do início
   // da safra e junta a safra e a safrinha seguinte. Safra criada no modal (só com o nome) segue a mesma regra (Util.cadastroSafra).
@@ -24,7 +24,7 @@ window.DADOS = {
     { codigo: 13, nome: '27/27', descricao: '2027/2027', apelido: '2027', inicio: '2027-03-01', fim: '2027-08-31', anoAgricola: 2026, codigoIntegracao: '', dolar: 'DOLAR', valor: null },
     { codigo: 14, nome: '27/28', descricao: '2027/2028', apelido: '2027', inicio: '2027-09-01', fim: '2028-02-29', anoAgricola: 2027, codigoIntegracao: '', dolar: 'DOLAR', valor: null }
   ],
-  // Nível Empresa (09/11/2026): só para clientes organizados em várias empresas. Os clientes de teste não têm esse
+  // Nível Empresa: só para clientes organizados em várias empresas. Os clientes do protótipo não têm esse
   // nível, então ele fica escondido no protótipo (filtros, colunas, modal Criar Plano, trilha, agrupamentos). Por
   // dentro, cada fazenda continua com a sua empresa (fazendasPorEmpresa). true mostra a Empresa de novo em tudo.
   usaEmpresa: false,
@@ -32,16 +32,16 @@ window.DADOS = {
   // Atividade produtiva. Por enquanto só Agricultura (soja); as outras aparecem como "Em breve"
   atividades: ['Agricultura', 'Pecuária', 'Silvicultura'],
   atividadesEmBreve: ['Pecuária', 'Silvicultura'],
-  // Esperança (18/11/2026): talhões sem nenhum polígono; Vale Verde (ex-Bela Vista, 23/11/2026): sem nenhum talhão (exemplos de Cadastros › Talhões)
+  // Esperança: talhões sem nenhum polígono; Vale Verde (ex-Bela Vista): sem nenhum talhão (exemplos de Cadastros › Talhões)
   fazendas: ['São José', 'Boa Vista', 'Santa Clara', 'Primavera', 'Esperança', 'Vale Verde'],
-  // Região de cada fazenda (11/11/2026, exemplo): o ciclo da variedade muda com a região (Cadastros › Culturas e variedades)
-  // 24/11/2026: no ERP, Região Gerencial ligada à fazenda; sem ela, vale a do aglomerado (regiaoAglomerado). Esperança e
+  // Região de cada fazenda (exemplo): o ciclo da variedade muda com a região (Cadastros › Culturas e variedades)
+  // no ERP, Região Gerencial ligada à fazenda; sem ela, vale a do aglomerado (regiaoAglomerado). Esperança e
   // Vale Verde não têm região própria: ficam com a do Aglomerado Oeste
   regiaoFazenda: { 'São José': 'Norte', 'Boa Vista': 'Norte', 'Santa Clara': 'Leste', 'Primavera': 'Sul' },
   regiaoAglomerado: { 'Aglomerado Oeste': 'Norte' },
   // Ciclo por região (exemplo): o ciclo da variedade (Norte) mais estes dias. Ajuste à vontade
   ajusteCicloRegiao: { Norte: 0, Leste: 4, Sul: 8 },
-  // Ciclo por safra (24/11/2026, exemplo): no ERP o ciclo é cadastrado por safra, região e variedade. Dias a somar na safra
+  // Ciclo por safra (exemplo): no ERP o ciclo é cadastrado por safra, região e variedade. Dias a somar na safra
   ajusteCicloSafra: { '24/25': -3, '25/26': -2 },
   // Fazendas de cada empresa (exemplo, para o Painel da Visão Geral: "Sem plano" e área total). Ajuste à vontade.
   fazendasPorEmpresa: {
@@ -49,7 +49,7 @@ window.DADOS = {
     'Empresa B': ['Boa Vista'],
     'Empresa C': ['Primavera', 'Esperança', 'Vale Verde']
   },
-  // Filial e aglomerado de cada fazenda (12/11/2026, exemplo; no ERP Compass: Empresa › Filial › Aglomerado › Fazenda ›
+  // Filial e aglomerado de cada fazenda (exemplo; no ERP Compass: Empresa › Filial › Aglomerado › Fazenda ›
   // Talhão). A empresa vem de fazendasPorEmpresa. Usados nos filtros de Cadastros › Geometria dos talhões. Ajuste à vontade.
   filialAglomerado: {
     'São José':    { filial: 'Filial Sorriso', aglomerado: 'Aglomerado Norte' },
@@ -64,15 +64,10 @@ window.DADOS = {
   // Culturas que aparecem nos planos (os de exemplo têm milho safrinha), para os filtros
   culturasPlanos: ['Soja', 'Milho'],
 
-  // Orçamento de Insumos: PTAX de referência (R$ por US$ 1,00) e a estimativa de comercialização por cultura.
-  // A unidade de venda vem da cultura (soja e milho em saca, algodão em arroba). Valores iniciais de exemplo.
-  ptaxReferencia: 5.2,
-  // Fornecedores da última compra (Orçamento › Por produto, coluna Fornecedor; 09/11/2026). Fictícios, com nomes de
-  // revendas comuns no MT; cada produto fica com um deles (sempre o mesmo). Troque à vontade.
-  fornecedores: ['Agro Amazônia', 'Lavoro Agro', 'Sinagro', 'Agrofel', 'Produtiva Agronegócios', 'Agroterra'],
+  // Unidade de venda de cada cultura (soja e milho em saca, algodão em arroba)
   comercializacao: {
-    'Soja':    { unidade: 'sc', moeda: 'US$', preco: 23, produtividade: 65 },
-    'Milho':   { unidade: 'sc', moeda: 'R$', preco: 55, produtividade: 110 },
+    'Soja':    { unidade: 'sc' },
+    'Milho':   { unidade: 'sc' },
     'Algodão': { unidade: '@' }
   },
 
@@ -110,7 +105,7 @@ window.DADOS = {
 
   // Cadastro de variedades (exemplo), por cultura, para a região das fazendas (médio-norte de Mato Grosso,
   // Sorriso/Sinop) e a safra do plano. Valores próximos da realidade, a partir de referências públicas
-  // (consultadas em 07/10/2026):
+  // (consultadas):
   //  - TMG 2383 IPRO: grupo de maturação 8.3; em Sorriso, ciclo de 116 dias e 220 mil plantas/ha
   //    (tmg.agr.br/cultivar/tmg-2383-ipro; attosementes.com.br/sementes-soja-2022/tmg-2383-ipro)
   //  - Cultivares de GM 7.6 a 8.1 em Sinop: ciclos de 107 a 118 dias (agrosolsementes.com.br, BMX Olimpo IPRO)
@@ -238,7 +233,7 @@ window.DADOS = {
     { fertilidade: true, classe: 'Nitrogenado', produto: 'Ureia 45%',      principioAtivo: 'Ureia',               garantia: 'N 45%', unidade: 'kg' },
     { classe: 'Herbicida',  produto: 'Primóleo',            principioAtivo: 'Atrazina',                                   unidade: 'L' },
     { classe: 'Herbicida',  produto: 'Callisto',            principioAtivo: 'Mesotriona',                                 unidade: 'L' },
-    // Tratamento de semente (on farm), biológicos, adjuvantes e óleos: para o Orçamento ter todos os grupos de insumo.
+    // Tratamento de semente (on farm), biológicos, adjuvantes e óleos.
     // Doses por hectare (TS: ≈ 60 kg de semente de soja por ha). Exemplos; conferir registro e dose na bula.
     { classe: 'Tratamento de semente', produto: 'Standak Top',      principioAtivo: 'Fipronil + Piraclostrobina + Tiofanato-metílico', unidade: 'L' },
     { classe: 'Tratamento de semente', produto: 'Cruiser 350 FS',   principioAtivo: 'Tiametoxam',                     unidade: 'L' },
@@ -251,8 +246,8 @@ window.DADOS = {
     { classe: 'Óleo',       produto: 'Áureo',               principioAtivo: 'Óleo vegetal (éster metílico de soja)',      unidade: 'L' }
   ],
 
-  // ----- Orçamento de Insumos -----
-  // Grupos de insumo (filtro Insumos e Custo por tipo de insumo), pela classe do produto. Fertilidade sem classe: Fertilizantes.
+  // ----- Grupos de insumo -----
+  // Grupos de insumo (filtro Insumos do Resumo › Produtos), pela classe do produto. Fertilidade sem classe: Fertilizantes.
   gruposInsumo: ['Fertilizantes', 'Defensivos', 'Sementes', 'Corretivos', 'Tratamento de semente', 'Adjuvantes', 'Biológicos', 'Óleo'],
   grupoInsumoPorClasse: {
     'Corretivo': 'Corretivos', 'Condicionador': 'Corretivos',
@@ -262,80 +257,19 @@ window.DADOS = {
     'Tratamento de semente': 'Tratamento de semente', 'Biológico': 'Biológicos', 'Adjuvante': 'Adjuvantes', 'Óleo': 'Óleo'
   },
 
-  // Valor unitário de cada insumo (base histórica de compras: aqui, estimativas para o médio-norte do MT, safra 26/27,
-  // produto posto na fazenda). [moeda, valor por unidade do cadastro]. Como no cliente: importados em US$ (fertilizantes,
-  // fungicidas, inseticidas), nacionais em R$. Referências consultadas em 16/10/2026 (valores aproximados, a conferir):
-  //  - Fertilizantes CFR Brasil (Itaú BBA, out/26): ureia US$ 470/t, MAP US$ 830/t, KCl US$ 355/t; + frete e margem até o MT
-  //  - Calcário dolomítico R$ 254/t e gesso R$ 273/t em SP (FAESP, mai/26); no MT, perto das jazidas, menos
-  //  - Glifosato: mediana R$ 25,80/L na safra 26/27 (Agrolink); Fox Xpro ≈ R$ 260/L em anúncios
-  //  - Custeio da soja MT 26/27 ≈ R$ 4.320/ha, fertilizantes e corretivos ≈ R$ 2.070/ha (Imea): os planos ficam nessa faixa
-  precosInsumos: {
-    // Corretivos
-    'Calcário dolomítico PRNT 85%': ['R$', 185], 'Calcário calcítico PRNT 85%': ['R$', 195],
-    'Calcário dolomítico filler': ['R$', 240], 'Gesso agrícola': ['R$', 290],
-    // Fertilizantes (US$ por kg)
-    'MAP 11-52-00': ['US$', 0.92], 'Superfosfato simples 18%': ['US$', 0.34], 'Superfosfato triplo 41%': ['US$', 0.74],
-    'KCl 00-00-60': ['US$', 0.43], 'Formulado 02-20-18': ['US$', 0.63], 'Formulado 00-20-20': ['US$', 0.56],
-    'Adubo 00-23-00': ['US$', 0.48], 'Ureia 45%': ['US$', 0.55], 'FTE BR-12': ['R$', 6.8],
-    // Fertilizantes foliares (R$ por L ou kg)
-    'Complex Dualbor': ['R$', 48], 'Midas +63S + 3B': ['R$', 4.2], 'Support': ['R$', 62], 'Borosol K': ['R$', 44],
-    'Vigora': ['R$', 85], 'Compat Copper': ['R$', 70], 'Compat Pro': ['R$', 58], 'Nutre Boro': ['R$', 39], 'Tonus': ['R$', 66],
-    'Nutre Fer': ['R$', 42], 'Nutre Cobre': ['R$', 47], 'Nutre Zinco': ['R$', 41],
-    // Fungicidas (US$)
-    'Fox Xpro': ['US$', 50], 'Fox': ['US$', 34], 'Priori Xtra': ['US$', 38], 'Aproach Prima': ['US$', 35],
-    'Elatus': ['US$', 118], 'Cypress': ['US$', 29], 'Unizeb Gold': ['R$', 36],
-    // Inseticidas (US$)
-    'Engeo Pleno': ['US$', 46], 'Ampligo': ['US$', 68], 'Premio': ['US$', 145], 'Connect': ['US$', 17], 'Orthene 750 BR': ['R$', 92],
-    // Herbicidas (R$; g = por grama)
-    'Roundup Original DI': ['R$', 26], 'Roundup WG': ['R$', 44], 'Zapp QI 620': ['R$', 30], 'Finale': ['R$', 47],
-    'Heat': ['R$', 1.15], 'Dual Gold': ['R$', 72], 'Spider': ['R$', 3.9], 'Select 240 EC': ['R$', 60],
-    'DMA 806 BR': ['R$', 31], 'Primóleo': ['R$', 27], 'Callisto': ['R$', 285],
-    // Tratamento de semente, biológicos, adjuvantes e óleos
-    'Standak Top': ['US$', 92], 'Cruiser 350 FS': ['US$', 68],
-    'Masterfix L Soja': ['R$', 48], 'Trichodermil SC': ['R$', 75], 'Dipel WG': ['R$', 155],
-    'Agral': ['R$', 29], 'LI 700': ['R$', 54], 'Assist': ['R$', 14], 'Áureo': ['R$', 23]
-  },
-
-  // Sementes: embalagem de compra por cultura e valor por embalagem de cada variedade (R$).
+  // Sementes: embalagem de compra por cultura.
   // Soja em bag de 5 milhões de sementes; milho em saco de 20 kg (60 mil sementes). "descricao": como aparece na
-  // coluna Embalagem do Plantio. Estimativas para 26/27, a conferir:
-  // soja ≈ R$ 450/ha e milho safrinha ≈ R$ 1.300/ha de semente, nas populações dos planos.
+  // coluna Embalagem do Plantio.
   embalagemSemente: {
     'Soja': { nome: 'bag', sementes: 5000000, texto: 'bag (5 milhões de sementes)', descricao: 'Bag de 5 milhões de sementes' },
     'Milho': { nome: 'saco', sementes: 60000, texto: 'saco de 20 kg (60 mil sementes)', descricao: 'Saco de 20 kg' }
-  },
-  precosSementes: {
-    'BMX Foco IPRO': 7400, 'NS 7709 IPRO': 7100, 'BMX Olimpo IPRO': 7600, 'TMG 2383 IPRO': 6800,
-    'M 8372 IPRO': 7300, 'TMG 7063 IPRO': 6500,
-    'DKB 360 PRO3': 1180, 'AG 8700 PRO3': 1090, 'P3707VYH': 1240, 'FS 575 PWU': 980
-  },
-
-  // Estoque de cada insumo em cada fazenda, na unidade do cadastro (sementes: na embalagem). A comprar = necessidade
-  // − estoque, fazenda a fazenda (nunca negativo). Exemplo: sobra da safra passada e compras antecipadas.
-  estoqueInsumos: {
-    'Santa Clara': {
-      'Calcário dolomítico PRNT 85%': 900, 'KCl 00-00-60': 60000, 'MAP 11-52-00': 80000, 'Ureia 45%': 40000,
-      'Roundup Original DI': 2400, 'Finale': 800, 'Fox Xpro': 120, 'Engeo Pleno': 150, 'Priori Xtra': 260,
-      'Connect': 400, 'Assist': 300, 'Masterfix L Soja': 250,
-      'BMX Foco IPRO': 4, 'TMG 2383 IPRO': 6, 'DKB 360 PRO3': 120
-    },
-    'Boa Vista': {
-      'Calcário calcítico PRNT 85%': 400, 'Formulado 02-20-18': 150000, 'Zapp QI 620': 1500, 'Roundup WG': 600,
-      'Unizeb Gold': 900, 'Agral': 60, 'Áureo': 200, 'Standak Top': 40,
-      'NS 7709 IPRO': 10, 'AG 8700 PRO3': 200
-    },
-    'Primavera': {
-      'Gesso agrícola': 500, 'Formulado 00-20-20': 90000, 'Roundup Original DI': 1200, 'DMA 806 BR': 300,
-      'Select 240 EC': 150, 'Cypress': 100, 'Borosol K': 300,
-      'BMX Olimpo IPRO': 8
-    }
   },
 
   // Estádios fenológicos da soja (exemplo; depois virão do menu Cadastros)
   fenologia: ['VE', 'VC', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8'],
 
   // Tipos de grupo de operação (definem as informações mínimas pedidas no grupo)
-  // Fertilidade junta corretivos e fertilizantes. O Tratamento de sementes (TSI) saiu por enquanto: rascunhos/tsi/
+  // Fertilidade junta corretivos e fertilizantes. O Tratamento de sementes (TSI) está fora do protótipo
   tiposGrupo: ['Sementes', 'Defensivos', 'Fertilidade', 'Aplicação de insumos', 'Operação de campo', 'Colheita'],
 
   // Modelo de operações (levantado com clientes). Usado pelo "Usar modelo" e pelos planos de exemplo.
@@ -348,10 +282,10 @@ window.DADOS = {
   // K₂O ≈ 20 kg por tonelada de soja produzida (MT/MS). Fontes: Embrapa (Circular Técnica 33, Documentos
   // 458/2023, Sistema soja-milho) e ensaios no MT (Rev. Cerrado Agrociências/UNIPAM; Agrarian/UFGD).
   modeloOperacoes: [
-    // Ordem das guias (29/10/2026): Preparo do solo · Corretivos · Plantio · Fertilidade · Defensivo · Colheita
-    // Grupos dos tipos criados pelo "+" (29/10/2026): Corretivos (Aplicação de insumos), com a Calagem e a Gessagem, que
-    // saíram da Fertilidade; Preparo do solo (Operação de campo, sem insumos), com três operações sugeridas, sem talhões
-    // Preparo do solo (sugestão do modelo, 29/10/2026): no MT, quase tudo é plantio direto; o preparo entra quando há
+    // Ordem das guias: Preparo do solo · Corretivos · Plantio · Fertilidade · Defensivo · Colheita
+    // Grupos dos tipos criados pelo "+": Corretivos (Aplicação de insumos), com a Calagem e a Gessagem;
+    // Preparo do solo (Operação de campo, sem insumos), com três operações sugeridas, sem talhões
+    // Preparo do solo (sugestão do modelo): no MT, quase tudo é plantio direto; o preparo entra quando há
     // compactação (subsolagem, escarificação) e a niveladora acerta a superfície e incorpora o corretivo. Prazo 5 (DECISOES 4.3)
     { nome: 'Preparo do solo', tipo: 'Operação de campo', operacoes: [
       { nome: 'Subsolagem', dap: -60, prazo: 5 },
@@ -379,12 +313,12 @@ window.DADOS = {
     // herbicida pós-emergente em V2 e V4 (glifosato até V4); fungicida preventivo da ferrugem a partir de R1, com
     // 14 a 21 dias entre aplicações (R3, R4, R5); dessecação pré-colheita em R7 (Embrapa; Rev. Bras. Herbicidas).
     // DAP × estádio conferido pela duração média dos estádios (Fehr & Caviness) num ciclo de ~110 dias:
-    // R1 ~40, R3 ~50, R4 ~60, R5 ~70, R6 ~85, R7 ~100 (fungicidas ajustados com a usuária: 3ª em R4, 4ª em R5).
+    // R1 ~40, R3 ~50, R4 ~60, R5 ~70, R6 ~85, R7 ~100 (fungicidas: 3ª em R4, 4ª em R5).
     // Pré-emergente: aplicado antes da emergência, sem estádio (fica sem fenologia).
     { nome: 'Defensivo', tipo: 'Defensivos', operacoes: [
       { nome: '1ª Dessecação: pré-plantio', dap: -15, prazo: 5 },
       { nome: '2ª Dessecação: pré-plantio', dap: -5 },
-      // Tratamento de sementes on farm, no dia do plantio (09/11/2026)
+      // Tratamento de sementes on farm, no dia do plantio
       { nome: 'Tratamento de sementes', dap: 0 },
       { nome: 'Pré-emergente', dap: 1 },
       { nome: '1ª Pós-emergente', dap: 15, fenologia: 'V2' },
@@ -404,8 +338,8 @@ window.DADOS = {
   // Modelos de operações das outras culturas (só para o plano de exemplo de safrinha, por enquanto).
   // DAP pela prática no médio-norte do MT; sem fenologia (o cadastro de estádios é o da soja).
   modelosCultura: {
-    // Milho safrinha: as sementes já vêm tratadas (sem grupo TSI). Sem Preparo do solo e sem Corretivos (09/11/2026).
-    // Cobertura nitrogenada em V4–V6 (≈ 25 DAP). Defensivo (09/11/2026): 1ª Inseticida, Pós-emergente, 2ª Inseticida
+    // Milho safrinha: as sementes já vêm tratadas (sem grupo TSI). Sem Preparo do solo e sem Corretivos.
+    // Cobertura nitrogenada em V4–V6 (≈ 25 DAP). Defensivo: 1ª Inseticida, Pós-emergente, 2ª Inseticida
     // e 1ª Fungicida.
     'Milho': [
       { nome: 'Plantio', tipo: 'Sementes', operacoes: [{ nome: 'Plantio', dap: 0, prazo: 3 }] },
@@ -460,11 +394,11 @@ window.DADOS = {
   justificativasOperacoes: [],
   // Executores das OS geradas para o exemplo (Central de Operações, Tela 09)
   executores: ['Equipe Alpha', 'Equipe Beta', 'Equipe Ceta', 'Equipe Ômega'],
-  // Estoque por fazenda e produto, na unidade do produto (Previsão de Falta de Produtos, 04/11/2026). Simulado para dar
+  // Estoque por fazenda e produto, na unidade do produto (Previsão de Falta de Produtos). Simulado para dar
   // uma mistura das três situações: na safra 26/27, 6 com estoque suficiente, 2 com falta se o desvio continuar
   // (Áureo, Finale) e 1 com falta mesmo sem desvio (Elatus). Produto sem estoque aqui: estoque zero
   estoques: {
-    // Santa Clara (25/11/2026): para o Volume em estoque do Resumo › Produtos dos planos de exemplo; o resto sem estoque
+    // Santa Clara: para o Volume em estoque do Resumo › Produtos dos planos de exemplo; o resto sem estoque
     'Santa Clara': {
       'Calcário dolomítico PRNT 85%': 900, 'Connect': 400, 'Engeo Pleno': 150, 'Masterfix L Soja': 100,
       'KCl 00-00-60': 60000, 'Ureia 45%': 40000, 'Roundup Original DI': 2400, 'Priori Xtra': 260, 'Fox Xpro': 120
@@ -483,7 +417,7 @@ window.DADOS = {
   // ----- Data de referência do exemplo -----
   // O ano agrícola para o qual as datas deste arquivo foram escritas (2026: soja 26/27 e milho safrinha 27/27). Ao abrir
   // o protótipo, as datas do exemplo (plantio, versões, OS, justificativas) andam os anos agrícolas entre hoje e esta
-  // data, mantendo o dia e o mês, para ficarem na época certa do médio-norte do MT (revisão de 03/11/2026: vazio
+  // data, mantendo o dia e o mês, para ficarem na época certa do médio-norte do MT (revisão: vazio
   // sanitário 08/06–06/09, plantio da soja de setembro a outubro e colheita em janeiro e fevereiro; milho safrinha
   // plantado em janeiro e fevereiro e colhido de maio a agosto; MAPA, Imea, Embrapa). Os nomes das safras andam os mesmos
   // anos (26/27 → 27/28) (js/app.js, ajustarCenario).
@@ -504,7 +438,7 @@ window.DADOS = {
     desviosDose: [0.02, -0.04, 0.08, 0.12, -0.06, 0.03, 0.18, 0.25, -0.09, 0.05, 0.36, 0.01, -0.13, 0.07, 0.22, 0.04, -0.02, 0.31, 0.09, 0.15, -0.15, 0.06, 0.40, 0.0],
     desviosArea: [0, 0.02, -0.01, 0.03, -0.02, 0.01, 0, -0.03],
     // Desvio fixo de um produto num plano ('Fazenda safra'), no lugar da sequência (que segue igual para os outros):
-    // o Elatus da soja 26/27 da Boa Vista com +15% (Previsão de Falta de Produtos, 04/11/2026)
+    // o Elatus da soja 26/27 da Boa Vista com +15% (Previsão de Falta de Produtos)
     desviosProduto: { 'Boa Vista 26/27': { 'Elatus': 0.15 } },
     duracoes: [0, 2, -1, 3, 0, 1, 4, -1, 0, 2, 5, 1, 0],
     talhoes: {

@@ -1,11 +1,11 @@
 /*
- * Gestão da Lavoura › Operações › guia Calendário (Tela 07; 11/11/2026, antes item do menu): a lista suspensa Mês · Semana · Dia (11/11/2026: o Ano saiu e virou a guia
- * Cronograma de Safras da página Planos, js/telas/cronograma-safras.js). As operações de vários planos somados, sem a
- * associação a um plano, na última versão publicada de cada plano, por talhão. Ano (11/11/2026): a mesma tabela, com os
+ * Gestão da Lavoura › Operações › guia Calendário (Tela 07): a lista suspensa Mês · Semana · Dia (a visão do ano é o
+ * Cronograma de Safras, js/telas/cronograma-safras.js). As operações de vários planos somados, sem a
+ * associação a um plano, na última versão publicada de cada plano, por talhão. Ano: a mesma tabela, com os
  * meses da safra escolhida (da primeira operação à colheita); as setas trocam a safra. Filtros: Safra (uma escolha), Cultura,
- * Empresa, Fazenda, Talhão, Grupo de operação e Operação. O tempo anda pelas setas; abre na Semana de hoje (25/11/2026; antes no Mês).
+ * Empresa, Fazenda, Talhão, Grupo de operação e Operação. O tempo anda pelas setas; abre na Semana de hoje.
  * Legenda por status (Atrasada · Em execução · Finalizada · Planejada), etiquetas na cor do status, a atrasada migra
- * para hoje, "N ha previstos" no título de cada coluna. Detalhe em registros().
+ * para hoje, "N ha previstos" no título de cada coluna. Detalhe em registros.
  * As datas e o desenho da grade vêm do Calendário do plano (js/telas/05-calendario.js).
  */
 window.Telas = window.Telas || {};
@@ -14,7 +14,7 @@ window.Telas.osCalendario = (function () {
   const esc = Util.escapar;
   const Cal = () => Telas.calendario;
   // Grupos de operação pelo tipo (os nomes de cada plano podem mudar; a cor segue o tipo), nesta ordem na legenda
-  // (03/11/2026: Corretivos, do tipo Aplicação de insumos, primeiro)
+  // (Corretivos, do tipo Aplicação de insumos, primeiro)
   const ORDEM_TIPO = ['aplicacao-de-insumos', 'sementes', 'fertilidade', 'defensivos', 'colheita'];
   // Sem o nível Empresa (Util.comEmpresa), sem o filtro Empresa (fica em Todas)
   const FILTROS = Util.semEmpresa([
@@ -28,7 +28,7 @@ window.Telas.osCalendario = (function () {
   ]);
 
   // Estado da tela: período, dia aberto e filtros ('todos' ou a lista do que está marcado). Mantém-se ao navegar.
-  // Abre na Semana de hoje (25/11/2026; antes no Mês)
+  // Abre na Semana de hoje
   const novoEstado = () => ({ escala: 'semana', comAno: true, dataRef: Cal().hojeIso(), safra: 'todos', empresa: 'todos', fazenda: 'todos',
     cultura: 'todos', operacao: 'todos', talhao: 'todos', grupo: 'todos', status: null });
   let est = null;
@@ -79,7 +79,7 @@ window.Telas.osCalendario = (function () {
     return ordem.filter((x) => presentes.has(x)).map((x) => ({ valor: x, nome: x }));
   }
 
-  // Uma Safra por vez (05/11/2026; a escolhida; sem escolha, a safra atual ou, sem ela, a mais recente); Empresa,
+  // Uma Safra por vez (a escolhida; sem escolha, a safra atual ou, sem ela, a mais recente); Empresa,
   // Fazenda, Cultura, Talhão, Grupo de operação e Operação com várias. Empresa e Fazenda dependem da safra: se nenhuma
   // marcada existe com ela (ex.: trocou a safra), voltam a Todas.
   const UNICOS = ['safra'];
@@ -159,7 +159,7 @@ window.Telas.osCalendario = (function () {
 
   function desenhar() {
     est = est || novoEstado();
-    // Primeira guia de Operações (11/11/2026): o item Operações do menu volta para ela
+    // Primeira guia de Operações: o item Operações do menu volta para ela
     Telas.monitoramentoAplicacoes.marcarCalendario();
     return `
       <header class="cabecalho oa-cabecalho ma-cabecalho" data-os-cabecalho>${Telas.monitoramentoAplicacoes.cabecalho('calendario')}</header>
@@ -169,7 +169,7 @@ window.Telas.osCalendario = (function () {
       </div>`;
   }
 
-  // Faixa de filtros que recolhe (25/11/2026): recolhida, uma linha com o resumo ("Safra: 26/27 | Cultura: Todas…");
+  // Faixa de filtros que recolhe: recolhida, uma linha com o resumo ("Safra: 26/27 | Cultura: Todas…");
   // aberta, as caixas. Começa recolhida; a escolha se mantém ao navegar e ao limpar os filtros
   let filtrosAbertos = false;
   function textoFiltro(chave, textos) {
@@ -201,26 +201,26 @@ window.Telas.osCalendario = (function () {
           ${Cal().filtroCaixa(est, chave, opcoes(chave), textos, rotulo, { unico: UNICOS.includes(chave) })}
         </div>`).join('')}
       <div class="bf__acoes bf__acoes--texto">
-        <!-- Limpar filtros padronizado (04/11/2026): contorno cinza, texto e ícone pretos, sempre com o nome -->
+        <!-- Limpar filtros padronizado: contorno cinza, texto e ícone pretos, sempre com o nome -->
         <button class="botao botao--secundario bf__botao bf__limpar bf__limpar--so" type="button" data-acao="os-limpar"
                 title="Limpar filtros" aria-label="Limpar filtros">${Icones.limpar}<span class="bf__texto">Limpar filtros</span></button>
       </div>`;
   }
 
-  // ----- Status das operações no Mês, na Semana e no Dia (10/11/2026) -----
+  // ----- Status das operações no Mês, na Semana e no Dia -----
   // Uma operação num talhão é um registro, com o status pela data de hoje real (não a do período mostrado):
-  // - Finalizada (antes Executada; 10/11/2026): a OS foi fechada. Aparece onde ocorreu: da abertura da OS ao fechamento.
+  // - Finalizada (na tela, Executada): a OS foi fechada. Aparece onde ocorreu: da abertura da OS ao fechamento.
   //   As datas vêm da mesma simulação da página Operações (Telas.monitoramentoAplicacoes.execucao).
-  // - Em execução (10/11/2026): a OS foi aberta e ainda não foi fechada (mesmo com o prazo vencido). Da abertura até hoje.
+  // - Em execução: a OS foi aberta e ainda não foi fechada (mesmo com o prazo vencido). Da abertura até hoje.
   // - Atrasada: o prazo final (dia planejado + previsão de conclusão) passou e a OS nem foi aberta. Migra para hoje:
   //   aparece só no dia de hoje (Semana e Dia) ou na semana de hoje (Mês), com os dias de atraso (a partir do dia
   //   seguinte ao prazo final); some dos períodos anteriores. A data planejada não muda.
   // - Planejada: a OS não foi aberta e o prazo não venceu. Só o dia planejado no talhão, sem duração (a duração vem com
-  //   a abertura da OS; 10/11/2026).
+  //   a abertura da OS).
   // ref: a data de referência para os hectares previstos (cada operação conta uma vez): Planejada, o dia planejado;
   // Atrasada e Em execução, hoje; Finalizada, o fechamento da OS.
-  // Ordem do ciclo da OS (11/11/2026), a mesma dos cartões na célula: não começou (Atrasada, Planejada), Em execução, Finalizada
-  const STATUS = [['atrasada', 'Atrasada'], ['planejada', 'Planejada'], ['execucao', 'Em execução'], ['finalizada', 'Executada']]; // Executada: antes Finalizada (11/11/2026, o mesmo nome do Acompanhamento)
+  // Ordem do ciclo da OS, a mesma dos cartões na célula: não começou (Atrasada, Planejada), Em execução, Finalizada
+  const STATUS = [['atrasada', 'Atrasada'], ['planejada', 'Planejada'], ['execucao', 'Em execução'], ['finalizada', 'Executada']]; // Executada: o mesmo nome do Acompanhamento
   const DICA_STATUS = {
     atrasada: 'O prazo planejado já passou e a OS não foi aberta.',
     execucao: 'A OS foi aberta e ainda não foi fechada.',
@@ -261,8 +261,8 @@ window.Telas.osCalendario = (function () {
   // Hectares previstos de uma coluna (dia ou semana): a área dos registros com a data de referência nela
   const haPrevistos = (regs, de, ate) => regs.reduce((s, r) => s + (r.ref >= de && r.ref <= ate ? r.area : 0), 0);
 
-  // Legenda (10/11/2026): Atrasada · Planejada · Em execução · Finalizada, um status por vez (clicar de novo volta a todos); não muda o período
-  // No padrão da legenda da página Operações › Desvios de data (10/11/2026): o título "Operações:" e os status, com os
+  // Legenda: Atrasada · Planejada · Em execução · Finalizada, um status por vez (clicar de novo volta a todos); não muda o período
+  // No padrão da legenda da página Operações › Desvios de data: o título "Operações:" e os status, com os
   // mesmos ícones dos cartões do calendário (Atrasada, a exclamação; Em execução, o relógio; Finalizada, o check; Planejada, o calendário)
   const MARCA = Object.fromEntries(STATUS.map(([id]) => [id,
     `<span class="cal-leg__icone cal-st--${id}" aria-hidden="true">${ICONE()[id]}</span>`]));
@@ -278,7 +278,7 @@ window.Telas.osCalendario = (function () {
       </div>`;
   }
 
-  // ----- Mês (05/11/2026, imagem da usuária): uma linha por talhão × as semanas do mês -----
+  // ----- Mês: uma linha por talhão × as semanas do mês -----
   // Linhas: todos os talhões dos planos que passam pelos filtros (Talhão também), mesmo sem operação no mês; por
   // fazenda (alfabética) e talhão (T01, T02…). O mesmo talhão em vários planos (soja e milho safrinha) é uma linha só.
   function talhoesDoMes() {
@@ -301,7 +301,7 @@ window.Telas.osCalendario = (function () {
       || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
   }
 
-  // Colunas da Semana (05/11/2026): os 7 dias, de domingo a sábado, com "dom" em cima e "01 nov" embaixo
+  // Colunas da Semana: os 7 dias, de domingo a sábado, com "dom" em cima e "01 nov" embaixo
   const DIAS_SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
   const MESES_SEM = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   function diasDaSemana(de, n = 7) {
@@ -315,11 +315,11 @@ window.Telas.osCalendario = (function () {
   }
 
   // Mês e Semana por talhão. Barras: cada operação de um talhão (um registro, com o status) ocupa as colunas inteiras
-  // (semanas no Mês, dias na Semana) do início ao fim em que aparece (ver registros()), numa barra só (como um evento
+  // (semanas no Mês, dias na Semana) do início ao fim em que aparece (ver registros), numa barra só (como um evento
   // de vários dias no Google Agenda), na cor do status. Várias barras na mesma coluna do mesmo talhão ficam uma embaixo da
-  // outra (a linha cresce), na ordem Atrasadas, Planejadas, Em execução e Finalizadas. Como a etiqueta da página Operações › Desvios de data (10/11/2026): o ícone (ICONE), o nome e o atraso.
-  // Dia (05/11/2026, imagem da usuária): a mesma tabela, com uma coluna só, a do dia; a tabela fica estreita.
-  // Embaixo da data de cada coluna, "850 ha previstos" (10/11/2026; haPrevistos).
+  // outra (a linha cresce), na ordem Atrasadas, Planejadas, Em execução e Finalizadas. Como a etiqueta da página Operações › Desvios de data: o ícone (ICONE), o nome e o atraso.
+  // Dia: a mesma tabela, com uma coluna só, a do dia; a tabela fica estreita.
+  // Embaixo da data de cada coluna, "850 ha previstos" (haPrevistos).
   function mesPorTalhao(regs, de, ate, escala = 'mes') {
     const naSemana = escala === 'semana' || escala === 'dia';
     const noDia = escala === 'dia';
@@ -350,7 +350,7 @@ window.Telas.osCalendario = (function () {
       return { barras, faixas: Math.max(1, faixas.length) };
     };
     const diasAtraso = (n) => `${n} ${n === 1 ? 'dia' : 'dias'} de atraso`;
-    // Dica (11/11/2026): "Boa Vista · T01 · 2ª Fungicida" e, embaixo, o status com as datas (dd/mm/aaaa) e os dias:
+    // Dica: "Boa Vista · T01 · 2ª Fungicida" e, embaixo, o status com as datas (dd/mm/aaaa) e os dias:
     // "Em Execução desde 15/10/2026 (26 dias)", "Atrasada desde 02/11/2026 (9 dias)" (o dia seguinte ao prazo final),
     // "Finalizada: 10/10/2026 - 15/10/2026 (5 dias)", "Planejada: 15/10/2026"
     const nDias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
@@ -382,7 +382,7 @@ ${situacao}`;
               : ''}</span></span>`).join('')}`;
     }).join('');
     // Colunas que já passaram (o dia ou a semana inteira antes de hoje): "N ha executados", só a área das finalizadas
-    // (fechamento da OS na coluna); hoje e os dias seguintes, "N ha previstos" (10/11/2026)
+    // (fechamento da OS na coluna); hoje e os dias seguintes, "N ha previstos"
     const ha = (s) => (s.ate < hoje
       ? `<span class="cal-tal__ha">${Util.area(haPrevistos(regs.filter((r) => r.status === 'finalizada'), s.de, s.ate))} executados</span>`
       : `<span class="cal-tal__ha">${Util.area(haPrevistos(regs, s.de, s.ate))} previstos</span>`);
@@ -420,7 +420,7 @@ ${situacao}`;
       </div></div>`
         : `<p class="cag__vazio">${planosFiltrados().length ? 'Nenhuma operação planejada nos planos publicados com esses filtros.' : 'Nenhum plano publicado com esses filtros.'}</p>`}`;
     }
-    // Mês, Semana e Dia (10/11/2026): legenda por status; os registros (operação × talhão, com o status) no lugar dos
+    // Mês, Semana e Dia: legenda por status; os registros (operação × talhão, com o status) no lugar dos
     // eventos; sem o rodapé Área operacional (a área fica nos títulos das colunas)
     return `
       <div class="calendario__barra os-cal__barra">
@@ -450,7 +450,7 @@ ${situacao}`;
       if (est.escala === 'ano') rolarAno(rolagem);
       if (foco) raiz.querySelector(foco)?.focus({ preventScroll: true });
     };
-    // Ano (11/11/2026): a rolagem para sempre no começo de um mês (logo depois da coluna Talhão, que fica parada). Abre
+    // Ano: a rolagem para sempre no começo de um mês (logo depois da coluna Talhão, que fica parada). Abre
     // sempre com o mês anterior ao de hoje na primeira coluna (ao entrar no Ano, ao voltar à página, com Hoje e ao trocar a safra; sem ele, no começo);
     // nos outros redesenhos (filtros, legenda), fica onde estava
     // Ao mudar o tamanho da janela (ou recolher o menu), refaz a largura dos meses
@@ -491,7 +491,7 @@ ${situacao}`;
         redesenhar('[data-acao="os-limpar"]');
         return;
       }
-      // Legenda do Mês, da Semana e do Dia (10/11/2026): um status por vez; clicar de novo volta a todos. O período fica
+      // Legenda do Mês, da Semana e do Dia: um status por vez; clicar de novo volta a todos. O período fica
       const st = e.target.closest('[data-acao="os-status"]');
       if (st) {
         est.status = est.status === st.dataset.status ? null : st.dataset.status;
@@ -528,7 +528,7 @@ ${situacao}`;
         est[chave] = marcados.length === valores.length && e.target.type !== 'radio' ? 'todos' : marcados;
         // Trocar a Safra refaz Empresa e Fazenda (as marcadas ficam, se ainda existirem)
         if (e.target.type === 'radio') ajustarUnicos();
-        // Grupo de operação e Operação (10/11/2026): com escolha, vai para a operação mais cedo; de volta a Todos, vai
+        // Grupo de operação e Operação: com escolha, vai para a operação mais cedo; de volta a Todos, vai
         // para hoje (como o botão Hoje)
         if (chave === 'operacao' || chave === 'grupo') {
           if (est[chave] === 'todos') est.dataRef = Cal().hojeIso();

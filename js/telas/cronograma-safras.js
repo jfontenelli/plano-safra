@@ -1,6 +1,5 @@
 /*
- * Plano de Safra › Cronograma de Safras: item do menu logo abaixo de Planos (11/11/2026; antes guia da página Planos e,
- * antes ainda, a escala Ano do Calendário de Gestão da Lavoura).
+ * Plano de Safra › Cronograma de Safras: item do menu logo abaixo de Planos.
  * O ano agrícola por Empresa › Fazenda › Safra/Safrinha (a tabela de js/telas/calendario-agricola.js), na última versão
  * publicada de cada plano. Filtros próprios da página (não mudam a lista de Planos): Ano agrícola com uma escolha só,
  * Atividade produtiva, Safra, Cultura, Empresa, Fazenda e Operação; a legenda dos grupos filtra um grupo por vez. Hoje e
@@ -91,7 +90,7 @@ window.Telas.cronogramaSafras = (function () {
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124],
     ['operacao', 'Tarefa', ['Todas', 'Nenhuma', 'tarefas'], 124]
   ];
-  // 30/11/2026: Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
+  // Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
   // fazenda de cada plano, como em Cadastros › Talhões)
   const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa', 'filial', 'aglomerado'] };
   const nivelDe = (fazenda, campo) => ((DADOS.filialAglomerado || {})[fazenda] || {})[campo] || '';
@@ -166,7 +165,7 @@ window.Telas.cronogramaSafras = (function () {
         <span class="vg-cabecalho__fundo" style="background-image: url('img/fundo-plano-safra.jpg')" aria-hidden="true"></span>
         <div class="vg-cabecalho__titulo">
           <h1 class="cabecalho__titulo">Cronograma de Safras</h1>
-          <!-- 11/11/2026: no lugar da etiqueta "Últimas versões" -->
+          <!-- no lugar da etiqueta "Últimas versões" -->
           <p class="cabecalho__subtitulo">Consulte o cronograma dos planos de safras atualizados</p>
         </div>
       </header>

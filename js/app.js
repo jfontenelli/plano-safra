@@ -16,14 +16,13 @@
     'plano':          { titulo: 'Planejamento', menu: 'planos',
                         desenhar: () => Telas.planoOperacoes.desenhar(),
                         aoMostrar: (conteudo, id, etapa) => Telas.planoOperacoes.aoMostrar(conteudo, buscarPlano(id), etapa) },
-    // Cronograma de Safras (11/11/2026: antes guia da página Planos), com filtros próprios
+    // Cronograma de Safras, com filtros próprios
     'cronograma-safras': { titulo: 'Cronograma de Safras', menu: 'cronograma',
                         desenhar: () => temPlanos() ? Telas.cronogramaSafras.desenhar() : Telas.semPlanos('cronograma'),
                         aoMostrar: (conteudo) => { if (temPlanos()) Telas.cronogramaSafras.aoMostrar(conteudo); } },
-    // Orçamento de Insumos: fora do menu desde 11/11/2026 (rascunhos/orcamento/README.md, marca git orcamento-11-11-2026)
-    // Gestão da Lavoura (vários planos somados), dois itens no menu (11/11/2026): Operações (guias Acompanhamento,
+    // Gestão da Lavoura (vários planos somados), dois itens no menu: Operações (guias Acompanhamento,
     // Calendário, Desvios de data e Central OS; o nome do grupo leva a ele) e Estoque (guias Desvios de dose e Risco de
-    // falta de produto). Calendário e Central OS são guias de Operações (antes itens do menu): no menu, fica destacado Operações
+    // falta de produto). Calendário e Central OS são guias de Operações: no menu, fica destacado Operações
     'calendario-agricola': { titulo: 'Calendário · Operações', menu: 'planejado-executado',
                         desenhar: () => temPlanos() ? Telas.osCalendario.desenhar() : Telas.semPlanos('calendario'),
                         aoMostrar: (conteudo) => { if (temPlanos()) Telas.osCalendario.aoMostrar(conteudo); } },
@@ -36,8 +35,8 @@
     'planejado-executado': { titulo: 'Operações', menu: 'planejado-executado',
                         desenhar: (guia) => temPlanos() ? Telas.monitoramentoAplicacoes.desenhar(guia) : Telas.semPlanos('planejado-executado'),
                         aoMostrar: (conteudo, guia) => { if (temPlanos()) Telas.monitoramentoAplicacoes.aoMostrar(conteudo, guia); } },
-    // Cadastros (11/11/2026): #/cadastros/<guia> (talhoes, safras, culturas, operacoes)
-    // 12/11/2026: cada guia é um item do grupo Cadastros no menu (cadastros-talhoes, -safras, -culturas, -operacoes; 13/11/2026: fazendas virou talhoes)
+    // Cadastros: #/cadastros/<guia> (talhoes, safras, culturas, operacoes)
+    // cada guia é um item do grupo Cadastros no menu (cadastros-talhoes, -safras, -culturas, -operacoes)
     'cadastros':      { titulo: () => `${Telas.cadastros.titulo()} · Cadastros`, menu: () => `cadastros-${Telas.cadastros.guia()}`,
                         desenhar: (guia) => Telas.cadastros.desenhar(guia),
                         aoMostrar: (conteudo) => Telas.cadastros.aoMostrar(conteudo) }
@@ -46,7 +45,7 @@
 
   // Estado da sessão (só em memória)
   const estado = {
-    menuRecolhido: true, // menu começa minimizado (29/11/2026); o ícone da UniSystem expande
+    menuRecolhido: true, // menu começa minimizado; o ícone da UniSystem expande
     gruposFechados: new Set(), // grupos do menu (Plano de Safra, Gestão da Lavoura) começam abertos; a setinha minimiza
     proximoIdPlano: 1
   };
@@ -57,7 +56,7 @@
   const conteudo = document.getElementById('conteudo');
   const botaoUsuario = document.getElementById('menu-usuario');
   const opcoesUsuario = document.getElementById('usuario-opcoes');
-  // Menu minimizado (29/11/2026): o painel lateral com os itens do menu principal (ver mais abaixo)
+  // Menu minimizado: o painel lateral com os itens do menu principal (ver mais abaixo)
   const painelMenu = Object.assign(document.createElement('div'), { className: 'menu-painel', hidden: true });
   document.body.append(painelMenu);
   let paiAberto = null;
@@ -89,7 +88,7 @@
     const [nome, parametro, extra] = location.hash.replace(/^#\/?/, '').split('/');
     // Endereço desconhecido (inclusive o antigo #/planejamento): a lista de planos; nenhum plano abre sozinho
     if (!ROTAS[nome]) return { nome: ROTA_INICIAL };
-    // Operações e Estoque (11/11/2026). Sem guia no endereço (o item do menu): a guia aberta por último; no começo, a
+    // Operações e Estoque. Sem guia no endereço (o item do menu): a guia aberta por último; no começo, a
     // primeira (Acompanhamento; Desvios de dose). Guia da outra página (ex.: o antigo #/planejado-executado/falta): vai
     // para a página dela. Calendário e Central OS são páginas à parte, com o cabeçalho de Operações
     if (nome === 'planejado-executado' || nome === 'estoque') {
@@ -124,7 +123,7 @@
     const rota = ROTAS[nome];
 
     hashAtual = location.hash;
-    // O plano aberto não muda o menu (29/11/2026): fica como o usuário deixou (antes recolhia ao abrir o plano)
+    // O plano aberto não muda o menu: fica como o usuário deixou
 
     document.querySelector('.aviso')?.remove();
     conteudo.innerHTML = rota.desenhar(parametro, extra);
@@ -140,16 +139,10 @@
       if (ativo) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     });
-    // Menu recolhido: o menu principal da página aberta fica destacado (29/11/2026)
+    // Menu recolhido: o menu principal da página aberta fica destacado
     document.querySelectorAll('.menu__grupo').forEach((grupo) => grupo.querySelector('.menu__pai')
       .classList.toggle('menu__pai--atual', !!grupo.querySelector('.menu__sub.menu__item--ativo')));
     fecharPainelMenu();
-  }
-
-  // Vai para a tela; se já estiver nela, desenha de novo
-  function irPara(hash) {
-    if (location.hash === hash) mostrarTela();
-    else location.hash = hash;
   }
 
   function aplicarEstadoMenu() {
@@ -173,7 +166,7 @@
     `;
   }
 
-  // Cria o plano do Criar Plano de Safra (09/11/2026: tela inteira, uma fazenda, duas etapas). Safra + Fazenda + Cultura
+  // Cria o plano do Criar Plano de Safra (tela inteira, uma fazenda, duas etapas). Safra + Fazenda + Cultura
   // identificam o plano. Nasce já iniciado, pela opção da etapa 2 (Como iniciar): a 0.1 publicada (registro inicial) e
   // a 0.2 em construção com o conteúdo escolhido (DECISOES 4.1.1), e abre no Planejamento.
   // talhoes: os talhões incluídos (pode ser vazio: Área de cultivo "Pendente"); areas: as áreas planejadas diferentes
@@ -203,8 +196,7 @@
 
   // O exemplo anda com o ano agrícola (DADOS.dataReferencia): as datas do exemplo andam os anos agrícolas entre hoje e a
   // data de referência (o ano agrícola vira em 01/09), mantendo o dia e o mês: o plantio e a colheita ficam sempre na
-  // época certa (soja de 20/09 a 10/10, milho safrinha de 08/01 a 05/02; 03/11/2026, antes andavam os dias e saíam da
-  // janela). Os nomes das safras andam os mesmos anos (26/27 → 27/28), inclusive no cadastro de safras (a safra começa
+  // época certa (soja de 20/09 a 10/10, milho safrinha de 08/01 a 05/02). Os nomes das safras andam os mesmos anos (26/27 → 27/28), inclusive no cadastro de safras (a safra começa
   // sempre em 01/09): assim, a safra do exemplo é sempre a safra atual. Uma vez, ao abrir.
   function ajustarCenario() {
     const ref = DADOS.dataReferencia;
@@ -291,7 +283,7 @@
   });
 
   // ----- Eventos gerais -----
-  // ----- Menu minimizado (29/11/2026): começa assim; barra estreita só com os menus principais -----
+  // ----- Menu minimizado: começa assim; barra estreita só com os menus principais -----
   // Ao passar o mouse (ou focar pelo teclado) num menu principal, abre ao lado o painel da altura da página, com o nome
   // do menu e os itens dele (o da página aberta destacado). Fecha ao tirar o mouse do ícone e do painel, ao escolher um
   // item, ao clicar fora ou com Esc. Clicar no ícone da UniSystem expande o menu; clicar de novo, minimiza.

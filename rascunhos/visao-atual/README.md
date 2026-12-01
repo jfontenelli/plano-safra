@@ -17,4 +17,6 @@ Em 25/11/2026 a usuária pediu para **tirar a guia interna "Visão Atual das Ope
 | `js/telas/acompanhamento-operacional.js` · `desenhar` | a barra de guias internas some com uma guia só | volta sozinha com duas guias |
 | `js/telas/monitoramento-aplicacoes.js` · `GUIAS` | o subtítulo do Acompanhamento é o do Progresso | voltar "Visualize a última operação registrada na Ordem de Serviço de cada talhão e sua distribuição espacial." |
 
+**Desde 01/12/2026 esse código saiu do protótipo** (limpeza do código sem uso, para os devs). Ele está na marca do git `codigo-parado-01-12-2026`; para retomar, traga de lá os trechos citados abaixo.
+
 **O código da guia continua no protótipo, carregado** (só não há como chegar nele): `corpoVisao()`, o mapa e a tabela "Operação por talhão", as cores das operações e os estilos `.ao-*`.

@@ -1,11 +1,10 @@
 /*
  * Tela 05 — Calendário Agrícola (docs/telas/05-calendario-agricola.md)
  * Etapa do plano que junta todos os grupos (Plantio, Defensivo, Fertilidade…) em ordem de DAP.
- * Na aba Programação do plano (antes Resumo). Duas visões: Tabela (antes Programação; uma linha por operação, uma coluna por talhão) e
- * Ciclo Produtivo (uma coluna por fase da cultura). Filtros Grupo de operação, Operação e Talhão, os mesmos nas duas visões.
+ * Na aba Resumo do plano. Duas visões: Tabela (uma linha por operação, uma coluna por talhão) e Produtos
+ * (js/telas/indicadores.js).
  * Desenhada dentro da Tela 04 (mesmo cabeçalho do plano); a Tela 04 repassa os eventos para cá.
- * A grade do Calendário (mês, semana ou dia) saiu do Resumo e foi para a Agenda Agrícola (Gestão da Lavoura › Operações Agrícolas; Telas.osCalendario),
- * que usa daqui o cálculo das datas e o desenho da grade (exportados no fim).
+ * O Calendário de Operações (Gestão › Operações; Telas.osCalendario) usa daqui o cálculo das datas e o desenho da grade (exportados no fim).
  */
 window.Telas = window.Telas || {};
 
@@ -19,17 +18,12 @@ window.Telas.calendario = (function () {
     return grupo.tipo === 'Sementes' ? 3 : grupo.tipo === 'Colheita' ? PRAZO_COLHEITA : 2;
   }
 
-  // Fenologia: saiu de todo o produto em 11/11/2026 (o código das fases por estádio fica, sem uso)
-  function fenologiaDe() {
-    return '';
-  }
-
   function variedade(nome) {
     return DADOS.variedades.find((v) => v.nome === nome) || null;
   }
-  // Fazenda do plano do contexto (para o ciclo da variedade na região; 11/11/2026)
+  // Fazenda do plano do contexto (para o ciclo da variedade na região)
   let fazendaCtx = null; let safraCtx = null;
-  const cicloV = (v) => Util.cicloVariedade(v, fazendaCtx, safraCtx); // 24/11/2026: ciclo da safra do plano
+  const cicloV = (v) => Util.cicloVariedade(v, fazendaCtx, safraCtx); // ciclo da safra do plano
 
   // Dose: duas casas nos defensivos e no TSI; sem casas fixas na Fertilidade
   function textoDose(valor, grupo) {
@@ -67,7 +61,7 @@ window.Telas.calendario = (function () {
           });
         });
         const variedades = semente ? areasVariedades(op, recebem, daFazenda) : null;
-        lista.push({ grupo, op, dap: op.dap, fenologia: fenologiaDe(op), prazo: prazoDe(op, grupo),
+        lista.push({ grupo, op, dap: op.dap, prazo: prazoDe(op, grupo),
           talhoes: recebem, area: area(recebem), produtos: [...produtos.entries()], variedades });
       });
     });
@@ -80,14 +74,14 @@ window.Telas.calendario = (function () {
     const prazoColheita = opColheita ? prazoDe(opColheita, gColheita) : (plantio && plantio.prazoColheita) ?? PRAZO_COLHEITA;
     if (!comPrevisao.length) {
       lista.push({ colheita: true, aguardando: true, grupo: gColheita || { nome: 'Colheita', tipo: 'Colheita' }, op: opColheita || plantio,
-        dap: null, fenologia: '', prazo: prazoColheita, talhoes: [], area: 0, produtos: [], variedades: null });
+        dap: null, prazo: prazoColheita, talhoes: [], area: 0, produtos: [], variedades: null });
     }
     {
       if (comPrevisao.length) {
         const linhasCom = comPrevisao.flatMap((t) => Planos.linhasPlantio(plantio, t).filter((l) => previsaoColheita(l)));
         const ciclos = linhasCom.map((l) => cicloV(variedade(l.variedade)));
         lista.push({ colheita: true, grupo: gColheita || { nome: 'Colheita', tipo: 'Colheita' }, op: opColheita || plantio,
-          dap: Math.min(...ciclos), dapMax: Math.max(...ciclos), fenologia: '',
+          dap: Math.min(...ciclos), dapMax: Math.max(...ciclos),
           prazo: prazoColheita, talhoes: comPrevisao, area: area(comPrevisao), produtos: [],
           variedades: areasVariedades(plantio, comPrevisao, daFazenda, (l) => previsaoColheita(l)) });
       }
@@ -111,81 +105,6 @@ window.Telas.calendario = (function () {
     return new Map([...m.entries()].sort((a, b) => b[1] - a[1]));
   }
 
-  // Doses de um produto com a área em que cada uma é aplicada: [{ texto: "2 t/ha", area: 100 }], da maior área
-  function dosesComArea(produto, grupo) {
-    const u = produto.unidade ? ` ${produto.unidade}` : '';
-    const m = new Map();
-    produto.doses.forEach((d) => {
-      if (d.dose === null || d.dose === undefined) return;
-      m.set(d.dose, (m.get(d.dose) || 0) + (d.area || 0));
-    });
-    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([v, area]) => ({ texto: `${textoDose(v, grupo)}${u}`, area }));
-  }
-
-  // ----- Fases (colunas do infográfico) -----
-  const ORDEM_FEN = () => DADOS.fenologia;
-  function faseDe(item) {
-    if (item.colheita) return 'colheita';
-    if (item.dap === null || item.dap === undefined || item.dap === '') return 'sem-dap';
-    if (item.dap < 0) return 'pre';
-    if (item.dap === 0) return 'plantio';
-    return item.fenologia ? `fen:${item.fenologia}` : `dap:${item.dap}`;
-  }
-
-  // Imagem de cada fase (img/fenologia, uma por estádio). Caminho completo e literal: o script do arquivo único
-  // (ferramentas/gerar-compartilhar.js) só embute imagens escritas assim.
-  const IMAGENS = {
-    pre: 'img/fenologia/PRE-PLANTIO.svg', plantio: 'img/fenologia/PLANTIO.svg', colheita: 'img/fenologia/COLHEITA.svg',
-    neutro: 'img/fenologia/NEUTRO.svg',
-    VE: 'img/fenologia/VE.svg', VC: 'img/fenologia/VC.svg', V1: 'img/fenologia/V1.svg', V2: 'img/fenologia/V2.svg',
-    V3: 'img/fenologia/V3.svg', V4: 'img/fenologia/V4.svg', V5: 'img/fenologia/V5.svg', V6: 'img/fenologia/V6.svg',
-    R1: 'img/fenologia/R1.svg', R2: 'img/fenologia/R2.svg', R3: 'img/fenologia/R3.svg', R4: 'img/fenologia/R4.svg',
-    R5: 'img/fenologia/R5.svg', R6: 'img/fenologia/R6.svg', R7: 'img/fenologia/R7.svg', R8: 'img/fenologia/R8.svg'
-  };
-
-  // Cor do título e imagem de cada fase.
-  // Sem fenologia ou sem DAP: imagem neutra (calendário).
-  function visualDe(chave) {
-    if (chave === 'pre') return { cor: '#6f5b12', imagem: IMAGENS.pre };
-    if (chave === 'plantio') return { cor: '#2e7d32', imagem: IMAGENS.plantio };
-    if (chave === 'colheita') return { cor: '#23395d', imagem: IMAGENS.colheita };
-    if (chave.startsWith('fen:')) {
-      const f = chave.slice(4);
-      const imagem = IMAGENS[f] || IMAGENS.neutro;
-      if (/^V|^VE|^VC/.test(f)) return { cor: '#0f7f74', imagem };
-      if (f === 'R1' || f === 'R2') return { cor: '#1b7a8c', imagem };
-      if (f === 'R3' || f === 'R4') return { cor: '#2a64a8', imagem };
-      if (f === 'R5' || f === 'R6') return { cor: '#1d5a6b', imagem };
-      return { cor: '#5a5520', imagem };
-    }
-    return { cor: '#6b7280', imagem: IMAGENS.neutro };
-  }
-
-  function colunas(lista) {
-    const mapa = new Map();
-    lista.forEach((item) => {
-      const chave = faseDe(item);
-      if (!mapa.has(chave)) mapa.set(chave, { chave, itens: [], daps: [] });
-      const c = mapa.get(chave);
-      c.itens.push(item);
-      if (item.dap !== null && item.dap !== undefined && item.dap !== '') c.daps.push(item.dap, item.dapMax ?? item.dap);
-    });
-    const peso = (c) => (c.chave === 'colheita' ? 1e6 : c.chave === 'sem-dap' ? 2e6 : Math.min(...c.daps));
-    return [...mapa.values()].sort((a, b) => peso(a) - peso(b) ||
-      ORDEM_FEN().indexOf(a.chave.slice(4)) - ORDEM_FEN().indexOf(b.chave.slice(4)));
-  }
-
-  function tituloColuna(c) {
-    const min = Math.min(...c.daps); const max = Math.max(...c.daps);
-    const faixa = c.daps.length ? (min === max ? `${min} DAP` : `${min} a ${max} DAP`) : '';
-    if (c.chave === 'pre') return ['Pré-plantio', faixa];
-    if (c.chave === 'plantio') return ['Plantio', faixa];
-    if (c.chave === 'colheita') return ['Colheita', faixa || 'pelo ciclo da variedade'];
-    if (c.chave === 'sem-dap') return ['Sem DAP', ''];
-    if (c.chave.startsWith('fen:')) return [c.chave.slice(4), faixa];
-    return [faixa, ''];
-  }
-
   // ----- Desenho -----
   function desenhar(ctx) {
     const { talhoes, estado, plano } = ctx;
@@ -195,15 +114,14 @@ window.Telas.calendario = (function () {
     const planejados = itens({ ...ctx, estado: { ...estado, talhao: 'todos' } }).filter(foiPlanejado);
     const lista = itens(ctx).filter(foiPlanejado).filter((it) => marcado(estado, 'grupo', chaveGrupo(it)))
       .filter((it) => marcado(estado, 'operacao', chaveOperacao(it)));
-    // A Programação ocupa a área logo abaixo das abas. Em cima, as visões em guias (Tabela · Ciclo Produtivo ·
-    // Produtos); embaixo, os filtros Grupo de operação, Operação e Talhão (Produtos tem a sua legenda de grupos de insumo).
-    // Ciclo Produtivo (infografico) no rascunho desde 11/11/2026 (rascunhos/ciclo-produtivo/README.md): a guia saiu; o código fica
+    // O Resumo ocupa a área logo abaixo das abas. Em cima, as visões em guias (Tabela · Produtos); embaixo, os
+    // filtros Grupo de tarefa, Tarefa e Talhão (na Tabela).
     if (!['produtos'].includes(estado.visao)) estado.visao = 'tabela';
     // Sem nada planejado: estado vazio no centro (o ícone da visão, título, texto) e o botão que leva ao Planejamento,
     // na guia Plantio. Não é um aviso: não há nada errado, só falta planejar.
     const vazio = `
         <div class="resumo-vazio">
-          <span class="resumo-vazio__icone" aria-hidden="true">${{ tabela: Icones.lista, infografico: Icones.grafico, produtos: Icones.caixa }[estado.visao]}</span>
+          <span class="resumo-vazio__icone" aria-hidden="true">${{ tabela: Icones.lista, produtos: Icones.caixa }[estado.visao]}</span>
           <h3 class="resumo-vazio__titulo">Nenhuma tarefa planejada ainda</h3>
           <p class="resumo-vazio__texto">${estado.visao === 'produtos' ? 'Os volumes de produtos aparecem aqui após o planejamento.' : 'As tarefas planejadas aparecem aqui com datas e doses por talhão.'}</p>
           ${ctx.irParaPlanejamento ? `<button class="botao botao--primario" type="button" data-acao="cal-ir-planejamento">Ir para o Planejamento ${Icones.seta}</button>` : ''}
@@ -237,8 +155,7 @@ window.Telas.calendario = (function () {
                       title="Limpar filtros" aria-label="Limpar filtros">${Icones.limpar}<span class="bf__texto">Limpar filtros</span></button>
             </div>
           </div>`}
-        ${!planejados.length ? vazio : estado.visao === 'tabela' ? tabela(ctx, lista)
-          : estado.visao === 'produtos' ? Telas.indicadores.desenharProdutos(ctx) : infografico(ctx, lista)}
+        ${!planejados.length ? vazio : estado.visao === 'produtos' ? Telas.indicadores.desenharProdutos(ctx) : tabela(ctx, lista)}
         </div>
       </section>`;
   }
@@ -301,53 +218,6 @@ window.Telas.calendario = (function () {
     return `<span class="cal-etiqueta cal-etiqueta--${tipo}">${esc(grupo.nome)}</span>`;
   }
 
-  // Cartão de uma operação no Ciclo Produtivo. Plantio e Colheita: o nome de cada variedade com a área ("Var A · 100 ha").
-  // Demais: cada produto com as doses e a área de cada dose ("Calcário A" / "2 t/ha · 100 ha" / "3 t/ha · 10 ha").
-  function cartao(item) {
-    const ha = (n) => Util.area(n);
-    const variedades = item.variedades ? [...item.variedades.entries()] : [];
-    const extra = item.aguardando ? '<p class="cal-cartao__sem">Aguardando plantio: a data vem do plantio + ciclo da variedade</p>'
-      : item.variedades ? (variedades.length ? `
-        <ul class="cal-cartao__produtos">
-          ${variedades.map(([nome, area]) => `<li><span class="cal-cartao__produto">${esc(nome)}</span><span class="cal-cartao__dose">${ha(area)}</span></li>`).join('')}
-        </ul>` : '<p class="cal-cartao__sub">Sem variedade</p>') : '';
-    const produtos = item.produtos.length ? `
-      <ul class="cal-cartao__produtos">
-        ${item.produtos.map(([, p]) => `<li><span class="cal-cartao__produto">${esc(p.nome)}</span>${dosesComArea(p, item.grupo)
-          .map((d) => `<span class="cal-cartao__dose">${esc(d.texto)} · ${ha(d.area)}</span>`).join('') || '<span class="cal-cartao__dose">—</span>'}</li>`).join('')}
-      </ul>` : (!item.variedades && !item.colheita ? '<p class="cal-cartao__sem">Sem recomendação</p>' : '');
-    return `
-      <article class="cal-cartao">
-        ${etiqueta(item.grupo)}
-        <h4 class="cal-cartao__nome">${esc(item.colheita ? 'Colheita' : item.op.nome)}</h4>
-        ${extra}${produtos}
-      </article>`;
-  }
-
-  function infografico(ctx, lista) {
-    if (!lista.length) return '<p class="cal-piv__nada">Nenhuma tarefa com os filtros escolhidos</p>';
-    const cols = colunas(lista);
-    return `
-      <div class="cal-info" role="list" aria-label="Calendário por fase da cultura">
-        ${cols.map((c, i) => {
-          const { cor, imagem } = visualDe(c.chave);
-          const [titulo, sub] = tituloColuna(c);
-          const talhoes = new Set(c.itens.flatMap((it) => it.talhoes));
-          const nOps = c.itens.length;
-          return `
-            ${i ? `<span class="cal-info__seta" aria-hidden="true">${Icones.proxima}</span>` : ''}
-            <section class="cal-fase" role="listitem" aria-label="${esc(`${titulo} ${sub}`)}">
-              <header class="cal-fase__titulo" style="background: ${cor}">
-                <span class="cal-fase__nome">${esc(titulo)}</span>${sub ? `<span class="cal-fase__dap">(${esc(sub)})</span>` : ''}
-              </header>
-              <img class="cal-fase__desenho cal-fase__imagem" src="${imagem}" alt="">
-              <div class="cal-fase__itens">${c.itens.map(cartao).join('')}</div>
-              <footer class="cal-fase__pe">${Icones.mapa}<span>${talhoes.size} ${talhoes.size === 1 ? 'talhão' : 'talhões'} · ${nOps} ${nOps === 1 ? 'tarefa' : 'tarefas'}</span></footer>
-            </section>`;
-        }).join('')}
-      </div>`;
-  }
-
   // ----- Tabela: uma linha por operação (abre e fecha), com os produtos embaixo; uma coluna por talhão -----
   // Na ordem da safra, sem faixa com o nome da fase (como na etapa Operações). Dose do talhão diferente da padrão:
   // amarelo; talhão que não recebe o produto: "—" em cinza.
@@ -407,7 +277,7 @@ window.Telas.calendario = (function () {
     { id: 'op', rotulo: 'Tarefa', largura: 170, nivel: 'op', classe: 'cal-piv__nome' },
     { id: 'area', rotulo: 'Área (ha)', largura: 84, nivel: 'op', classe: 'cal-piv__area' },
     { id: 'prod', rotulo: 'Produto', largura: 150, nivel: 'linha', classe: 'cal-piv__produto' },
-    // Consumo saiu em 09/11/2026 (pedido da usuária)
+    // Sem a coluna Consumo
     { id: 'unid', rotulo: 'Dose', largura: 96, nivel: 'linha', classe: 'cal-piv__unid' }
   ];
   const LARGURA_OCULTA = 14;
@@ -774,10 +644,10 @@ window.Telas.calendario = (function () {
       </div>`}`;
   }
 
-  // todos: os eventos (eventos()); filtros: HTML da linha acima da grade; semData: operações planejadas sem data
+  // todos: os eventos (eventos); filtros: HTML da linha acima da grade; semData: operações planejadas sem data
   // corpoMes (opcional): desenha o Mês, a Semana e o Dia no lugar da tabela por operação e da grade (Gestão da Lavoura ›
   // Calendário: por talhão)
-  // semRodape: sem o rodapé Área operacional (Gestão da Lavoura › Calendário, 10/11/2026: a área fica nos títulos das colunas)
+  // semRodape: sem o rodapé Área operacional (Gestão da Lavoura › Calendário,: a área fica nos títulos das colunas)
   function calendarioMes({ est, todos, filtros = '', semData = 0, corpoMes = null, semRodape = false }) {
     const escala = est.escala || 'mes';
     const ref = est.dataRef || hojeIso();
@@ -843,7 +713,7 @@ window.Telas.calendario = (function () {
         ${seletorEscala(est)}
       </div>`;
   }
-  // Lista suspensa da escala: Mês, Semana, Dia; com est.comAno (Operações › Calendário, 11/11/2026), também Ano (a safra)
+  // Lista suspensa da escala: Mês, Semana, Dia; com est.comAno (Operações › Calendário), também Ano (a safra)
   function seletorEscala(est) {
     const escala = est.escala || 'mes';
     const opcoesEscala = [...(est.comAno ? [['ano', 'Ano']] : []), ['mes', 'Mês'], ['semana', 'Semana'], ['dia', 'Dia']];
@@ -926,7 +796,7 @@ window.Telas.calendario = (function () {
   function aoClicar(e, ctx, { redesenhar }) {
     if (ctx.estado.visao === 'produtos' && Telas.indicadores.aoClicar(e, ctx, { redesenhar })) return true;
     if (e.target.closest('[data-acao="cal-ir-planejamento"]') && ctx.irParaPlanejamento) { ctx.irParaPlanejamento(); return true; }
-    // Resumo (Tabela e Ciclo Produtivo): Limpar filtros volta Grupo de operação, Operação e Talhão para Todos (04/11/2026)
+    // Resumo (Tabela e Ciclo Produtivo): Limpar filtros volta Grupo de operação, Operação e Talhão para Todos
     if (e.target.closest('[data-acao="cal-limpar"]')) {
       Object.assign(ctx.estado, { grupo: 'todos', operacao: 'todos', talhao: 'todos', busca: {}, filtroAberto: null });
       redesenhar('[data-acao="cal-limpar"]');
@@ -988,7 +858,7 @@ window.Telas.calendario = (function () {
     const cal = e.target.closest('[data-acao="cal-hoje"], [data-acao="cal-nav"], [data-acao="cal-dia"], [data-acao="cal-dia-fechar"]');
     if (cal) {
       const acao = cal.dataset.acao;
-      // Hoje: só vai para hoje, na escala aberta (05/11/2026: sem abrir o painel do dia à direita)
+      // Hoje: só vai para hoje, na escala aberta (sem abrir o painel do dia à direita)
       if (acao === 'cal-hoje') { est.dataRef = hojeIso(); est.diaAberto = null; }
       else if (acao === 'cal-nav') { andar(est, Number(cal.dataset.passo)); est.diaAberto = null; }
       else if (acao === 'cal-dia') est.diaAberto = est.diaAberto === cal.dataset.dia && cal.classList.contains('cal-dia') ? null : cal.dataset.dia;

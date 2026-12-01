@@ -12,8 +12,7 @@ window.Telas.calendarioAgricola = (function () {
   const NOMES_MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
   // Cor de cada grupo de operação, pelo tipo (as mesmas do Calendário do plano); uma faixa por grupo, nesta ordem
   // Grupos criados pelo "+": Operação de campo (ex.: Preparo do solo) numa faixa própria, cinza, antes do Plantio;
-  // Aplicação de insumos (ex.: Corretivos) numa faixa própria, azul, como na legenda (11/11/2026: antes junto da
-  // Fertilidade, roxa, e a Calagem parecia fertilizante)
+  // Aplicação de insumos (ex.: Corretivos) numa faixa própria, azul, como na legenda
   const COR_GRUPO = { 'Operação de campo': '#5b6b73', 'Aplicação de insumos': '#3b74d6', Sementes: '#1f9d55', Fertilidade: '#8e44ad', Defensivos: '#e8772e', Colheita: '#d4a017' };
   const ORDEM_GRUPO = ['Operação de campo', 'Aplicação de insumos', 'Sementes', 'Fertilidade', 'Defensivos', 'Colheita'];
   const faixaDe = (tipo) => Math.max(0, ORDEM_GRUPO.indexOf(tipo));
@@ -95,7 +94,7 @@ window.Telas.calendarioAgricola = (function () {
   }
 
   // Barras de uma lista de operações: uma faixa por grupo (na ordem da legenda), transparentes (sobreposição mais forte).
-  // Barras só informam (11/11/2026, no Cronograma de Safras: antes, no Ano do Calendário, o clique abria o Mês)
+  // Barras só informam (no Cronograma de Safras, o clique não abre nada)
   function barras(lista, j) {
     return lista.filter((o) => o.fim >= j.ini && o.ini < j.fim).map((o) => {
       const fimMais = new Date(o.fim); fimMais.setDate(fimMais.getDate() + 1);
@@ -139,7 +138,7 @@ window.Telas.calendarioAgricola = (function () {
     const areaDe = (lista) => lista.reduce((s, p) => s + (Util.areaCultivo(p, Versoes.ultimaPublicada(p)) || 0), 0);
 
     // Agrupado por empresa (na ordem do cadastro); dentro, por fazenda, e a safra antes da safrinha.
-    // Sem o nível Empresa (Util.comEmpresa, 09/11/2026): sem a linha da empresa; começa pelas fazendas (fechadas)
+    // Sem o nível Empresa (Util.comEmpresa): sem a linha da empresa; começa pelas fazendas (fechadas)
     const linhas = [];
     const porEmpresa = Util.comEmpresa()
       ? DADOS.empresas.filter((e) => planos.some((p) => p.empresa === e)).map((e) => [e, planos.filter((p) => p.empresa === e)])

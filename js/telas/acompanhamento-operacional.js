@@ -1,19 +1,14 @@
 /*
- * Duas guias internas (11/11/2026): Visão Atual das Operações (antes Visão Geral da Operação; abre nela) · Progresso da Operação.
- * Visão Geral: filtros Safra, Cultura, Fazenda (Safra e Fazenda com uma escolha); o Mapa das operações (cada talhão na
- * cor da operação atual, com o nome dela) e a tabela Operação por talhão. Operação atual: a última com OS aberta (aberta
- * ou já fechada), com a área apontada (parcial, se aberta); sem OS aberta, a próxima planejada (0%).
- * Progresso da Operação: o que segue.
- * Gestão da Lavoura › Operações › guia Acompanhamento (11/11/2026; antes Acompanhamento Operacional e Progresso das operações; imagem da usuária "Avanço das Operações"),
+ * Progresso da Operação, na guia Acompanhamento de Gestão › Operações,
  * logo depois do Calendário; endereço #/planejado-executado/acompanhamento. O cabeçalho (título e guias) vem de
  * js/telas/monitoramento-aplicacoes.js.
  *
  * Filtros (barra padronizada): Safra, Fazenda e Operação com uma escolha só (abre na safra atual, na primeira fazenda
  * dela e no Plantio); Cultura com várias; no Mais filtros, Empresa (só com o nível Empresa), Talhão e Grupo de operação.
  * Depois dos filtros, "Operação: Plantio" e:
- *   - os cartões Área executada (verde), Área em execução (azul) e Área restante (cinza; chamado Área planejada por um tempo, voltou a Área restante em 12/11/2026), com a barra e "63% de 10.000 ha planejados";
+ *   - os cartões Área executada (verde), Área em execução (azul) e Área restante (cinza), com a barra e "63% de 10.000 ha planejados";
  *   - Distribuição espacial: o mapa dos talhões da fazenda (o desenho do mapa do Plantio), pintados pela situação da
- *     operação: Executada (verde, OS fechada), Em execução (azul, OS aberta e não fechada), Restante (cinza; voltou de Planejada em 12/11/2026; OS
+ *     operação: Executada (verde, OS fechada), Em execução (azul, OS aberta e não fechada), Restante (cinza; OS
  *     não aberta); talhão sem a operação, só o contorno. Na dica do talhão em execução, a área apontada ("45 de 85 ha
  *     apontados (53%)", simulada: o protótipo ainda não tem os apontamentos);
  *   - Evolução acumulada: a área executada acumulada (ha) por semana, até hoje.
@@ -26,9 +21,8 @@ window.Telas.acompanhamentoOperacional = (function () {
   const esc = Util.escapar;
   const Cal = () => Telas.calendario;
   const MA = () => Telas.monitoramentoAplicacoes;
-  // Filtros (11/11/2026): Safra · Cultura · Fazenda · Talhão · Grupo de operação · Operação, nas duas guias; no Mais
-  // filtros, a Empresa (só com o nível Empresa). Operação: uma escolha no Progresso da Operação ('operacao'); várias na
-  // Visão Geral ('operacaoV', guardada à parte para uma guia não mudar a outra)
+  // Filtros: Safra · Cultura · Fazenda · Talhão · Grupo de operação · Operação (uma escolha); no Mais
+  // filtros, a Empresa (só com o nível Empresa)
   const FILTROS = [
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 100],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 110],
@@ -42,8 +36,8 @@ window.Telas.acompanhamentoOperacional = (function () {
   ];
   const UNICOS = ['safra', 'fazenda', 'operacao'];
   const DEPENDE = { cultura: ['safra'], fazenda: ['safra', 'empresa', 'cultura'], talhao: ['safra', 'fazenda'],
-    operacao: ['safra', 'cultura', 'fazenda', 'grupo'], operacaoV: ['safra', 'cultura', 'fazenda', 'grupo'] };
-  // Nomes e cores dos status do Calendário (11/11/2026): Executada verde, Em execução azul, Planejada cinza
+    operacao: ['safra', 'cultura', 'fazenda', 'grupo'] };
+  // Nomes e cores dos status do Calendário: Executada verde, Em execução azul, Planejada cinza
   const COR = { executada: '#1f9d55', execucao: '#1565C0', restante: '#8a948f' };
   const NOME = { executada: 'Executada', execucao: 'Em execução', restante: 'Restante' };
 
@@ -51,7 +45,7 @@ window.Telas.acompanhamentoOperacional = (function () {
   let caixaCorpo = null;
   let mapa = null;
   const novoEstado = () => {
-    const e = { sub: 'progresso', talhao: 'todos', grupo: 'todos', operacao: 'todos', operacaoV: 'todos', busca: {}, filtroAberto: null };
+    const e = { talhao: 'todos', grupo: 'todos', operacao: 'todos', busca: {}, filtroAberto: null };
     FiltrosBase.ler(e);
     return e;
   };
@@ -68,9 +62,6 @@ window.Telas.acompanhamentoOperacional = (function () {
   const dapDe = (g, op) => (g.tipo === 'Sementes' ? 0 : g.tipo === 'Colheita' || op.dap === null || op.dap === undefined || op.dap === '' ? Infinity : Number(op.dap));
 
   function opcoes(chave) {
-    // Visão Atual (operacaoV): a Operação como antes, só pelo DAP; o formato com Plantio e Colheita no topo é só do Progresso
-    const daVisao = chave === 'operacaoV';
-    if (chave === 'operacaoV') chave = 'operacao';
     const lista = (vals) => vals.map((x) => ({ valor: x, nome: x }));
     if (chave === 'safra') return lista(Util.ordenarSafras(comPublicada().map((p) => p.safra)));
     if (chave === 'cultura') {
@@ -106,16 +97,16 @@ window.Telas.acompanhamentoOperacional = (function () {
       porNome.set(op.nome, { valor: op.nome, nome: op.nome, extra: Number.isFinite(dap) ? `DAP ${dap}` : g.nome, dap,
         plantio: porNome.get(op.nome)?.plantio || g.tipo === 'Sementes', colheita: porNome.get(op.nome)?.colheita || g.tipo === 'Colheita' });
     })));
-    // 11/11/2026: Plantio e Colheita primeiro (nesta ordem); depois as demais pelo DAP e, no mesmo DAP, em ordem alfabética.
-    // Ao lado de cada uma, a regra do DAP de antes: "DAP 45" (a Colheita, que vem do ciclo, com o nome do grupo)
+    // Plantio e Colheita primeiro (nesta ordem); depois as demais pelo DAP e, no mesmo DAP, em ordem alfabética.
+    // Ao lado de cada uma, a regra do DAP: "DAP 45" (a Colheita, que vem do ciclo, com o nome do grupo)
     // Entre Plantio/Colheita e as demais, um traço separador (o filtro no formato do Talhão, sem o Todos)
-    const topo = (o) => (daVisao ? 2 : o.plantio ? 0 : o.colheita ? 1 : 2);
+    const topo = (o) => (o.plantio ? 0 : o.colheita ? 1 : 2);
     const ordenadas = [...porNome.values()].sort((a, b) => topo(a) - topo(b) || a.dap - b.dap || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
     ordenadas.forEach((o, i) => { o.separar = topo(o) < 2 && !!ordenadas[i + 1] && topo(ordenadas[i + 1]) === 2; });
     return ordenadas;
   }
 
-  // Operação padrão do Progresso da Operação (11/11/2026): a de data planejada (pelo DAP) mais perto de hoje, nos talhões
+  // Operação padrão do Progresso da Operação: a de data planejada (pelo DAP) mais perto de hoje, nos talhões
   // dos filtros; empate, a primeira em ordem alfabética
   function operacaoDeHoje() {
     const h = hoje();
@@ -127,7 +118,7 @@ window.Telas.acompanhamentoOperacional = (function () {
     return [...dist.entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], 'pt-BR', { numeric: true }))[0]?.[0] || null;
   }
   // Uma escolha só em Safra, Fazenda e Operação: a marcada; senão, Safra a atual, Fazenda a primeira, Operação a de hoje
-  const unicos = () => (est.sub === 'visao' ? ['safra', 'fazenda'] : UNICOS);
+  const unicos = () => UNICOS;
   function ajustar() {
     unicos().forEach((chave) => {
       const ops = opcoes(chave).map((o) => o.valor);
@@ -145,7 +136,7 @@ window.Telas.acompanhamentoOperacional = (function () {
   // planejado, executada (abertura da OS), fechamento, situacao: executada | execucao | restante, apontado, ultimo }
   // apontado: a área apontada (fechada, o talhão inteiro; aberta, o apontamento parcial, simulado: uma fração do
   // talhão, a mesma a cada vez); ultimo: a data do último apontamento (fechada, o fechamento; aberta, simulada)
-  // grupos: só os marcados no filtro Grupo de operação (Progresso da Operação) ou todos (Visão Geral)
+  // grupos: só os marcados no filtro Grupo de operação (ou todos)
   function percorrer({ grupos: soMarcados = true } = {}) {
     const saida = [];
     planosFiltrados().forEach((p) => {
@@ -190,51 +181,6 @@ window.Telas.acompanhamentoOperacional = (function () {
     const nomeOp = Array.isArray(est.operacao) ? est.operacao[0] : null;
     return nomeOp ? percorrer().filter((r) => r.nome === nomeOp) : [];
   }
-  // Visão Geral da Operação: a operação atual de cada talhão = a última com OS aberta (aberta ou já fechada; a de
-  // abertura mais recente); sem nenhuma OS aberta, a próxima planejada (0 ha, 0%)
-  function operacaoAtualPorTalhao() {
-    const porTalhao = new Map();
-    percorrer().filter((r) => marcado('operacaoV', r.nome)).forEach((r) => {
-      const k = `${r.fazenda}|${r.talhao}`;
-      if (!porTalhao.has(k)) porTalhao.set(k, []);
-      porTalhao.get(k).push(r);
-    });
-    return [...porTalhao.values()].map((ops) => {
-      const abertas = ops.filter((r) => r.executada).sort((a, b) => b.executada.localeCompare(a.executada) || b.planejado.localeCompare(a.planejado));
-      return abertas[0] || ops.sort((a, b) => a.planejado.localeCompare(b.planejado))[0];
-    }).sort((a, b) => a.fazenda.localeCompare(b.fazenda, 'pt-BR') || a.talhao.localeCompare(b.talhao, 'pt-BR', { numeric: true }));
-  }
-
-  // Cor de cada operação (Visão Atual; 11/11/2026, imagem da usuária): tons pastel (amarelo, azul, pêssego, verde, lilás,
-  // bege, verde-água, rosa), com texto escuro. Cada operação do modelo recebe uma das 8 pela ordem do plano (DAP), em
-  // ciclo, numa ordem que alterna tons para as operações vizinhas no tempo (as que aparecem juntas no mapa) ficarem com
-  // cores diferentes. A cor não vem do grupo; o nome vai sempre escrito no talhão e na tabela. Operação fora do
-  // modelo: uma das 8, pelo nome.
-  const PALETA_CLARO = ['#FEE795', '#A9CDF5', '#F8BE92', '#B6E3A0', '#C9B4F2', '#E6D3BE', '#A6DED6', '#F5B8CF'];
-  const PALETA_ESCURO = PALETA_CLARO;
-  const ORDEM_PLANO = (() => {
-    const lista = [];
-    (DADOS.modeloOperacoes || []).forEach((g) => g.operacoes.forEach((op) => lista.push({ nome: op.nome, dap: dapDe(g, op) })));
-    return lista.sort((a, b) => a.dap - b.dap).map((o) => o.nome);
-  })();
-  const ordemModelo = (nome) => (ORDEM_PLANO.includes(nome) ? ORDEM_PLANO.indexOf(nome) : 99);
-  function corOperacao(nome) {
-    const k = ORDEM_PLANO.includes(nome) ? ORDEM_PLANO.indexOf(nome) : [...nome].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7);
-    const paleta = document.documentElement.dataset.tema === 'escuro' ? PALETA_ESCURO : PALETA_CLARO;
-    return paleta[k % paleta.length];
-  }
-  function textoSobre(hex) {
-    const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return (1.05) / (lum + 0.05) >= (lum + 0.05) / 0.05 ? '#ffffff' : '#1a1f1c';
-  }
-  // Nome resumido no mapa (11/11/2026): "1ª Fung.", "2ª Pós-emerg.", "1ª Ad. foliar", "TS"…; o nome inteiro na dica e na legenda
-  function resumir(nome) {
-    if (nome === 'Tratamento de sementes') return 'TS';
-    return nome.replace(/Dessecação: pré-plantio/, 'Dessec.').replace(/Adubação potássica/, 'Ad. K').replace(/Adubação/, 'Ad.')
-      .replace(/Fungicida/, 'Fung.').replace(/emergente/, 'emerg.').replace(/Gradagem niveladora/, 'Gradagem');
-  }
-
   // "· DAP: 45" ao lado do nome da operação (o DAP dos talhões dos filtros; se variar, "DAP: 118 a 125")
   function textoDap(ls) {
     const daps = ls.map((r) => r.dap).filter((d) => d !== null && d !== undefined);
@@ -243,11 +189,10 @@ window.Telas.acompanhamentoOperacional = (function () {
     return ` <span class="ao-operacao__dap">· DAP: ${min === max ? min : `${min} a ${max}`}</span>`;
   }
 
-  // Expandir e recolher os quadros (11/11/2026): em cada quadro (mapa, tabela, gráfico), um botão. Expandido, o quadro
+  // Expandir e recolher os quadros: em cada quadro (mapa, tabela, gráfico), um botão. Expandido, o quadro
   // ocupa a largura toda e fica em cima; o outro também passa à largura toda, embaixo. Com os dois na largura toda, o botão
-  // de qualquer um recolhe: volta ao estado inicial, lado a lado. Cada guia interna guarda o seu (est.expandidoV,
-  // est.expandidoP: o quadro que foi expandido, o de cima)
-  const chaveExpandido = () => (est.sub === 'visao' ? 'expandidoV' : 'expandidoP');
+  // de qualquer um recolhe: volta ao estado inicial, lado a lado (est.expandidoP: o quadro que foi expandido, o de cima)
+  const chaveExpandido = () => 'expandidoP';
   const botaoExpandir = (quadro, nome) => {
     const grande = !!est[chaveExpandido()];
     return `<button class="botao-icone ao-expandir" type="button" data-ao-expandir="${quadro}" aria-pressed="${grande}"
@@ -266,7 +211,7 @@ window.Telas.acompanhamentoOperacional = (function () {
           <h3 class="ao-cartao__titulo">${titulo}</h3>
           <p class="ao-cartao__numero">${Util.area(ha)}</p>
         </div>
-        <!-- 11/11/2026, imagem da usuária: a barra e, embaixo dela, à direita, "50% de 983 ha" -->
+        <!-- a barra e, embaixo dela, à direita, "50% de 983 ha" -->
         <div class="ao-cartao__lado">
           <div class="ao-cartao__barra" role="img" aria-label="${pct(ha, total)}%"><span style="width: ${pct(ha, total)}%"></span></div>
           <p class="ao-cartao__texto">${pct(ha, total)}% de ${Util.area(total)}</p>
@@ -337,7 +282,7 @@ window.Telas.acompanhamentoOperacional = (function () {
     const executada = areaDe('executada');
     const legenda = ['executada', 'execucao', 'restante'].map((s) => `
       <li><span class="mapa-legenda__cor" style="background: ${COR[s]}"></span>${NOME[s]}</li>`).join('');
-    // Nos títulos dos quadros (11/11/2026): "Distribuição espacial · 1ª Fungicida · DAP: 40"
+    // Nos títulos dos quadros: "Distribuição espacial · 1ª Fungicida · DAP: 40"
     // O nome da operação em negrito; o "·" e o DAP em cinza, sem negrito
     const opDoQuadro = ` <span class="ao-quadro__op">· <strong>${esc(nomeOp)}</strong>${textoDap(ls).replace(/<[^>]+>/g, '')}</span>`;
     return `
@@ -378,8 +323,7 @@ window.Telas.acompanhamentoOperacional = (function () {
     const poligonos = fazenda ? Telas.planoOperacoes.poligonosFazenda(fazenda) : [];
     if (!window.L) { el.innerHTML = `<p class="mapa__sem">${Icones.info} Mapa indisponível: sem conexão com a internet.</p>`; return; }
     if (!poligonos.length) { el.innerHTML = `<p class="mapa__sem">${Icones.info} A Fazenda ${esc(fazenda || '')} ainda não tem o desenho dos talhões.</p>`; return; }
-    const visao = est.sub === 'visao';
-    const ls = visao ? operacaoAtualPorTalhao() : talhoesDaOperacao();
+    const ls = talhoesDaOperacao();
     // zoomSnap fracionado: os talhões enchem o quadro (no zoom inteiro, sobrava muito em volta)
     mapa = L.map(el, { zoomControl: true, zoomSnap: 0.1 });
     L.tileLayer(SATELITE, { maxZoom: 18, attribution: 'Imagens © Esri, Maxar, Earthstar Geographics' }).addTo(mapa);
@@ -387,17 +331,14 @@ window.Telas.acompanhamentoOperacional = (function () {
     poligonos.forEach((pg) => {
       const l = ls.find((x) => x.fazenda === fazenda && x.talhao === pg.talhao);
       const poligono = L.polygon(pg.coords, l
-        ? { color: '#ffffff', weight: 1.5, fillColor: visao ? corOperacao(l.nome) : COR[l.situacao], fillOpacity: visao ? 0.9 : l.situacao === 'restante' ? 0.85 : 0.9 }
+        ? { color: '#ffffff', weight: 1.5, fillColor: COR[l.situacao], fillOpacity: l.situacao === 'restante' ? 0.85 : 0.9 }
         : { color: '#ffffff', weight: 1, dashArray: '4 4', fillOpacity: 0 }).addTo(mapa);
-      const detalhe = visao ? (l ? `${l.nome} · ${Util.area(l.apontado).replace(' ha', '')} de ${Util.area(l.area)} (${pct(l.apontado, l.area)}%)${l.ultimo ? ` · último apontamento ${Util.data(l.ultimo)}` : ' · ainda não iniciada'}` : 'Sem operação planejada')
-        : !l ? 'Sem a operação'
+      const detalhe = !l ? 'Sem a operação'
         : l.situacao === 'executada' ? `Executada · ${Util.area(l.area)} · ${Util.data(l.executada)} - ${Util.data(l.fechamento)}`
         : l.situacao === 'execucao' ? `Em execução · ${Util.area(l.apontado).replace(' ha', '')} de ${Util.area(l.area)} apontados (${pct(l.apontado, l.area)}%)`
         : `Restante · ${Util.area(l.area)} · para ${Util.data(l.planejado)}`;
       poligono.bindTooltip(`<strong>${esc(pg.talhao)}</strong> · ${esc(detalhe)}`, { sticky: true, direction: 'top', className: 'mapa-detalhe' });
-      // Visão Geral: o talhão e, embaixo, a operação atual
-      const rotulo = visao && l ? `<span class="ao-rotulo" style="color: ${textoSobre(corOperacao(l.nome))}"><strong>${esc(pg.talhao)}</strong><span>${esc(resumir(l.nome))}</span></span>` : esc(pg.talhao);
-      L.marker(pg.centro, { interactive: false, keyboard: false, icon: L.divIcon({ className: visao && l ? 'ao-rotulo-mapa' : 'mapa-rotulo', html: rotulo, iconSize: null }) }).addTo(mapa);
+      L.marker(pg.centro, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'mapa-rotulo', html: esc(pg.talhao), iconSize: null }) }).addTo(mapa);
       pontos.push(...Geo.pontos(pg.coords));
     });
     mapa.fitBounds(L.latLngBounds(pontos), { padding: [12, 12] });
@@ -405,7 +346,7 @@ window.Telas.acompanhamentoOperacional = (function () {
 
   function atualizar() {
     if (!caixaCorpo || !caixaCorpo.isConnected) return;
-    caixaCorpo.innerHTML = est.sub === 'visao' ? corpoVisao() : corpo();
+    caixaCorpo.innerHTML = corpo();
     desenharGrafico();
     montarMapa();
   }
@@ -422,55 +363,15 @@ window.Telas.acompanhamentoOperacional = (function () {
     if (el && el.clientWidth && el.clientWidth !== larguraGrafico) { larguraGrafico = el.clientWidth; desenharGrafico(); }
   });
 
-  // ----- Visão Geral da Operação -----
-  function corpoVisao() {
-    const ls = operacaoAtualPorTalhao();
-    if (!ls.length) return '<p class="ao-vazio cartao">Nenhum talhão com operações planejadas nos filtros.</p>';
-    // Legenda em ordem alfabética (11/11/2026)
-    const presentes = [...new Set(ls.map((r) => r.nome))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
-    const etiqueta = (nome) => `<span class="ao-etiqueta" style="background: ${corOperacao(nome)}; color: ${textoSobre(corOperacao(nome))}">${esc(nome)}</span>`;
-    return `
-      <div class="ao-quadros ao-quadros--visao ${classeQuadros()}">
-        <section class="cartao ao-quadro ${classeQuadro('mapa')}">
-          <div class="ao-quadro__topo">
-            <h3 class="ao-quadro__titulo">Mapa das operações</h3>
-            ${botaoExpandir('mapa', 'o mapa')}
-          </div>
-          <p class="ao-quadro__sub">Última operação com execução apontada na OS por talhão.</p>
-          <div class="ao-mapa ao-mapa--visao mapa" data-ao-mapa role="region" aria-label="Mapa dos talhões pela operação atual"></div>
-          <ul class="mapa-legenda ao-legenda" aria-label="Legenda">${presentes.map((n) => `
-            <li><span class="mapa-legenda__cor" style="background: ${corOperacao(n)}"></span>${esc(n)}</li>`).join('')}</ul>
-        </section>
-        <section class="cartao ao-quadro ${classeQuadro('tabela')}">
-          <div class="ao-quadro__topo">
-            <h3 class="ao-quadro__titulo">Operação por talhão</h3>
-            ${botaoExpandir('tabela', 'a tabela')}
-          </div>
-          <p class="ao-quadro__sub">Última operação com execução apontada na OS por talhão.</p>
-          <div class="tabela-rolagem">
-            <table class="tabela ao-tabela">
-              <thead><tr><th>Fazenda</th><th>Talhão</th><th>Operação atual</th><th class="tabela__numero">Área planejada</th>
-                <th class="tabela__numero">Área executada</th><th class="tabela__numero">% Apontado</th><th>Último apontamento</th></tr></thead>
-              <tbody>${ls.map((r) => `
-                <tr><td>${esc(r.fazenda)}</td><td>${esc(r.talhao)}</td><td>${etiqueta(r.nome)}</td>
-                  <td class="tabela__numero">${Util.area(r.area)}</td><td class="tabela__numero">${Util.area(r.apontado)}</td>
-                  <td class="tabela__numero">${pct(r.apontado, r.area)}%</td><td>${r.ultimo ? Util.data(r.ultimo) : '—'}</td></tr>`).join('')}</tbody>
-            </table>
-          </div>
-        </section>
-      </div>`;
-  }
-
   const barra = BarraFiltros.criar({
     id: 'ao',
     estado: () => est,
-    // Visão Geral: Safra, Cultura e Fazenda; no Mais filtros, Empresa e Talhão. Progresso da Operação: com a Operação
-    campos: () => (est.sub === 'visao' ? FILTROS.map((f) => (f[0] === 'operacao' ? ['operacaoV', ...f.slice(1)] : f)) : FILTROS),
+    campos: () => FILTROS,
     mais: () => MAIS_FILTROS,
     unicos,
     opcoes,
     depende: DEPENDE,
-    padrao: () => ({ talhao: 'todos', grupo: 'todos', operacao: 'todos', operacaoV: 'todos' }),
+    padrao: () => ({ talhao: 'todos', grupo: 'todos', operacao: 'todos' }),
     aoMudar: () => { ajustar(); FiltrosBase.gravar(est, ['safra', 'fazenda']); barra.redesenhar(); atualizar(); }
   });
 
@@ -480,7 +381,6 @@ window.Telas.acompanhamentoOperacional = (function () {
     return `
       ${cab}
       <div class="pagina ma ao">
-        <nav class="ao-subguias" aria-label="Guias do Acompanhamento" data-ao-subguias ${SUBGUIAS.length < 2 ? 'hidden' : ''}>${subguias()}</nav>
         <section class="cartao filtros" aria-label="Filtrar o acompanhamento" data-ao-filtros></section>
         <div class="ao__corpo" data-ao-corpo></div>
       </div>`;
@@ -494,7 +394,6 @@ window.Telas.acompanhamentoOperacional = (function () {
     caixaCorpo = conteudo.querySelector('[data-ao-corpo]');
     observador.disconnect();
     observador.observe(caixaCorpo);
-    trocarSubtitulo(conteudo);
     atualizar();
     // Expandir e recolher os quadros (o mapa, a tabela, o gráfico)
     caixaCorpo.addEventListener('click', (e) => {
@@ -505,34 +404,6 @@ window.Telas.acompanhamentoOperacional = (function () {
       atualizar();
       caixaCorpo.querySelector(`[data-ao-expandir="${b.dataset.aoExpandir}"]`)?.focus();
     });
-    // Guias internas: troca a guia (os filtros ficam; cada guia mostra os dela)
-    conteudo.querySelector('[data-ao-subguias]').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-ao-sub]');
-      if (!b || b.dataset.aoSub === est.sub) return;
-      est.sub = b.dataset.aoSub;
-      trocarSubtitulo(conteudo);
-      ajustar();
-      e.currentTarget.innerHTML = subguias();
-      e.currentTarget.querySelector(`[data-ao-sub="${est.sub}"]`)?.focus();
-      barra.redesenhar();
-      atualizar();
-    });
-  }
-  // Visão Atual das Operações guardada em rascunho (25/11/2026; rascunhos/visao-atual/README.md): fica só o Progresso,
-  // sem a barra de guias internas. Para voltar: ['visao', 'Visão Atual das Operações'] antes do Progresso e sub: 'visao'
-  const SUBGUIAS = [['progresso', 'Progresso da Operação']];
-  // Subtítulo da página (o do cabeçalho de Operações), conforme a guia interna (11/11/2026)
-  const SUBTITULO = {
-    visao: 'Visualize a última operação registrada na Ordem de Serviço de cada talhão e sua distribuição espacial.',
-    progresso: 'Acompanhe a área executada, em execução e planejada e a evolução ao longo do tempo da operação selecionada.'
-  };
-  function trocarSubtitulo(conteudo) {
-    const p = conteudo.querySelector('[data-ma-cabecalho] .cabecalho__subtitulo');
-    if (p) p.textContent = SUBTITULO[est.sub];
-  }
-  function subguias() {
-    return SUBGUIAS.map(([id, nome]) => `<button class="ao-subguia ${id === est.sub ? 'ao-subguia--ativa' : ''}" type="button" data-ao-sub="${id}"
-      aria-pressed="${id === est.sub}">${nome}</button>`).join('');
   }
 
   return { desenhar, aoMostrar };
