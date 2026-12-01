@@ -1,0 +1,43 @@
+/* ===== Log de alterações do plano (30/11/2026, TESTE; js/alteracoes.js) ===== */
+.lp-alt__col { width: 56px; text-align: right; }
+.alt-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .25); display: flex; justify-content: flex-end; }
+.alt { display: flex; flex-direction: column; width: min(460px, 100%); height: 100%; background: var(--superficie); box-shadow: -8px 0 30px rgba(0, 0, 0, .18); }
+.alt__cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 12px; border-bottom: 1px solid var(--borda); }
+.alt__titulo { margin: 0; font-size: 18px; }
+.alt__contexto { margin: 4px 0 0; font-size: 13px; color: var(--texto-suave); }
+.alt__filtros { display: flex; align-items: flex-end; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--borda); }
+.alt__filtros .campo { flex: 1; min-width: 0; margin: 0; }
+.alt__novas { display: inline-flex; align-items: center; gap: 6px; height: 38px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.alt__novas input { accent-color: var(--verde-600); }
+.alt__qtd { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--verde-100); color: var(--verde-700); font-size: 12px; font-weight: 700; text-align: center; }
+.alt__lista { flex: 1; overflow-y: auto; padding: 4px 20px 20px; }
+.alt__dia { position: sticky; top: 0; margin: 0; padding: 12px 0 6px; background: var(--superficie); font-size: 12px; font-weight: 700; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; }
+.alt__item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.alt__avatar { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--verde-100); color: var(--verde-800); font-size: 12px; font-weight: 700; }
+.alt__item--versao .alt__avatar { background: var(--superficie-2); color: var(--texto-suave); }
+.alt__corpo { min-width: 0; flex: 1; }
+.alt__corpo p { margin: 0; }
+.alt__quem { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.alt__hora { color: var(--texto-suave); font-size: 13px; }
+.alt__nova { width: 8px; height: 8px; border-radius: 50%; background: var(--verde-600); }
+.alt__onde { margin-top: 2px !important; font-size: 13px; color: var(--texto-suave); }
+.alt__texto { margin-top: 4px !important; font-size: 14px; }
+.alt__item--versao .alt__texto { color: var(--texto-suave); font-style: italic; }
+.alt__antes { color: var(--texto-suave); text-decoration: line-through; }
+.alt__depois { font-weight: 700; }
+.alt__talhoes { margin-top: 4px; font-size: 13px; color: var(--texto-suave); }
+.alt__talhoes summary { cursor: pointer; color: var(--verde-700); }
+.alt__vazio { padding: 24px 0; color: var(--texto-suave); text-align: center; }
+/* Log: versões, datas e tabela expandida (30/11/2026, teste) */
+.alt { transition: width .2s ease; }
+.alt--largo { width: calc(100% - 64px); }
+.alt__cab-acoes { display: flex; gap: 4px; }
+.alt__filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.alt--largo .alt__filtros { grid-template-columns: repeat(4, minmax(140px, 220px)); }
+.alt__versao { padding: 1px 6px; border-radius: 4px; background: var(--superficie-2); color: var(--texto-suave); font-size: 11px; font-weight: 700; }
+.alt__tabela { width: 100%; margin-top: 8px; font-size: 14px; }
+.alt__tabela th { position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+.alt__tabela td { vertical-align: top; }
+.alt__tabela td:nth-child(-n+3) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.alt__linha--versao td { color: var(--texto-suave); font-style: italic; }
+.alt__tabela .alt__nova { display: inline-block; vertical-align: middle; }

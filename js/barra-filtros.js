@@ -22,6 +22,7 @@
  *   padrao: () => os valores de Limpar filtros (dos filtros da página; os base vêm de FiltrosBase),
  *   aoMudar: () => atualiza o resultado da página,
  *   unicos: () => [chaves com uma escolha só] (opcional; botões de opção, sem "Todas")
+ *   empresaNoMais: true (opcional, 30/11/2026): a Empresa aparece no Mais filtros mesmo sem o nível Empresa
  * }
  */
 window.FiltrosBase = (function () {
@@ -72,6 +73,7 @@ window.BarraFiltros = (function () {
     // Sem o nível Empresa (Util.comEmpresa), o filtro Empresa não aparece (fica em Todas)
     const semEmpresa = (lista) => lista.filter(([c]) => c !== 'empresa' || Util.comEmpresa());
     const camposDe = () => semEmpresa(cfg.campos());
+    const maisDe = () => (cfg.empresaNoMais ? cfg.mais() : semEmpresa(cfg.mais()));
 
     function campo([chave, rotulo, textos, minimo]) {
       return `
@@ -83,7 +85,7 @@ window.BarraFiltros = (function () {
     function html() {
       const campos = camposDe();
       const n = Math.min(visiveis, campos.length);
-      const noPainel = [...semEmpresa(cfg.mais()), ...campos.slice(n)];
+      const noPainel = [...maisDe(), ...campos.slice(n)];
       if (!noPainel.length) aberto = false;
       return `
         ${campos.slice(0, n).map(campo).join('')}
@@ -147,8 +149,8 @@ window.BarraFiltros = (function () {
     // Valores guardados que não são mais opção (ex.: de outra página, ou plano excluído) saem; sem nenhum, Todas
     function validar() {
       const e = est();
-      if (!Util.comEmpresa() && 'empresa' in e) e.empresa = 'todos';
-      [...camposDe(), ...semEmpresa(cfg.mais())].forEach(([c]) => {
+      if (!Util.comEmpresa() && !cfg.empresaNoMais && 'empresa' in e) e.empresa = 'todos';
+      [...camposDe(), ...maisDe()].forEach(([c]) => {
         if (!Array.isArray(e[c]) || !e[c].length) return;
         const valores = cfg.opcoes(c).map((o) => o.valor);
         const ficam = e[c].filter((v) => valores.includes(v));

@@ -16,21 +16,26 @@ window.Telas.listaPlanos = (function () {
   // (Planos de Safra) e Status do plano (Histórico de versões, o status de cada versão). Caixas de várias escolhas;
   // o que não cabe na linha vai para o Mais filtros. Dependentes: Ano agrícola e Atividade limitam Safra e Cultura;
   // Empresa limita Fazenda (as da empresa, mesmo sem plano)
-  // Situação do plano (guia Planos de Safra): as três opções sempre, na ordem da tabela
-  const STATUS_PLANO = [['nao-iniciado', 'Não iniciado'], ['construcao', 'Em construção'], ['publicada', 'Atualizado']];
-  const STATUS = [['nao-iniciado', 'Não iniciado'], ['construcao', 'Em construção'], ['revisada', 'Atualizado']];
-  const filtros = { statusPlano: 'todos', status: 'todos', busca: {}, filtroAberto: null };
+  // Status do plano (30/11/2026: nome nas duas guias, antes Situação do plano no Planos de Safra): só Em construção e
+  // Atualizado (o plano criado já nasce Em construção; o Não iniciado saiu do filtro)
+  const STATUS_PLANO = [['construcao', 'Em construção'], ['publicada', 'Atualizado']];
+  const STATUS = [['construcao', 'Em construção'], ['revisada', 'Atualizado']];
+  const filtros = { statusPlano: 'todos', status: 'todos', filial: 'todos', aglomerado: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
-    ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124]
   ];
-  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'] };
+  // 30/11/2026: Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
+  // fazenda de cada plano, como em Cadastros › Talhões)
+  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa', 'filial', 'aglomerado'] };
+  const nivelDe = (fazenda, campo) => ((DADOS.filialAglomerado || {})[fazenda] || {})[campo] || '';
+  const CHAVES = [...FiltrosBase.CHAVES, 'filial', 'aglomerado'];
   const marcado = (chave, valor) => Telas.calendario.marcado(filtros, chave, valor);
 
   const valorDe = (p, campo) => (campo === 'ano' ? String(Util.anoAgricola(p.safra))
+    : campo === 'filial' || campo === 'aglomerado' ? nivelDe(p.fazenda, campo)
     : campo !== 'status' ? p[campo] : Versoes.aIniciar(p) ? 'nao-iniciado' : Versoes.deTrabalho(p).status);
   // Planos que passam pelos filtros de que a chave depende
   const planosPara = (chave) => DADOS.planos.filter((p) => (DEPENDE[chave] || []).every((c) => marcado(c, valorDe(p, c))));
@@ -49,11 +54,17 @@ window.Telas.listaPlanos = (function () {
     // Empresa e Fazenda: também as fazendas de cada empresa, que aparecem no Painel ainda sem plano
     const porEmpresa = DADOS.fazendasPorEmpresa || {};
     if (chave === 'empresa') Object.keys(porEmpresa).forEach((e) => naLista.add(e));
-    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.forEach((f) => naLista.add(f)); });
+    const cabe = (f) => marcado('filial', nivelDe(f, 'filial')) && marcado('aglomerado', nivelDe(f, 'aglomerado'));
+    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.filter(cabe).forEach((f) => naLista.add(f)); });
+    // Filial e Aglomerado: os das fazendas da lista (em ordem alfabética)
+    if (chave === 'filial' || chave === 'aglomerado') {
+      const vs = new Set(DADOS.fazendas.map((f) => nivelDe(f, chave)).filter(Boolean));
+      return comoOpcoes([...vs].sort((x, y) => x.localeCompare(y, 'pt-BR')));
+    }
     const cadastro = { atividade: DADOS.atividades, cultura: DADOS.culturasPlanos, empresa: DADOS.empresas, fazenda: DADOS.fazendas }[chave];
     return comoOpcoes(cadastro.filter((x) => naLista.has(x)));
   }
-  const passa = (p) => FiltrosBase.CHAVES.every((c) => marcado(c, valorDe(p, c)));
+  const passa = (p) => CHAVES.every((c) => marcado(c, valorDe(p, c)));
   // Para o Painel: o filtro dos planos e do status, e os valores únicos (para o modal Criar Plano do aviso sem plano)
   const unico = (c) => (Array.isArray(filtros[c]) && filtros[c].length === 1 ? filtros[c][0] : '');
   const paraPainel = () => ({ passa, passaStatus: (s) => marcado('statusPlano', s),
@@ -64,12 +75,17 @@ window.Telas.listaPlanos = (function () {
     estado: () => filtros,
     // O filtro de cada guia: Situação do plano (Planos de Safra), Status do plano (Histórico)
     campos: () => [...BASE, guia === 'painel'
-      ? ['statusPlano', 'Situação do plano', ['Todas', 'Nenhuma', 'situações'], 150]
+      ? ['statusPlano', 'Status do plano', ['Todos', 'Nenhum', 'status'], 140]
       : ['status', 'Status do plano', ['Todos', 'Nenhum', 'status'], 140]],
-    mais: () => [],
+    mais: () => [
+      ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas']],
+      ['filial', 'Filial', ['Todas', 'Nenhuma', 'filiais']],
+      ['aglomerado', 'Aglomerado', ['Todas', 'Nenhuma', 'aglomerados']]
+    ],
+    empresaNoMais: true,
     opcoes,
     depende: DEPENDE,
-    padrao: () => ({ statusPlano: 'todos', status: 'todos' }),
+    padrao: () => ({ statusPlano: 'todos', status: 'todos', filial: 'todos', aglomerado: 'todos' }),
     aoMudar: () => atualizar(document.getElementById('conteudo'))
   });
 
@@ -106,7 +122,7 @@ window.Telas.listaPlanos = (function () {
     }
     if (entrou) {
       FiltrosBase.ler(filtros);
-      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos',
+      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos', filial: 'todos', aglomerado: 'todos',
         statusPlano: 'todos', status: 'todos' });
       entrou = false;
     }
@@ -250,7 +266,7 @@ window.Telas.listaPlanos = (function () {
       if (ativa) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     conteudo.querySelectorAll('[data-guia-painel]').forEach((painel) => { painel.hidden = painel.dataset.guiaPainel !== guia; });
-    // Cada guia mostra o seu filtro: Situação do plano no Planos de Safra, Status do plano no Histórico
+    // Cada guia mostra o seu filtro Status do plano (o do plano no Planos de Safra, o da versão no Histórico)
     barra.redesenhar();
     atualizar(conteudo);
   }
@@ -259,7 +275,7 @@ window.Telas.listaPlanos = (function () {
   function verHistorico(p) {
     const conteudo = document.getElementById('conteudo');
     Object.assign(filtros, { ano: [valorDe(p, 'ano')], atividade: 'todos', safra: [p.safra],
-      cultura: [p.cultura], empresa: [p.empresa], fazenda: [p.fazenda], statusPlano: 'todos', status: 'todos' });
+      cultura: [p.cultura], empresa: [p.empresa], fazenda: [p.fazenda], filial: 'todos', aglomerado: 'todos', statusPlano: 'todos', status: 'todos' });
     FiltrosBase.gravar(filtros);
     trocarGuia(conteudo, 'historico');
     atualizar(conteudo);

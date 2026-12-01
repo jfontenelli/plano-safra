@@ -228,7 +228,7 @@ window.Telas.planoOperacoes = (function () {
     relogioSalvo = setTimeout(() => { salvando = false; atualizarEstadoSalvo(); }, 700);
   }
 
-  // "Alterações salvas · 09:57" (horário da última gravação). Painel do talhão com alteração pendente:
+  // "Salvo · 09:57" (30/11/2026; antes "Alterações salvas"; horário da última gravação). Painel do talhão com alteração pendente:
   // "Alterações não salvas", em âmbar, até Salvar ou Cancelar.
   function estadoSalvo() {
     const v = Versoes.aberta(plano);
@@ -237,7 +237,7 @@ window.Telas.planoOperacoes = (function () {
     const hora = v.salvaEm ? ` · ${new Date(v.salvaEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : '';
     const [icone, texto, classe] = pendente ? [Icones.alerta, 'Alterações não salvas', 'estado-salvo--pendente']
       : salvando ? [Icones.carregando, 'Salvando alterações…', 'estado-salvo--salvando']
-        : [Icones.disquete, `Alterações salvas${hora}`, ''];
+        : [Icones.disquete, `Salvo${hora}`, '']; // 30/11/2026: "Salvo · 17:34" (antes, Alterações salvas)
     return `<span class="estado-salvo ${classe}" data-salvo role="status" title="${esc(Versoes.detalhe(v))}">${icone} ${texto}</span>`;
   }
 

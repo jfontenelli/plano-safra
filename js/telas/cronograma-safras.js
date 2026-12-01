@@ -83,19 +83,23 @@ window.Telas.cronogramaSafras = (function () {
   }
 
   // ----- Filtros da página (próprios: a página Planos tem os dela) -----
-  const filtros = { operacao: 'todos', busca: {}, filtroAberto: null };
+  const filtros = { operacao: 'todos', filial: 'todos', aglomerado: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
-    ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124],
     ['operacao', 'Tarefa', ['Todas', 'Nenhuma', 'tarefas'], 124]
   ];
-  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'] };
+  // 30/11/2026: Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
+  // fazenda de cada plano, como em Cadastros › Talhões)
+  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa', 'filial', 'aglomerado'] };
+  const nivelDe = (fazenda, campo) => ((DADOS.filialAglomerado || {})[fazenda] || {})[campo] || '';
+  const CHAVES = [...FiltrosBase.CHAVES, 'filial', 'aglomerado'];
   const marcado = (chave, valor) => Cal().marcado(filtros, chave, valor);
-  const valorDe = (p, campo) => (campo === 'ano' ? String(Util.anoAgricola(p.safra)) : p[campo]);
-  const passa = (p) => FiltrosBase.CHAVES.every((c) => marcado(c, valorDe(p, c)));
+  const valorDe = (p, campo) => (campo === 'ano' ? String(Util.anoAgricola(p.safra))
+    : campo === 'filial' || campo === 'aglomerado' ? nivelDe(p.fazenda, campo) : p[campo]);
+  const passa = (p) => CHAVES.every((c) => marcado(c, valorDe(p, c)));
   const planosPara = (chave) => DADOS.planos.filter((p) => (DEPENDE[chave] || []).every((c) => marcado(c, valorDe(p, c))));
   const comoOpcoes = (lista) => lista.map((x) => ({ valor: x, nome: x }));
   // Opções de cada filtro: só os valores que aparecem nos planos (na ordem do cadastro); Ano agrícola: os anos com
@@ -108,7 +112,13 @@ window.Telas.cronogramaSafras = (function () {
     // Empresa e Fazenda: também as fazendas de cada empresa (como na página Planos)
     const porEmpresa = DADOS.fazendasPorEmpresa || {};
     if (chave === 'empresa') Object.keys(porEmpresa).forEach((e) => naLista.add(e));
-    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.forEach((x) => naLista.add(x)); });
+    const cabe = (f) => marcado('filial', nivelDe(f, 'filial')) && marcado('aglomerado', nivelDe(f, 'aglomerado'));
+    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.filter(cabe).forEach((x) => naLista.add(x)); });
+    // Filial e Aglomerado: os das fazendas da lista (em ordem alfabética)
+    if (chave === 'filial' || chave === 'aglomerado') {
+      const vs = new Set(DADOS.fazendas.map((f) => nivelDe(f, chave)).filter(Boolean));
+      return comoOpcoes([...vs].sort((x, y) => x.localeCompare(y, 'pt-BR')));
+    }
     const cadastro = { atividade: DADOS.atividades, cultura: DADOS.culturasPlanos, empresa: DADOS.empresas, fazenda: DADOS.fazendas }[chave];
     return comoOpcoes(cadastro.filter((x) => naLista.has(x)));
   }
@@ -116,11 +126,16 @@ window.Telas.cronogramaSafras = (function () {
     id: 'cs',
     estado: () => filtros,
     campos: () => BASE,
-    mais: () => [],
+    mais: () => [
+      ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas']],
+      ['filial', 'Filial', ['Todas', 'Nenhuma', 'filiais']],
+      ['aglomerado', 'Aglomerado', ['Todas', 'Nenhuma', 'aglomerados']]
+    ],
+    empresaNoMais: true,
     unicos: () => ['ano'],
     opcoes,
     depende: DEPENDE,
-    padrao: () => ({ operacao: 'todos' }),
+    padrao: () => ({ operacao: 'todos', filial: 'todos', aglomerado: 'todos' }),
     aoMudar: () => atualizar(document.getElementById('conteudo'))
   });
 
@@ -140,7 +155,7 @@ window.Telas.cronogramaSafras = (function () {
   function desenhar() {
     if (entrou) {
       FiltrosBase.ler(filtros);
-      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos',
+      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos', filial: 'todos', aglomerado: 'todos',
         operacao: 'todos', busca: {}, filtroAberto: null });
       entrou = false;
     }

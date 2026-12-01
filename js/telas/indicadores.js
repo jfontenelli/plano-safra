@@ -109,11 +109,17 @@ window.Telas.indicadores = (function () {
     });
     // Dose média (09/11/2026): a necessidade de consumo ÷ a área planejada do produto (a soma das áreas de cada aplicação)
     // Volume em estoque e a ser comprado (25/11/2026): o estoque da fazenda do plano (o mesmo do Risco de falta de
-    // produto, DADOS.estoques); sem estoque, "—" e a necessidade inteira a comprar; a comprar nunca é negativo
+    // produto, DADOS.estoques); sem estoque, "—"
+    // Volume a reservar (01/12/2026): digitado pela pessoa em cada produto, até o menor entre o volume em
+    // estoque e a necessidade de consumo (guardado no plano, em plano.reservas); a ser comprado = necessidade de consumo − volume a reservar, nunca negativo
     const estoques = (DADOS.estoques || {})[ctx.plano.fazenda] || {};
+    const reservas = ctx.plano.reservas || {};
     return [...mapa.values()].map((x) => {
       const estoque = estoques[x.produto] ?? null;
-      return { ...x, doseMedia: x.area ? x.necessidade / x.area : null, estoque, comprar: Math.max(0, x.necessidade - (estoque || 0)) };
+      const limiteReserva = Math.min(estoque || 0, x.necessidade);
+      const reservar = Math.min(reservas[x.produto] || 0, limiteReserva);
+      return { ...x, doseMedia: x.area ? x.necessidade / x.area : null, estoque, limiteReserva, reservar,
+        comprar: Math.max(0, x.necessidade - reservar) };
     });
   }
   // Colunas: [id, título, valor para ordenar, número?]. Sem escolha: na ordem dos grupos de insumo e do produto
@@ -122,6 +128,7 @@ window.Telas.indicadores = (function () {
     ['produto', 'Produto', (l) => l.produto],
     ['necessidade', 'Necessidade de consumo', (l) => l.necessidade, true],
     ['estoque', 'Volume em estoque', (l) => l.estoque ?? -1, true],
+    ['reservar', 'Volume a reservar', (l) => l.reservar, true],
     ['comprar', 'Volume a ser comprado', (l) => l.comprar, true],
     ['unidade', 'Unidade do produto', (l) => l.unidade],
     // Área de aplicação (09/11/2026): a área planejada do produto (a soma das áreas de cada aplicação), a base da dose média
@@ -360,6 +367,11 @@ window.Telas.indicadores = (function () {
             <td>${esc(l.grupo)}</td><td>${esc(l.produto)}</td>
             <td class="tabela__numero">${quantidade(l.necessidade)}</td>
             <td class="tabela__numero">${l.estoque === null ? '—' : quantidade(l.estoque)}</td>
+            ${l.estoque ? `<td class="tabela__numero tabela__editavel"><input class="celula celula--numero" type="text" inputmode="decimal"
+              autocomplete="off" data-campo="ind-reservar" data-produto="${esc(l.produto)}" placeholder="0"
+              value="${l.reservar ? String(+l.reservar.toFixed(2)).replace('.', ',') : ''}" title="Até ${esc(quantidade(l.limiteReserva))} ${esc(l.unidade)} (${l.estoque <= l.necessidade ? 'o volume em estoque' : 'a necessidade de consumo'})"
+              aria-label="Volume a reservar de ${esc(l.produto)} (${esc(l.unidade)})"></td>`
+              : '<td class="tabela__numero" title="Sem estoque para reservar">—</td>'}
             <td class="tabela__numero">${quantidade(l.comprar)}</td><td>${esc(l.unidade)}</td>
             <td class="tabela__numero">${l.area ? fmt(l.area, l.area >= 100 ? 0 : 1) : '—'}</td>
             <td class="tabela__numero" title="${l.area ? `${esc(quantidade(l.necessidade))} ${esc(l.unidade)} ÷ ${esc(fmt(l.area, l.area >= 100 ? 0 : 1))} ha planejados` : ''}">${textoDose(l.doseMedia)}</td>
@@ -383,8 +395,8 @@ window.Telas.indicadores = (function () {
     const est = estadoPadrao(ctx);
     const p = ctx.plano;
     // 25/11/2026: a primeira linha repete a etiqueta "Dados atualizados em…"; depois, uma linha em branco e a tabela
-    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
-      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
+    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a reservar', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
+      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.reservar.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
         l.doseMedia === null ? '' : +l.doseMedia.toFixed(3), l.unidadeDose])];
     const limpo = (t) => Util.normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const livro = XLSX.utils.book_new();
@@ -445,6 +457,23 @@ window.Telas.indicadores = (function () {
     if (e.target.dataset.campo === 'ind-gran') {
       est.gran = e.target.value;
       redesenhar('[data-campo="ind-gran"]');
+      return true;
+    }
+    // Volume a reservar: vazio é zero; não aceita negativo nem mais que o volume em estoque ou a necessidade de consumo
+    // (volta ao valor anterior)
+    if (e.target.dataset.campo === 'ind-reservar') {
+      const l = produtos(ctx).find((x) => x.produto === e.target.dataset.produto);
+      if (!l) return true;
+      const texto = e.target.value.trim();
+      const n = texto ? Util.numero(texto) : 0;
+      if (n === null || n < 0 || n > l.limiteReserva + 0.001) {
+        e.target.value = e.target.defaultValue;
+        Aviso.mostrar(`Volume a reservar: informe até ${quantidade(l.limiteReserva)} ${l.unidade}, ${(l.estoque || 0) <= l.necessidade
+          ? 'o volume em estoque' : 'a necessidade de consumo'} de ${l.produto}.`);
+        return true;
+      }
+      ctx.plano.reservas = { ...(ctx.plano.reservas || {}), [l.produto]: Math.min(n, l.limiteReserva) };
+      redesenhar(`[data-campo="ind-reservar"][data-produto="${CSS.escape(l.produto)}"]`);
       return true;
     }
     if (e.target.dataset.campo !== 'ind-por-pagina') return false;

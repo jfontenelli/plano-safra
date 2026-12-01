@@ -5157,3 +5157,4 @@ html[data-tema="escuro"] .cad-geo .cad-edicao--ativa { border-color: var(--borda
 /* Desenho (30/11/2026): a faixa da orientação volta a ser amarela, para ter destaque (a da edição continua branca) */
 .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #e6c200; background: #fffbe0; }
 html[data-tema="escuro"] .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #8a7400; background: #2b2810; }
+

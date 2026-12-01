@@ -5170,6 +5170,7 @@ html[data-tema="escuro"] .cad-geo .cad-edicao--ativa { border-color: var(--borda
 .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #e6c200; background: #fffbe0; }
 html[data-tema="escuro"] .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #8a7400; background: #2b2810; }
 
+
 </style>
 </head>
 <body>
@@ -7137,6 +7138,7 @@ window.ArquivoPlano = (function () {
  *   padrao: () => os valores de Limpar filtros (dos filtros da página; os base vêm de FiltrosBase),
  *   aoMudar: () => atualiza o resultado da página,
  *   unicos: () => [chaves com uma escolha só] (opcional; botões de opção, sem "Todas")
+ *   empresaNoMais: true (opcional, 30/11/2026): a Empresa aparece no Mais filtros mesmo sem o nível Empresa
  * }
  */
 window.FiltrosBase = (function () {
@@ -7187,6 +7189,7 @@ window.BarraFiltros = (function () {
     // Sem o nível Empresa (Util.comEmpresa), o filtro Empresa não aparece (fica em Todas)
     const semEmpresa = (lista) => lista.filter(([c]) => c !== 'empresa' || Util.comEmpresa());
     const camposDe = () => semEmpresa(cfg.campos());
+    const maisDe = () => (cfg.empresaNoMais ? cfg.mais() : semEmpresa(cfg.mais()));
 
     function campo([chave, rotulo, textos, minimo]) {
       return `
@@ -7198,7 +7201,7 @@ window.BarraFiltros = (function () {
     function html() {
       const campos = camposDe();
       const n = Math.min(visiveis, campos.length);
-      const noPainel = [...semEmpresa(cfg.mais()), ...campos.slice(n)];
+      const noPainel = [...maisDe(), ...campos.slice(n)];
       if (!noPainel.length) aberto = false;
       return `
         ${campos.slice(0, n).map(campo).join('')}
@@ -7262,8 +7265,8 @@ window.BarraFiltros = (function () {
     // Valores guardados que não são mais opção (ex.: de outra página, ou plano excluído) saem; sem nenhum, Todas
     function validar() {
       const e = est();
-      if (!Util.comEmpresa() && 'empresa' in e) e.empresa = 'todos';
-      [...camposDe(), ...semEmpresa(cfg.mais())].forEach(([c]) => {
+      if (!Util.comEmpresa() && !cfg.empresaNoMais && 'empresa' in e) e.empresa = 'todos';
+      [...camposDe(), ...maisDe()].forEach(([c]) => {
         if (!Array.isArray(e[c]) || !e[c].length) return;
         const valores = cfg.opcoes(c).map((o) => o.valor);
         const ficam = e[c].filter((v) => valores.includes(v));
@@ -8568,21 +8571,26 @@ window.Telas.listaPlanos = (function () {
   // (Planos de Safra) e Status do plano (Histórico de versões, o status de cada versão). Caixas de várias escolhas;
   // o que não cabe na linha vai para o Mais filtros. Dependentes: Ano agrícola e Atividade limitam Safra e Cultura;
   // Empresa limita Fazenda (as da empresa, mesmo sem plano)
-  // Situação do plano (guia Planos de Safra): as três opções sempre, na ordem da tabela
-  const STATUS_PLANO = [['nao-iniciado', 'Não iniciado'], ['construcao', 'Em construção'], ['publicada', 'Atualizado']];
-  const STATUS = [['nao-iniciado', 'Não iniciado'], ['construcao', 'Em construção'], ['revisada', 'Atualizado']];
-  const filtros = { statusPlano: 'todos', status: 'todos', busca: {}, filtroAberto: null };
+  // Status do plano (30/11/2026: nome nas duas guias, antes Situação do plano no Planos de Safra): só Em construção e
+  // Atualizado (o plano criado já nasce Em construção; o Não iniciado saiu do filtro)
+  const STATUS_PLANO = [['construcao', 'Em construção'], ['publicada', 'Atualizado']];
+  const STATUS = [['construcao', 'Em construção'], ['revisada', 'Atualizado']];
+  const filtros = { statusPlano: 'todos', status: 'todos', filial: 'todos', aglomerado: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
-    ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124]
   ];
-  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'] };
+  // 30/11/2026: Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
+  // fazenda de cada plano, como em Cadastros › Talhões)
+  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa', 'filial', 'aglomerado'] };
+  const nivelDe = (fazenda, campo) => ((DADOS.filialAglomerado || {})[fazenda] || {})[campo] || '';
+  const CHAVES = [...FiltrosBase.CHAVES, 'filial', 'aglomerado'];
   const marcado = (chave, valor) => Telas.calendario.marcado(filtros, chave, valor);
 
   const valorDe = (p, campo) => (campo === 'ano' ? String(Util.anoAgricola(p.safra))
+    : campo === 'filial' || campo === 'aglomerado' ? nivelDe(p.fazenda, campo)
     : campo !== 'status' ? p[campo] : Versoes.aIniciar(p) ? 'nao-iniciado' : Versoes.deTrabalho(p).status);
   // Planos que passam pelos filtros de que a chave depende
   const planosPara = (chave) => DADOS.planos.filter((p) => (DEPENDE[chave] || []).every((c) => marcado(c, valorDe(p, c))));
@@ -8601,11 +8609,17 @@ window.Telas.listaPlanos = (function () {
     // Empresa e Fazenda: também as fazendas de cada empresa, que aparecem no Painel ainda sem plano
     const porEmpresa = DADOS.fazendasPorEmpresa || {};
     if (chave === 'empresa') Object.keys(porEmpresa).forEach((e) => naLista.add(e));
-    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.forEach((f) => naLista.add(f)); });
+    const cabe = (f) => marcado('filial', nivelDe(f, 'filial')) && marcado('aglomerado', nivelDe(f, 'aglomerado'));
+    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.filter(cabe).forEach((f) => naLista.add(f)); });
+    // Filial e Aglomerado: os das fazendas da lista (em ordem alfabética)
+    if (chave === 'filial' || chave === 'aglomerado') {
+      const vs = new Set(DADOS.fazendas.map((f) => nivelDe(f, chave)).filter(Boolean));
+      return comoOpcoes([...vs].sort((x, y) => x.localeCompare(y, 'pt-BR')));
+    }
     const cadastro = { atividade: DADOS.atividades, cultura: DADOS.culturasPlanos, empresa: DADOS.empresas, fazenda: DADOS.fazendas }[chave];
     return comoOpcoes(cadastro.filter((x) => naLista.has(x)));
   }
-  const passa = (p) => FiltrosBase.CHAVES.every((c) => marcado(c, valorDe(p, c)));
+  const passa = (p) => CHAVES.every((c) => marcado(c, valorDe(p, c)));
   // Para o Painel: o filtro dos planos e do status, e os valores únicos (para o modal Criar Plano do aviso sem plano)
   const unico = (c) => (Array.isArray(filtros[c]) && filtros[c].length === 1 ? filtros[c][0] : '');
   const paraPainel = () => ({ passa, passaStatus: (s) => marcado('statusPlano', s),
@@ -8616,12 +8630,17 @@ window.Telas.listaPlanos = (function () {
     estado: () => filtros,
     // O filtro de cada guia: Situação do plano (Planos de Safra), Status do plano (Histórico)
     campos: () => [...BASE, guia === 'painel'
-      ? ['statusPlano', 'Situação do plano', ['Todas', 'Nenhuma', 'situações'], 150]
+      ? ['statusPlano', 'Status do plano', ['Todos', 'Nenhum', 'status'], 140]
       : ['status', 'Status do plano', ['Todos', 'Nenhum', 'status'], 140]],
-    mais: () => [],
+    mais: () => [
+      ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas']],
+      ['filial', 'Filial', ['Todas', 'Nenhuma', 'filiais']],
+      ['aglomerado', 'Aglomerado', ['Todas', 'Nenhuma', 'aglomerados']]
+    ],
+    empresaNoMais: true,
     opcoes,
     depende: DEPENDE,
-    padrao: () => ({ statusPlano: 'todos', status: 'todos' }),
+    padrao: () => ({ statusPlano: 'todos', status: 'todos', filial: 'todos', aglomerado: 'todos' }),
     aoMudar: () => atualizar(document.getElementById('conteudo'))
   });
 
@@ -8658,7 +8677,7 @@ window.Telas.listaPlanos = (function () {
     }
     if (entrou) {
       FiltrosBase.ler(filtros);
-      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos',
+      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos', filial: 'todos', aglomerado: 'todos',
         statusPlano: 'todos', status: 'todos' });
       entrou = false;
     }
@@ -8802,7 +8821,7 @@ window.Telas.listaPlanos = (function () {
       if (ativa) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     conteudo.querySelectorAll('[data-guia-painel]').forEach((painel) => { painel.hidden = painel.dataset.guiaPainel !== guia; });
-    // Cada guia mostra o seu filtro: Situação do plano no Planos de Safra, Status do plano no Histórico
+    // Cada guia mostra o seu filtro Status do plano (o do plano no Planos de Safra, o da versão no Histórico)
     barra.redesenhar();
     atualizar(conteudo);
   }
@@ -8811,7 +8830,7 @@ window.Telas.listaPlanos = (function () {
   function verHistorico(p) {
     const conteudo = document.getElementById('conteudo');
     Object.assign(filtros, { ano: [valorDe(p, 'ano')], atividade: 'todos', safra: [p.safra],
-      cultura: [p.cultura], empresa: [p.empresa], fazenda: [p.fazenda], statusPlano: 'todos', status: 'todos' });
+      cultura: [p.cultura], empresa: [p.empresa], fazenda: [p.fazenda], filial: 'todos', aglomerado: 'todos', statusPlano: 'todos', status: 'todos' });
     FiltrosBase.gravar(filtros);
     trocarGuia(conteudo, 'historico');
     atualizar(conteudo);
@@ -10301,19 +10320,23 @@ window.Telas.cronogramaSafras = (function () {
   }
 
   // ----- Filtros da página (próprios: a página Planos tem os dela) -----
-  const filtros = { operacao: 'todos', busca: {}, filtroAberto: null };
+  const filtros = { operacao: 'todos', filial: 'todos', aglomerado: 'todos', busca: {}, filtroAberto: null };
   const BASE = [
     ['ano', 'Ano agrícola', ['Todos', 'Nenhum', 'anos'], 104],
     ['safra', 'Safra', ['Todas', 'Nenhuma', 'safras'], 92],
     ['cultura', 'Cultura', ['Todas', 'Nenhuma', 'culturas'], 104],
-    ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas'], 124],
     ['fazenda', 'Fazenda', ['Todas', 'Nenhuma', 'fazendas'], 124],
     ['operacao', 'Tarefa', ['Todas', 'Nenhuma', 'tarefas'], 124]
   ];
-  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa'] };
+  // 30/11/2026: Empresa, Filial e Aglomerado no Mais filtros; os três limitam a Fazenda (Filial e Aglomerado vêm da
+  // fazenda de cada plano, como em Cadastros › Talhões)
+  const DEPENDE = { safra: ['ano', 'atividade'], cultura: ['ano', 'atividade'], fazenda: ['empresa', 'filial', 'aglomerado'] };
+  const nivelDe = (fazenda, campo) => ((DADOS.filialAglomerado || {})[fazenda] || {})[campo] || '';
+  const CHAVES = [...FiltrosBase.CHAVES, 'filial', 'aglomerado'];
   const marcado = (chave, valor) => Cal().marcado(filtros, chave, valor);
-  const valorDe = (p, campo) => (campo === 'ano' ? String(Util.anoAgricola(p.safra)) : p[campo]);
-  const passa = (p) => FiltrosBase.CHAVES.every((c) => marcado(c, valorDe(p, c)));
+  const valorDe = (p, campo) => (campo === 'ano' ? String(Util.anoAgricola(p.safra))
+    : campo === 'filial' || campo === 'aglomerado' ? nivelDe(p.fazenda, campo) : p[campo]);
+  const passa = (p) => CHAVES.every((c) => marcado(c, valorDe(p, c)));
   const planosPara = (chave) => DADOS.planos.filter((p) => (DEPENDE[chave] || []).every((c) => marcado(c, valorDe(p, c))));
   const comoOpcoes = (lista) => lista.map((x) => ({ valor: x, nome: x }));
   // Opções de cada filtro: só os valores que aparecem nos planos (na ordem do cadastro); Ano agrícola: os anos com
@@ -10326,7 +10349,13 @@ window.Telas.cronogramaSafras = (function () {
     // Empresa e Fazenda: também as fazendas de cada empresa (como na página Planos)
     const porEmpresa = DADOS.fazendasPorEmpresa || {};
     if (chave === 'empresa') Object.keys(porEmpresa).forEach((e) => naLista.add(e));
-    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.forEach((x) => naLista.add(x)); });
+    const cabe = (f) => marcado('filial', nivelDe(f, 'filial')) && marcado('aglomerado', nivelDe(f, 'aglomerado'));
+    if (chave === 'fazenda') Object.entries(porEmpresa).forEach(([e, fs]) => { if (marcado('empresa', e)) fs.filter(cabe).forEach((x) => naLista.add(x)); });
+    // Filial e Aglomerado: os das fazendas da lista (em ordem alfabética)
+    if (chave === 'filial' || chave === 'aglomerado') {
+      const vs = new Set(DADOS.fazendas.map((f) => nivelDe(f, chave)).filter(Boolean));
+      return comoOpcoes([...vs].sort((x, y) => x.localeCompare(y, 'pt-BR')));
+    }
     const cadastro = { atividade: DADOS.atividades, cultura: DADOS.culturasPlanos, empresa: DADOS.empresas, fazenda: DADOS.fazendas }[chave];
     return comoOpcoes(cadastro.filter((x) => naLista.has(x)));
   }
@@ -10334,11 +10363,16 @@ window.Telas.cronogramaSafras = (function () {
     id: 'cs',
     estado: () => filtros,
     campos: () => BASE,
-    mais: () => [],
+    mais: () => [
+      ['empresa', 'Empresa', ['Todas', 'Nenhuma', 'empresas']],
+      ['filial', 'Filial', ['Todas', 'Nenhuma', 'filiais']],
+      ['aglomerado', 'Aglomerado', ['Todas', 'Nenhuma', 'aglomerados']]
+    ],
+    empresaNoMais: true,
     unicos: () => ['ano'],
     opcoes,
     depende: DEPENDE,
-    padrao: () => ({ operacao: 'todos' }),
+    padrao: () => ({ operacao: 'todos', filial: 'todos', aglomerado: 'todos' }),
     aoMudar: () => atualizar(document.getElementById('conteudo'))
   });
 
@@ -10358,7 +10392,7 @@ window.Telas.cronogramaSafras = (function () {
   function desenhar() {
     if (entrou) {
       FiltrosBase.ler(filtros);
-      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos',
+      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos', filial: 'todos', aglomerado: 'todos',
         operacao: 'todos', busca: {}, filtroAberto: null });
       entrou = false;
     }
@@ -15350,11 +15384,17 @@ window.Telas.indicadores = (function () {
     });
     // Dose média (09/11/2026): a necessidade de consumo ÷ a área planejada do produto (a soma das áreas de cada aplicação)
     // Volume em estoque e a ser comprado (25/11/2026): o estoque da fazenda do plano (o mesmo do Risco de falta de
-    // produto, DADOS.estoques); sem estoque, "—" e a necessidade inteira a comprar; a comprar nunca é negativo
+    // produto, DADOS.estoques); sem estoque, "—"
+    // Volume a reservar (01/12/2026): digitado pela pessoa em cada produto, até o menor entre o volume em
+    // estoque e a necessidade de consumo (guardado no plano, em plano.reservas); a ser comprado = necessidade de consumo − volume a reservar, nunca negativo
     const estoques = (DADOS.estoques || {})[ctx.plano.fazenda] || {};
+    const reservas = ctx.plano.reservas || {};
     return [...mapa.values()].map((x) => {
       const estoque = estoques[x.produto] ?? null;
-      return { ...x, doseMedia: x.area ? x.necessidade / x.area : null, estoque, comprar: Math.max(0, x.necessidade - (estoque || 0)) };
+      const limiteReserva = Math.min(estoque || 0, x.necessidade);
+      const reservar = Math.min(reservas[x.produto] || 0, limiteReserva);
+      return { ...x, doseMedia: x.area ? x.necessidade / x.area : null, estoque, limiteReserva, reservar,
+        comprar: Math.max(0, x.necessidade - reservar) };
     });
   }
   // Colunas: [id, título, valor para ordenar, número?]. Sem escolha: na ordem dos grupos de insumo e do produto
@@ -15363,6 +15403,7 @@ window.Telas.indicadores = (function () {
     ['produto', 'Produto', (l) => l.produto],
     ['necessidade', 'Necessidade de consumo', (l) => l.necessidade, true],
     ['estoque', 'Volume em estoque', (l) => l.estoque ?? -1, true],
+    ['reservar', 'Volume a reservar', (l) => l.reservar, true],
     ['comprar', 'Volume a ser comprado', (l) => l.comprar, true],
     ['unidade', 'Unidade do produto', (l) => l.unidade],
     // Área de aplicação (09/11/2026): a área planejada do produto (a soma das áreas de cada aplicação), a base da dose média
@@ -15601,6 +15642,11 @@ window.Telas.indicadores = (function () {
             <td>${esc(l.grupo)}</td><td>${esc(l.produto)}</td>
             <td class="tabela__numero">${quantidade(l.necessidade)}</td>
             <td class="tabela__numero">${l.estoque === null ? '—' : quantidade(l.estoque)}</td>
+            ${l.estoque ? `<td class="tabela__numero tabela__editavel"><input class="celula celula--numero" type="text" inputmode="decimal"
+              autocomplete="off" data-campo="ind-reservar" data-produto="${esc(l.produto)}" placeholder="0"
+              value="${l.reservar ? String(+l.reservar.toFixed(2)).replace('.', ',') : ''}" title="Até ${esc(quantidade(l.limiteReserva))} ${esc(l.unidade)} (${l.estoque <= l.necessidade ? 'o volume em estoque' : 'a necessidade de consumo'})"
+              aria-label="Volume a reservar de ${esc(l.produto)} (${esc(l.unidade)})"></td>`
+              : '<td class="tabela__numero" title="Sem estoque para reservar">—</td>'}
             <td class="tabela__numero">${quantidade(l.comprar)}</td><td>${esc(l.unidade)}</td>
             <td class="tabela__numero">${l.area ? fmt(l.area, l.area >= 100 ? 0 : 1) : '—'}</td>
             <td class="tabela__numero" title="${l.area ? `${esc(quantidade(l.necessidade))} ${esc(l.unidade)} ÷ ${esc(fmt(l.area, l.area >= 100 ? 0 : 1))} ha planejados` : ''}">${textoDose(l.doseMedia)}</td>
@@ -15624,8 +15670,8 @@ window.Telas.indicadores = (function () {
     const est = estadoPadrao(ctx);
     const p = ctx.plano;
     // 25/11/2026: a primeira linha repete a etiqueta "Dados atualizados em…"; depois, uma linha em branco e a tabela
-    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
-      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
+    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a reservar', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
+      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.reservar.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
         l.doseMedia === null ? '' : +l.doseMedia.toFixed(3), l.unidadeDose])];
     const limpo = (t) => Util.normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const livro = XLSX.utils.book_new();
@@ -15686,6 +15732,23 @@ window.Telas.indicadores = (function () {
     if (e.target.dataset.campo === 'ind-gran') {
       est.gran = e.target.value;
       redesenhar('[data-campo="ind-gran"]');
+      return true;
+    }
+    // Volume a reservar: vazio é zero; não aceita negativo nem mais que o volume em estoque ou a necessidade de consumo
+    // (volta ao valor anterior)
+    if (e.target.dataset.campo === 'ind-reservar') {
+      const l = produtos(ctx).find((x) => x.produto === e.target.dataset.produto);
+      if (!l) return true;
+      const texto = e.target.value.trim();
+      const n = texto ? Util.numero(texto) : 0;
+      if (n === null || n < 0 || n > l.limiteReserva + 0.001) {
+        e.target.value = e.target.defaultValue;
+        Aviso.mostrar(`Volume a reservar: informe até ${quantidade(l.limiteReserva)} ${l.unidade}, ${(l.estoque || 0) <= l.necessidade
+          ? 'o volume em estoque' : 'a necessidade de consumo'} de ${l.produto}.`);
+        return true;
+      }
+      ctx.plano.reservas = { ...(ctx.plano.reservas || {}), [l.produto]: Math.min(n, l.limiteReserva) };
+      redesenhar(`[data-campo="ind-reservar"][data-produto="${CSS.escape(l.produto)}"]`);
       return true;
     }
     if (e.target.dataset.campo !== 'ind-por-pagina') return false;
@@ -16416,7 +16479,7 @@ window.Telas.planoOperacoes = (function () {
     relogioSalvo = setTimeout(() => { salvando = false; atualizarEstadoSalvo(); }, 700);
   }
 
-  // "Alterações salvas · 09:57" (horário da última gravação). Painel do talhão com alteração pendente:
+  // "Salvo · 09:57" (30/11/2026; antes "Alterações salvas"; horário da última gravação). Painel do talhão com alteração pendente:
   // "Alterações não salvas", em âmbar, até Salvar ou Cancelar.
   function estadoSalvo() {
     const v = Versoes.aberta(plano);
@@ -16425,7 +16488,7 @@ window.Telas.planoOperacoes = (function () {
     const hora = v.salvaEm ? ` · ${new Date(v.salvaEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : '';
     const [icone, texto, classe] = pendente ? [Icones.alerta, 'Alterações não salvas', 'estado-salvo--pendente']
       : salvando ? [Icones.carregando, 'Salvando alterações…', 'estado-salvo--salvando']
-        : [Icones.disquete, `Alterações salvas${hora}`, ''];
+        : [Icones.disquete, `Salvo${hora}`, '']; // 30/11/2026: "Salvo · 17:34" (antes, Alterações salvas)
     return `<span class="estado-salvo ${classe}" data-salvo role="status" title="${esc(Versoes.detalhe(v))}">${icone} ${texto}</span>`;
   }
 

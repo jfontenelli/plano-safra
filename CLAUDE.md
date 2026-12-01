@@ -14,7 +14,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 - `geometria/` — arquivos KML de exemplo (fazenda Primavera) para testar a importação de geometria; detalhes no README da pasta.
 - `base_conhecimento/` — documentos de apoio (levantamentos com clientes, revisões, e-book). Só consulta.
 - `plano-safra-versionamento/` — cópias datadas do arquivo único (ex.: `plano-safra-16-10-2026.html`). Só consulta.
-- `rascunhos/` — telas e funções pausadas, com README de como retomar (hoje `rascunhos/orcamento/` e `rascunhos/pre-cadastro/`). Não entram no protótipo. Rascunhos antigos (TSI, Minhas tarefas, Calendário, Desvios de dose, estudos HTML) saíram em 11/11/2026 e estão na marca do git `orcamento-11-11-2026`.
+- `rascunhos/` — telas e funções pausadas, com README de como retomar (hoje `rascunhos/orcamento/`, `rascunhos/pre-cadastro/` e `rascunhos/log-alteracoes/`). Não entram no protótipo. Rascunhos antigos (TSI, Minhas tarefas, Calendário, Desvios de dose, estudos HTML) saíram em 11/11/2026 e estão na marca do git `orcamento-11-11-2026`.
 
 ## Antes de qualquer tarefa
 1. Leia `docs/DECISOES.md` e `docs/TELAS.md`.
