@@ -18,6 +18,9 @@ Siga a seção "Orientação permanente da usuária" de `docs/desenvolvimento/ES
 - `docs/telas/<tela>.md` e `docs/DECISOES.md` (regras de negócio).
 - O código do protótipo (`js/telas/*.js`, `js/dados-exemplo.js`, `index.html`) para conferir textos, colunas, formatos e mensagens.
 
+## Menu Plano de Safra
+Nos documentos do menu Plano de Safra, valem também as instruções da seção "Menu Plano de Safra" de `.claude/agents/documentador.md` (estrutura, regras de negócio, indicadores e limites do escopo). Em especial: não há quantidade mínima nem máxima de cenários (aponte só cenário redundante ou faltando), e nada de ordens de serviço da Gestão da Lavoura além da integração entre os módulos.
+
 ## O que conferir
 1. **Divergência com o protótipo ou com DECISOES** — textos, colunas, botões, mensagens, regras. Lembre: a Especificação vale sobre o protótipo quando a diferença é de dado de exemplo (ex.: "26/27" × "2026/2027"); aponte só se não houver nota explicando.
 2. **Histórico** — datas de mudança, "antes", "desde", "saiu em", "testado e retirado".
