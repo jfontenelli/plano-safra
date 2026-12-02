@@ -1,2 +1,7 @@
 # Testes do Claude Code no navegador (capturas de tela e scripts), fora do Git
 .testes/
+
+# AutoDoc: estado local, worktrees, logs e resultados temporários
+auto-doc/dados/
+auto-doc/temporarios/
+__pycache__/
