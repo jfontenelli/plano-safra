@@ -33,7 +33,7 @@ Utilizar exclusivamente o documento:
 
 Localizado em `auto-doc/documentacao/` (subpasta `cadastro/`).
 
-Respeitar seu status atual: Aguardando revisão automática (Gepeto). Não reiniciar a elaboração pelo Claudinho.
+Respeitar seu status atual: Aguardando revisão (Gepeto). Não reiniciar a elaboração pelo Claudinho.
 
 O teste deverá contemplar:
 
@@ -72,3 +72,10 @@ Não alterar os documentos já aprovados.
 Todos os documentos deverão aparecer no Streamlit, mas somente o Cadastro de Talhões estará habilitado para processamento automático nesta primeira etapa.
 
 Após a validação do fluxo completo pela Fontenelli, será liberado o processamento das demais documentações.
+
+## Liberação do processamento (01/12/2026)
+
+Decisão da Fontenelli: o processamento fica liberado para todas as documentações, preservando a revisão do Gepeto já
+feita no Cadastro de Talhões (comentários, correções e as 6 decisões pendentes). Nada começa sozinho: cada
+processamento é iniciado manualmente em **Adicionar à fila**; vários documentos adicionados entram na fila. O modo
+piloto (só o Cadastro de Talhões) continua disponível em Configurações.

@@ -32,7 +32,9 @@ def novo_docx(caminho: Path, paragrafos: list[str]) -> None:
 
 
 @pytest.fixture
-def ambiente(tmp_path, monkeypatch):
+def ambiente(tmp_path_factory, monkeypatch):
+    # Pasta curta: o Windows limita o caminho completo a 260 caracteres (o worktree repete a estrutura do projeto)
+    tmp_path = tmp_path_factory.mktemp("x")
     remoto = tmp_path / "remoto.git"
     git("init", "--bare", "-b", "main", str(remoto), cwd=tmp_path)
     repo = tmp_path / "r"

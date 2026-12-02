@@ -18,7 +18,24 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-from . import config, orquestrador, processos
+from . import config, configuracoes, orquestrador, processos
+
+TEMAS = {
+    "escuro": {"base": "dark", "primaryColor": "#2563EB", "backgroundColor": "#10141C",
+               "secondaryBackgroundColor": "#191F2A", "textColor": "#E2E8F0", "borderColor": "#293241",
+               "baseRadius": "6px"},
+    "claro": {"base": "light", "primaryColor": "#2563EB", "backgroundColor": "#F6F7F9",
+              "secondaryBackgroundColor": "#FFFFFF", "textColor": "#1F2933", "borderColor": "#E2E6EC",
+              "baseRadius": "6px"},
+}
+
+
+def argumentos_tema() -> list[str]:
+    tema = TEMAS.get(configuracoes.carregar()["tema"], TEMAS["escuro"])
+    args = []
+    for k, v in tema.items():
+        args += [f"--theme.{k}", v]
+    return args
 
 APP = Path(__file__).resolve().parents[2] / "interface" / "app.py"
 SEM_JANELA = 0x08000000 | 0x00000008 | 0x00000200 if sys.platform == "win32" else 0
@@ -108,8 +125,7 @@ def iniciar(abrir_navegador: bool = True) -> int:
         cmd = [_python_sem_console(), "-m", "streamlit", "run", str(APP),
                "--server.address", config.ENDERECO, "--server.port", str(config.PORTA),
                "--server.headless", "true", "--browser.gatherUsageStats", "false",
-               "--client.toolbarMode", "minimal", "--theme.base", "light", "--theme.primaryColor", "#1D4ED8", "--theme.backgroundColor", "#F6F7F9",
-               "--theme.secondaryBackgroundColor", "#FFFFFF", "--theme.textColor", "#1F2933"]
+               "--client.toolbarMode", "minimal", *argumentos_tema()]
         pid = _abrir(cmd, config.logs() / "streamlit.log")
         servicos["interface"] = pid
         for _ in range(120):
@@ -129,6 +145,16 @@ def iniciar(abrir_navegador: bool = True) -> int:
         webbrowser.open(_url())
         print("Navegador aberto. Pode fechar a aba: o processamento continua.")
     return 0
+
+
+def reiniciar_interface() -> int:
+    """Reinicia só a interface (ex.: troca de tema). O orquestrador e as tarefas em andamento continuam."""
+    servicos = _ler()
+    processos.encerrar(servicos.get("interface"))
+    time.sleep(1.5)
+    servicos.pop("interface", None)
+    _gravar(servicos)
+    return iniciar(abrir_navegador=False)
 
 
 def parar() -> int:
@@ -161,6 +187,7 @@ def _main(argv=None) -> int:
     i = sub.add_parser("iniciar")
     i.add_argument("--sem-navegador", action="store_true")
     sub.add_parser("parar")
+    sub.add_parser("reiniciar-interface")
     sub.add_parser("situacao")
     args = ap.parse_args(argv)
     try:
@@ -171,6 +198,8 @@ def _main(argv=None) -> int:
         return iniciar(abrir_navegador=not args.sem_navegador and os.environ.get("AUTODOC_SEM_NAVEGADOR") != "1")
     if args.cmd == "parar":
         return parar()
+    if args.cmd == "reiniciar-interface":
+        return reiniciar_interface()
     return mostrar_situacao()
 
 

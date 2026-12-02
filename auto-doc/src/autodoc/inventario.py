@@ -37,15 +37,32 @@ def chave(grupo: str, id_doc: str, nome: str) -> str:
 
 
 def status_pelo_nome(info: dict) -> str:
-    """Status inicial de um documento que o AutoDoc ainda não processou."""
-    # Número de chamado preenchido e sem sufixo: finalizado. Sufixo _aprovado (chamado 00000): aguardando o CRM.
+    """Status inicial de um documento que o AutoDoc ainda não processou.
+    Número de chamado preenchido e sem sufixo: finalizado. Sufixo _aprovado (chamado 00000): aguardando o CRM."""
     if info["tem_chamado"] and not info["etapa"]:
-        return estado.CONCLUIDO
+        return estado.FINALIZADO
     return {
-        "revisar_gepeto": estado.AGUARDANDO_GEPETO,
-        "revisar_fontenelli": estado.AGUARDANDO_FONTENELLI,
+        "revisar_gepeto": estado.AGUARDANDO_REVISAO,
+        "revisar_fontenelli": estado.AGUARDANDO_APROVACAO,
         "aprovado": estado.AGUARDANDO_CRM,
-    }.get(info["etapa"] or "", estado.AGUARDANDO_ELABORACAO)
+    }.get(info["etapa"] or "", estado.AGUARDANDO_EDICAO)
+
+
+# Nome legível de cada documentação (coluna Documento); sem entrada, o nome do arquivo com espaços
+NOMES = {
+    "menu_plano_safra": "Menu Plano de Safra",
+    "Cadastro_Safra": "Cadastro de Safras", "Cadastro_Talhoes": "Cadastro de Talhões",
+    "Culturas": "Cadastro de Culturas", "Tarefas": "Cadastro de Tarefas",
+    "Planos_Safra": "Planos de Safra", "Criacao_Plano_Safra": "Criação do Plano de Safra",
+    "Versoes_Plano_Safra": "Versões do Plano de Safra", "Planejamento_Plantio": "Planejamento do plantio",
+    "Planejamento_Tarefas": "Planejamento de tarefas", "Planejamento_Insumos": "Planejamento de insumos",
+    "Resumo_Plano": "Resumo do plano", "Validacao_Plano": "Validação do plano",
+    "Cronograma_Safras": "Cronograma de Safras",
+}
+
+
+def nome_legivel(nome: str) -> str:
+    return NOMES.get(nome, nome.replace("_", " "))
 
 
 def nome_com_etapa(info: dict, etapa: str | None) -> str:
@@ -66,8 +83,16 @@ def nome_branch(info: dict) -> str:
     return f"doc/{info['id']}-{slug(info['nome'])}"
 
 
-def habilitado(ch: str) -> bool:
-    return config.LOTE_LIBERADO or ch in config.HABILITADOS
+def habilitado(ch: str, doc: dict | None = None) -> bool:
+    """Pode ser posto na fila pela Fontenelli. Nada começa sozinho: o início é sempre manual, documento a documento.
+    Aprovados e finalizados não voltam à fila."""
+    from . import configuracoes
+    if doc is not None and (doc.get("ext") != "docx" or doc.get("status") in (estado.AGUARDANDO_CRM, estado.FINALIZADO,
+                                                                              estado.REGISTRANDO)):
+        return False
+    if config.LOTE_LIBERADO or configuracoes.carregar()["modo"] == "lote":
+        return True
+    return ch in config.HABILITADOS
 
 
 def varrer(pasta: Path | None = None) -> list[dict]:
@@ -126,6 +151,6 @@ def sincronizar() -> dict:
             else:
                 doc["caminho_principal"] = it["caminho"]
         for ch, doc in docs.items():
-            doc["habilitado"] = habilitado(ch) and doc.get("ext") == "docx"
+            doc["habilitado"] = habilitado(ch, doc)
             doc["presente"] = ch in vistos or doc.get("gerenciado", False)
         return dados

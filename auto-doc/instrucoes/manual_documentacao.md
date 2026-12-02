@@ -97,7 +97,7 @@ Reler o texto contra o código e os prints:
 Reescrever o que falhar, sem aumentar o texto só para parecer completo.
 
 ## Correções
-Trabalhar no Word existente, preservando conteúdo não afetado. Priorizar comentários humanos. Corrigir somente o solicitado e inconsistências diretamente decorrentes; encaminhar novas dúvidas separadamente. Não modificar documentos aprovados sem autorização. Não alterar o protótipo durante a redação; alterações exigem autorização específica no AutoDoc.
+Trabalhar no Word existente, preservando conteúdo não afetado. Priorizar comentários humanos. Responder a cada comentário tratado no próprio Word, sem resolver a conversa. Corrigir somente o solicitado e inconsistências diretamente decorrentes; encaminhar novas dúvidas separadamente. Não modificar documentos aprovados sem autorização. Não alterar o protótipo durante a redação; alterações exigem autorização específica no AutoDoc.
 
 ## Aprendizado
 Distinguir correções pontuais, preferências gerais de redação e decisões funcionais. Propor atualizações permanentes do manual ou contexto para aprovação humana, sem transformar automaticamente comentários isolados em regras gerais.

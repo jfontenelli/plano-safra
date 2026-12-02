@@ -105,18 +105,18 @@ Ler antes de escrever ou corrigir, sem repetir aqui o que já está nelas:
 
 ### Execução
 - Trabalhar só no documento e no tipo de tarefa recebidos do orquestrador.
-- Conflito entre fontes ou necessidade de mudar o protótipo: pedir decisão humana com problema, evidência, proposta e impacto. Não escolher sozinho.
-- Na correção, atender primeiro os comentários humanos, depois os do Gepeto. Respeitar o limite de duas rodadas automáticas.
+- O Word é o lugar da revisão e da discussão da documentação; as Decisões pendentes do AutoDoc são só para alterações do protótipo. Responder no próprio Word a cada comentário tratado (o que mudou ou por que não), sem resolver: quem resolve é o Gepeto, ao validar, ou a Fontenelli, nos dela. Questão que dependa da Fontenelli: resposta no Word começando com "Para a Fontenelli:". Necessidade de mudar o protótipo: solicitação no AutoDoc (problema, evidência, comportamento atual, proposta e impacto). Não escolher sozinho.
+- Na correção, atender primeiro os comentários humanos, depois os do Gepeto. Respeitar o limite de rodadas automáticas (configurável; padrão 3; uma rodada = correção do Claudinho + revisão do Gepeto; a revisão inicial não conta).
 - Encerrar dizendo o que mudou, o que ficou pendente de decisão e o que não foi verificado. Não declarar sucesso sem evidência.
 
 ### Status do AutoDoc
-Nesta ordem, com o responsável separado do status: Aguardando edição (Claudinho) · Editando (Claudinho) · Aguardando revisão automática (Gepeto) · Revisando (Gepeto) · Aguardando revisão humana (Fontenelli) · Aguardando CRM (Fontenelli) · Finalizado. Sufixo `_aprovado` com chamado 00000 = Aguardando CRM; número de chamado preenchido e sem sufixo = Finalizado. Detalhe em `auto-doc/README.md`.
+Nesta ordem, com o responsável separado do status: Aguardando edição (Claudinho) · Editando (Claudinho) · Aguardando revisão (Gepeto) · Revisando (Gepeto) · Aguardando aprovação (Fontenelli) · Aguardando CRM (Fontenelli) · Finalizado. Filas: o Claudinho e o Gepeto trabalham em paralelo, cada um em um documento por vez, nunca os dois no mesmo; o início é sempre manual (Adicionar à fila). Regras do fluxo e do orquestrador: `auto-doc/README.md` e a página Fluxo de trabalho. Sufixo `_aprovado` com chamado 00000 = Aguardando CRM; número de chamado preenchido e sem sufixo = Finalizado. Detalhe em `auto-doc/README.md`.
 
 ### Versionamento Git por documentação
 Vale para o AutoDoc e substitui, só nele, a regra da seção Git de deixar o push com a usuária.
 - **Uma branch por documentação**, criada a partir da `main` atualizada ao começar o processamento: `doc/<identificador>-<nome-documentacao>`. A mesma branch em todas as etapas (elaboração, revisão e correção), inclusive para as alterações autorizadas do protótipo.
 - **Git Worktree** para cada documentação pendente, sem interferir nas outras documentações nem nas alterações da Fontenelli.
-- A branch fica preservada enquanto a documentação aguarda revisão humana. **Nenhum commit e nada na `main` antes da aprovação final da Fontenelli**: até lá, as alterações ficam sem commit no worktree da documentação.
+- A branch fica preservada enquanto a documentação aguarda aprovação. **Nenhum commit e nada na `main` antes da aprovação final da Fontenelli**: até lá, as alterações ficam sem commit no worktree da documentação.
 - **Depois da aprovação**, automaticamente e sem pedir confirmação:
   1. Commit das alterações aprovadas.
   2. Verificar conflitos com a `main`.

@@ -8,6 +8,9 @@ import os
 import subprocess
 import sys
 
+# Programas chamados pelo orquestrador (que roda sem janela) não devem abrir janela de console no Windows
+SEM_JANELA = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
+
 
 def vivo(pid: int | None) -> bool:
     if not pid:
@@ -38,7 +41,7 @@ def encerrar(pid: int | None) -> bool:
     if not vivo(pid):
         return False
     if sys.platform == "win32":
-        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
+        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=SEM_JANELA)
     else:
         os.kill(pid, 15)
     return True

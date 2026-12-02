@@ -8,21 +8,30 @@ Regras (CLAUDE.md, "Versionamento Git por documentação"):
 """
 from __future__ import annotations
 
+import os
 import shutil
+import stat
 import subprocess
+import threading
 import time
 from pathlib import Path
 
 from . import config
+from .processos import SEM_JANELA
 
 
 class ErroGit(RuntimeError):
     pass
 
 
+# Operações que mexem no repositório compartilhado (worktrees, refs da main, merge, push) nunca rodam ao mesmo
+# tempo, mesmo com Claudinho e Gepeto trabalhando em paralelo.
+TRAVA = threading.RLock()
+
+
 def git(*args: str, cwd: Path | str | None = None, verificar: bool = True) -> subprocess.CompletedProcess:
     r = subprocess.run(["git", "-c", "core.longpaths=true", *args], cwd=str(cwd or config.raiz()), capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+                       encoding="utf-8", errors="replace", creationflags=SEM_JANELA)
     if verificar and r.returncode != 0:
         raise ErroGit(f"git {' '.join(args)}: {(r.stderr or r.stdout).strip()}")
     return r
@@ -167,7 +176,16 @@ def push_main() -> str:
 def remover_worktree(pasta: Path) -> None:
     r = git("worktree", "remove", "--force", str(pasta), verificar=False)
     if r.returncode != 0 and Path(pasta).exists():
-        shutil.rmtree(pasta, ignore_errors=True)
+        # Windows: arquivos somente leitura ou presos por um instante (OneDrive, indexador)
+        def liberar(funcao, caminho, _erro):
+            os.chmod(caminho, stat.S_IWRITE)
+            funcao(caminho)
+        for _ in range(3):
+            try:
+                shutil.rmtree(pasta, onexc=liberar)
+                break
+            except OSError:
+                time.sleep(2)
     git("worktree", "prune", verificar=False)
 
 
@@ -186,3 +204,9 @@ def excluir_branch(branch: str) -> list[str]:
             git("push", config.REMOTO, "--delete", branch)
             notas.append(f"branch {branch} excluída no remoto")
     return notas
+
+
+def arquivos_mudados_na_main(base: str) -> list[str]:
+    """Arquivos alterados na main desde a versão de base da documentação."""
+    r = git("diff", "--name-only", base, config.MAIN, verificar=False)
+    return [l for l in r.stdout.splitlines() if l.strip()] if r.returncode == 0 else []
