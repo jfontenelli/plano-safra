@@ -14,7 +14,7 @@ window.Telas.primeiroUso = function () {
       <h2 class="primeiro-uso__titulo">Comece o planejamento da sua safra</h2>
       <p class="primeiro-uso__texto">
         O Plano de Safra organiza as necessidades de compra de insumos, gera o Calendário Agrícola
-        e, a partir da versão publicada, cria automaticamente as Ordens de Serviço.
+        e, a partir da versão atualizada, cria automaticamente as Ordens de Serviço.
       </p>
       <button class="botao botao--primario botao--grande" type="button" data-acao="criar-plano">
         <svg class="botao__icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>

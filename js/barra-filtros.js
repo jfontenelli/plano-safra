@@ -172,10 +172,10 @@ window.BarraFiltros = (function () {
       });
     }
 
+    // cfg.proprios: filtros só da página (não leem nem gravam os filtros-base das outras páginas)
     function limpar() {
-      FiltrosBase.limpar();
       const e = est();
-      FiltrosBase.ler(e);
+      if (!cfg.proprios) { FiltrosBase.limpar(); FiltrosBase.ler(e); }
       Object.assign(e, cfg.padrao ? cfg.padrao() : {});
       e.busca = {};
       e.filtroAberto = null;
@@ -221,7 +221,7 @@ window.BarraFiltros = (function () {
         st[chave] = marcados.length === valores.length && e.target.type !== 'radio' ? 'todos' : marcados;
         const mudadas = [chave];
         podar(chave, mudadas);
-        FiltrosBase.gravar(st, mudadas);
+        if (!cfg.proprios) FiltrosBase.gravar(st, mudadas);
         st.filtroAberto = chave;
         redesenhar(`[data-campo="cal-filtro"][data-filtro="${chave}"][value="${CSS.escape(e.target.value)}"]`);
         cfg.aoMudar();

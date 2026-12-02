@@ -76,6 +76,15 @@ window.Versoes = (function () {
     }
   }
 
+  // Plano criado pelo Criar Plano de Safra (01/12/2026): nasce só a 0.1, em construção, com o conteúdo escolhido
+  // na etapa Como iniciar; vira Atualizado quando o usuário atualiza o planejamento.
+  function criar(plano, grupos, { quando = agora(), por = usuario() } = {}) {
+    plano.versoes = [{ num: '0.1', status: 'construcao', grupos: copiar(grupos), talhoes: copiarTalhoes(plano.talhoes),
+                       areas: copiarAreas(plano.areas), criadaEm: quando, criadaPor: por, origem: null, salvaEm: quando, salvaPor: por }];
+    plano.versaoAberta = null;
+    abrir(plano, '0.1');
+  }
+
   // Plano recém-criado: só a 0.1, vazia. O Planejamento mostra as opções de início (Telas.inicioPlano).
   function aIniciar(plano) {
     const l = lista(plano);
@@ -178,6 +187,6 @@ window.Versoes = (function () {
 
   return {
     lista, buscar, aberta, emConstrucao, ultimaPublicada, publicadaComPlanejamento, deTrabalho, somenteLeitura, proximoNumero,
-    iniciar, aIniciar, comecar, abrir, salvar, publicar, criarNova, grupos, talhoes, areas, quando, statusExibido, rotuloStatus, detalhe
+    iniciar, criar, aIniciar, comecar, abrir, salvar, publicar, criarNova, grupos, talhoes, areas, quando, statusExibido, rotuloStatus, detalhe
   };
 })();

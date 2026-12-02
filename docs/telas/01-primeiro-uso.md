@@ -12,7 +12,7 @@ Dar boas-vindas a quem ainda não tem nenhum plano e levar direto à criação d
 ## Conteúdo
 - Ilustração.
 - Título: "Comece o planejamento da sua safra"
-- Texto: "O Plano de Safra organiza as necessidades de compra de insumos, gera o Calendário Agrícola e, a partir da versão publicada, cria automaticamente as Ordens de Serviço."
+- Texto: "O Plano de Safra organiza as necessidades de compra de insumos, gera o Calendário Agrícola e, a partir da versão atualizada, cria automaticamente as Ordens de Serviço."
 - Um único botão: "Criar Plano Safra".
 
 ## Navegação

@@ -154,12 +154,7 @@ window.Telas.listaPlanos = (function () {
           </div>
           <div class="tabela-rolagem">
             <table class="tabela">
-              <thead>
-                <tr>
-                  <th>Safra</th>${Util.comEmpresa() ? '<th>Empresa</th>' : ''}<th>Cultura</th><th>Fazenda</th>
-                  <th>Versão</th><th>Status</th><th>Última atualização</th><th>Atualizado por</th>
-                </tr>
-              </thead>
+              <thead id="lp-historico-cab">${cabecalhoHistorico()}</thead>
               <tbody id="lp-historico"></tbody>
             </table>
           </div>
@@ -182,6 +177,15 @@ window.Telas.listaPlanos = (function () {
     const historico = conteudo.querySelector('[data-guia-painel="historico"]');
     const abrirDaLinha = (tr) => abrirVersao(DADOS.planos.find((x) => x.id === Number(tr.dataset.plano)), tr.dataset.versao);
     historico.addEventListener('click', (e) => {
+      // Seta do título: ordena (1º clique crescente, 2º decrescente)
+      const seta = e.target.closest('[data-hist-ordenar]');
+      if (seta) {
+        const c = seta.dataset.histOrdenar;
+        ordemHist = { coluna: c, sentido: ordemHist && ordemHist.coluna === c && ordemHist.sentido === 'asc' ? 'desc' : 'asc' };
+        atualizar(conteudo);
+        historico.querySelector(`[data-hist-ordenar="${c}"]`).focus();
+        return;
+      }
       const tr = e.target.closest('tr[data-versao]');
       if (tr) abrirDaLinha(tr);
     });
@@ -346,6 +350,7 @@ window.Telas.listaPlanos = (function () {
 
   function atualizar(conteudo) {
     const versoes = versoesFiltradas();
+    conteudo.querySelector('#lp-historico-cab').innerHTML = cabecalhoHistorico();
     conteudo.querySelector('#lp-historico').innerHTML = versoes.length
       ? versoes.map(linhaVersao).join('')
       : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 8 : 7}">Nenhuma versão encontrada com esses filtros.</td></tr>`;
@@ -353,14 +358,59 @@ window.Telas.listaPlanos = (function () {
   }
 
   // ----- Histórico de versões -----
-  // Uma linha por versão. Planos na ordem Safra (mais recente primeiro), Fazenda e Cultura; versões da mais nova
-  // para a mais antiga. O filtro Status vale para o status de cada versão.
+  // Uma linha por versão. Colunas: Safra · (Empresa) · Fazenda · Cultura · Versão · Status · Última atualização ·
+  // Atualizado por, cada uma com a seta de ordenar (1º clique crescente, 2º decrescente; vazios no fim). Sem escolha,
+  // a ordem padrão: primeiro o plano mexido por último (a última atualização ou o último salvamento de qualquer
+  // versão dele), com as versões dele juntas, da maior para a menor; no empate, Safra (mais recente), Fazenda e Cultura.
+  // O filtro Status vale para o status de cada versão.
+  let ordemHist = null; // { coluna, sentido: 'asc' | 'desc' }
+  const numVersao = (v) => Number(String(v.num).split('.')[1] || 0) + 1000 * Number(String(v.num).split('.')[0] || 0);
+  const quandoDe = (p, v) => { const q = statusVersao(p, v) === 'construcao' ? v.salvaEm : v.publicadaEm; return q ? new Date(q).getTime() : null; };
+  const quemDe = (p, v) => (statusVersao(p, v) === 'construcao' ? v.salvaPor : v.publicadaPor) || null;
+  const posSafra = (s) => Util.posicaoSafra(s, DADOS.planos.map((x) => x.safra));
+  const COLUNAS_HIST = [
+    ['safra', 'Safra', ({ p }) => posSafra(p.safra)],
+    ['empresa', 'Empresa', ({ p }) => p.empresa || null],
+    ['fazenda', 'Fazenda', ({ p }) => p.fazenda],
+    ['cultura', 'Cultura', ({ p }) => p.cultura || null],
+    ['versao', 'Versão', ({ v }) => numVersao(v)],
+    ['status', 'Status', ({ p, v }) => ['construcao', 'revisada'].indexOf(statusVersao(p, v))],
+    ['data', 'Última atualização', ({ p, v }) => quandoDe(p, v)],
+    ['por', 'Atualizado por', ({ p, v }) => quemDe(p, v)]
+  ];
+  const colunasHist = () => COLUNAS_HIST.filter(([c]) => c !== 'empresa' || Util.comEmpresa());
+  function cabecalhoHistorico() {
+    return `<tr>${colunasHist().map(([coluna, rotulo]) => {
+      const ativa = ordemHist && ordemHist.coluna === coluna;
+      const sentido = ativa ? ordemHist.sentido : null;
+      return `
+        <th ${ativa ? `aria-sort="${sentido === 'asc' ? 'ascending' : 'descending'}"` : ''}>
+          <span class="titulo-coluna"><span>${rotulo}</span>
+            <button class="titulo-ordenar ${ativa ? 'titulo-ordenar--ativo' : ''} ${sentido === 'desc' ? 'titulo-ordenar--desc' : ''}" type="button"
+                    data-hist-ordenar="${coluna}" title="Ordenar por ${rotulo.toLowerCase()}"
+                    aria-label="Ordenar por ${rotulo.toLowerCase()}${ativa ? (sentido === 'asc' ? ', crescente' : ', decrescente') : ''}">${ativa ? Icones.acima : Icones.ordenar}</button>
+          </span>
+        </th>`;
+    }).join('')}</tr>`;
+  }
   function versoesFiltradas() {
-    return DADOS.planos
+    const linhas = DADOS.planos
       .filter(passa)
-      .sort((a, b) => porTexto(b.safra, a.safra) || porTexto(a.fazenda, b.fazenda) || porTexto(a.cultura, b.cultura))
-      .flatMap((p) => [...Versoes.lista(p)].reverse().map((v) => ({ p, v })))
+      .flatMap((p) => Versoes.lista(p).map((v) => ({ p, v })))
       .filter(({ p, v }) => marcado('status', statusVersao(p, v)));
+    // Ordem padrão: plano mexido por último primeiro; depois Safra (mais recente), Fazenda, Cultura, Versão (maior primeiro)
+    const ultimaDoPlano = new Map(DADOS.planos.map((p) => [p, Math.max(0, ...Versoes.lista(p).map((v) => quandoDe(p, v) || 0))]));
+    const padrao = (a, b) => ultimaDoPlano.get(b.p) - ultimaDoPlano.get(a.p) || posSafra(a.p.safra) - posSafra(b.p.safra) || porTexto(a.p.fazenda, b.p.fazenda)
+      || porTexto(a.p.cultura, b.p.cultura) || numVersao(b.v) - numVersao(a.v);
+    if (!ordemHist) return linhas.sort(padrao);
+    const valor = COLUNAS_HIST.find(([c]) => c === ordemHist.coluna)[2];
+    const sinal = ordemHist.sentido === 'asc' ? 1 : -1;
+    return linhas.sort((a, b) => {
+      const va = valor(a); const vb = valor(b);
+      if (va === null || va === undefined) return vb === null || vb === undefined ? padrao(a, b) : 1;
+      if (vb === null || vb === undefined) return -1;
+      return sinal * (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb), 'pt-BR')) || padrao(a, b);
+    });
   }
 
   // Última atualização da versão: em construção, o último "Salvar alterações"; publicada, a publicação
@@ -376,8 +426,8 @@ window.Telas.listaPlanos = (function () {
           aria-label="Abrir plano ${esc(p.safra)} · ${esc(p.fazenda)}, versão ${esc(v.num)}">
         <td>${esc(p.safra)}</td>
         ${Util.comEmpresa() ? `<td>${esc(p.empresa)}</td>` : ''}
-        <td>${esc(p.cultura)}</td>
         <td>${esc(p.fazenda)}</td>
+        <td>${esc(p.cultura)}</td>
         <td>${esc(v.num)}</td>
         <td><span class="status ${classe}">${rotulo}</span></td>
         <td>${quando ? new Date(quando).toLocaleDateString('pt-BR') : '—'}</td>

@@ -4,8 +4,8 @@
  * publicada de cada plano. Filtros próprios da página (não mudam a lista de Planos): Ano agrícola com uma escolha só,
  * Atividade produtiva, Safra, Cultura, Empresa, Fazenda e Operação; a legenda dos grupos filtra um grupo por vez. Hoje e
  * as setas trocam o Ano agrícola (o filtro). As barras só informam (sem clique).
- * Ao chegar de outra página, os filtros voltam ao começo: só o Ano agrícola (o das outras páginas, se tiver plano
- * publicado; senão o de hoje ou o mais recente), como na página Planos.
+ * Os filtros valem só para esta página (não leem nem mudam os das outras). Ao chegar de outra página, voltam ao
+ * começo: o Ano agrícola de hoje (ou, sem plano publicado nele, o mais recente) e os demais em Todas.
  */
 window.Telas = window.Telas || {};
 
@@ -131,10 +131,12 @@ window.Telas.cronogramaSafras = (function () {
       ['aglomerado', 'Aglomerado', ['Todas', 'Nenhuma', 'aglomerados']]
     ],
     empresaNoMais: true,
+    proprios: true,
     unicos: () => ['ano'],
     opcoes,
     depende: DEPENDE,
-    padrao: () => ({ operacao: 'todos', filial: 'todos', aglomerado: 'todos' }),
+    padrao: () => ({ ano: [anoAtual()], atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos',
+      operacao: 'todos', filial: 'todos', aglomerado: 'todos' }),
     aoMudar: () => atualizar(document.getElementById('conteudo'))
   });
 
@@ -153,8 +155,7 @@ window.Telas.cronogramaSafras = (function () {
 
   function desenhar() {
     if (entrou) {
-      FiltrosBase.ler(filtros);
-      Object.assign(filtros, { atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos', filial: 'todos', aglomerado: 'todos',
+      Object.assign(filtros, { ano: [anoAtual()], atividade: 'todos', safra: 'todos', cultura: 'todos', empresa: 'todos', fazenda: 'todos', filial: 'todos', aglomerado: 'todos',
         operacao: 'todos', busca: {}, filtroAberto: null });
       entrou = false;
     }
@@ -209,12 +210,11 @@ window.Telas.cronogramaSafras = (function () {
         caixa.querySelector(v ? `[data-cs-grupo="${CSS.escape(v)}"]` : '.cal-leg')?.focus();
         return;
       }
-      // Hoje e as setas: trocam o filtro Ano agrícola
+      // Hoje e as setas: trocam o filtro Ano agrícola (só desta página)
       const a = e.target.closest('[data-cs-ano]');
       if (a && !a.disabled && a.dataset.csAno) {
         const foco = a.classList.contains('cal-nav__hoje') ? '.cal-nav__hoje' : `[aria-label="${a.getAttribute('aria-label')}"]:not(:disabled)`;
         filtros.ano = [a.dataset.csAno];
-        FiltrosBase.gravar(filtros, ['ano']);
         barra.redesenhar();
         atualizar(conteudo);
         caixa.querySelector(foco)?.focus();

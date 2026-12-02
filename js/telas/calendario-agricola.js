@@ -121,10 +121,10 @@ window.Telas.calendarioAgricola = (function () {
   // Devolve o HTML e se a linha de hoje aparece (a tela põe "Hoje" na legenda).
   function tabela({ planos, talhaoOk, opOk }) {
     const vazio = (texto) => ({ html: `<p class="cag__vazio">${texto}</p>`, temHoje: false });
-    if (!planos.length) return vazio('Nenhum plano publicado com esses filtros neste ano agrícola.');
+    if (!planos.length) return vazio('Nenhum plano atualizado com esses filtros neste ano agrícola.');
     const ops = new Map(planos.map((p) => [p, operacoesDoPlano(p, (t) => talhaoOk(p, t), opOk)]));
     const todas = [...ops.values()].flat();
-    if (!todas.length) return vazio('Nenhuma operação com data nos planos publicados com esses filtros.');
+    if (!todas.length) return vazio('Nenhuma tarefa com data nos planos atualizados com esses filtros.');
     const j = janelaDe(todas);
     // Colunas: os meses
     const colunas = Array.from({ length: j.tam }, (_, i) => NOMES_MESES[(j.iniMi + i) % 12]);
@@ -178,7 +178,7 @@ window.Telas.calendarioAgricola = (function () {
               <span role="cell">${esc(p.cultura)}</span>
               <span role="cell" class="cag__num">${area ? Util.area(area) : '<span class="cag__pendente">Pendente</span>'}</span>
               <span role="cell" class="cag__tempo cag__tempo--faixas" style="${fundo}">${lista.length ? barras(lista, j)
-                : `<span class="cag__sem">${Versoes.aIniciar(p) ? 'Plano ainda não iniciado' : v ? 'Nenhuma operação com data na versão publicada' : 'Plano ainda sem versão publicada'}</span>`}${marcaHoje}</span>
+                : `<span class="cag__sem">${Versoes.aIniciar(p) ? 'Plano ainda não iniciado' : v ? 'Nenhuma tarefa com data na versão atualizada' : 'Plano ainda sem versão publicada'}</span>`}${marcaHoje}</span>
             </div>`);
         });
       });

@@ -167,8 +167,8 @@
   }
 
   // Cria o plano do Criar Plano de Safra (tela inteira, uma fazenda, duas etapas). Safra + Fazenda + Cultura
-  // identificam o plano. Nasce já iniciado, pela opção da etapa 2 (Como iniciar): a 0.1 publicada (registro inicial) e
-  // a 0.2 em construção com o conteúdo escolhido (DECISOES 4.1.1), e abre no Planejamento.
+  // identificam o plano. Nasce já iniciado, pela opção da etapa 2 (Como iniciar): só a 0.1, em construção, com o
+  // conteúdo escolhido (DECISOES 4.1.1), e abre no Planejamento.
   // talhoes: os talhões incluídos (pode ser vazio: Área de cultivo "Pendente"); areas: as áreas planejadas diferentes
   // da cadastrada ({ T02: 60 }). O primeiro plano criado (a partir do primeiro uso) entra junto com os planos de exemplo.
   function criarPlanos({ fazenda, talhoes, areas, grupos, aviso, ...contexto }) {
@@ -186,9 +186,8 @@
       atualizadoEm: Util.hojeISO(),
       atualizadoPor: DADOS.usuario.nome
     };
-    Versoes.iniciar(plano, []);
+    Versoes.criar(plano, grupos || []);
     DADOS.planos.push(plano);
-    Versoes.comecar(plano, grupos || []);
     // O aviso entra depois da troca de tela (a troca apaga o aviso anterior)
     window.addEventListener('hashchange', () => Aviso.mostrar(aviso ? `Plano criado · ${aviso}` : 'Plano criado'), { once: true });
     location.hash = `#/plano/${plano.id}`;
@@ -242,13 +241,12 @@
     DADOS.planos = DADOS.planosExemplo.map(({ operacoes, versoes, modelo, inicio, ...p }) => {
       if (!DADOS.safras.includes(p.safra)) DADOS.safras.push(p.safra);
       const plano = { ...p, id: estado.proximoIdPlano++ };
-      // Versões do exemplo: 0.1 publicada e 0.2 com o planejamento (em construção ou publicada).
-      // inicio 'modelo': iniciado pelo "Usar modelo" (as operações do modelo da cultura, sem planejamento).
-      // Sem "operacoes" nem inicio: plano não iniciado (só a 0.1, vazia)
+      // Versões do exemplo: só a 0.1, com o planejamento (em construção ou publicada), como um plano criado.
+      // inicio 'modelo': iniciado pelo "Usar tarefas cadastradas" (as tarefas do modelo da cultura, sem planejamento).
       const criada = new Date(versoes.criadaEm);
       const grupos = operacoes ? Planos.montarExemplo(operacoes, modelo ? DADOS.modelosCultura[modelo] : undefined)
         : inicio === 'modelo' ? Planos.gruposModelo(Planos.modeloDaCultura(p.cultura)) : [];
-      Versoes.iniciar(plano, grupos, { quando: criada, por: p.atualizadoPor });
+      Versoes.criar(plano, grupos, { quando: criada, por: p.atualizadoPor });
       if (versoes.publicadaEm) {
         Versoes.publicar(plano);
         Object.assign(Versoes.aberta(plano), { publicadaEm: new Date(versoes.publicadaEm), publicadaPor: p.atualizadoPor });

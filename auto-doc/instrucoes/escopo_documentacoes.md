@@ -34,20 +34,20 @@ Respeitar o escopo de cada documento. Detalhar regras compartilhadas no document
 
 ## Cadastro de Talhões
 
-**Arquivo:** `CH 00000_2_Cadastro_Talhoes_revisar_gepeto.docx`
+**Arquivo:** `CH 00000_2_Cadastro_Talhoes` (o sufixo do nome acompanha a etapa)
 
 **Objetivo:** Permitir a consulta dos talhões e suas respectivas áreas cadastrados no ERP Compass e complementar esses dados com seus limites geográficos, sem alterar os cadastros de origem.
 
 ### Escopo da documentação
 
-1. **Consulta de talhões:** origem dos dados, filtros em cascata (Empresa, Filial, Aglomerado e Fazenda), seleção inicial da fazenda, limpeza dos filtros, lista de talhões, área ERP e área geométrica.
+1. **Consulta de talhões:** origem dos dados, filtros (Empresa, Filial, Aglomerado, Fazenda e Talhão: a Empresa limita Filial, Aglomerado e Fazenda; Filial, Aglomerado e Fazenda não limitam uns aos outros e sempre combinam com a fazenda escolhida), seleção inicial da fazenda, limpeza dos filtros, lista de talhões, área ERP e área geométrica.
 2. **Mapa:** visualização dos polígonos, ferramentas de navegação, retorno à visualização inicial e interação entre a lista de talhões e o mapa.
 3. **Desenho de polígonos:** seleção do talhão, desenho, validação da geometria, salvamento e cancelamento.
-4. **Edição de polígonos:** movimentação, inclusão e remoção de vértices, validação e atualização da área geométrica.
+4. **Edição de polígonos:** movimentação, inclusão e remoção de vértices, validação e atualização da área geométrica; troca do talhão da geometria (se o talhão escolhido já tem geometria, ela é substituída). Talhão com várias partes ou com buracos só permite a troca do talhão: o desenho não é editado no mapa (para mudá-lo, importar de novo).
 5. **Exclusão de polígonos:** remoção da geometria sem excluir ou alterar o cadastro do talhão no ERP Compass.
-6. **Importação individual:** formatos aceitos, seleção do talhão, prévia da geometria, comparação das áreas, importação e substituição do polígono existente.
-7. **Importação em lote:** formatos aceitos, seleção da coluna com os nomes dos talhões, associação automática por nome, associação manual pela tabela ou pelo mapa, conferência, seleção dos polígonos e confirmação da importação.
-8. **Identificação de pendências:** contador e filtro de talhões sem geometria, identificação de polígonos que serão substituídos e mensagens de confirmação.
+6. **Importação de geometria:** uma janela só, para um ou vários talhões (não há importação individual separada da em lote): formatos aceitos (Shapefile em .zip ou .shp + .shx + .dbf + .prj, KML e KMZ), prévia no mapa e substituição do polígono existente. Não há comparação de áreas na importação.
+7. **Conferência da importação:** seleção da coluna com os nomes dos talhões, associação automática por nome, associação manual pela tabela ou pelo mapa, seleção dos polígonos (a linha que substitui um polígono existente já vem marcada, com o aviso de substituição) e confirmação da importação.
+8. **Identificação de pendências:** etiqueta "Sem geometria" na linha do talhão (coluna da área geométrica) e na conferência da importação, identificação dos polígonos que serão substituídos e mensagens de confirmação. Não há contador nem filtro de talhões sem geometria.
 9. **Integração com o UniGestor:** recuperação dos polígonos existentes e vinculação aos respectivos talhões cadastrados no ERP Compass.
 10. **Unir polígonos:** com dois ou mais talhões selecionados com polígono, escolha do talhão que fica com os polígonos unidos (como partes dele); os demais talhões ficam sem geometria.
 11. **Dividir polígono:** em um talhão com mais de uma parte, escolha do talhão de destino de cada parte; as partes que ficam no mesmo talhão continuam unidas, e o talhão de destino que já tinha geometria fica só com as partes recebidas.
@@ -69,7 +69,7 @@ Respeitar o escopo de cada documento. Detalhar regras compartilhadas no document
 - As fazendas e os talhões são cadastrados no ERP Compass.
 - Não é permitido criar, renomear ou excluir fazendas e talhões nesta tela.
 - A fazenda não possui geometria no MVP.
-- Cada talhão pode possuir, no máximo, um polígono.
+- Cada talhão tem, no máximo, uma geometria, que pode ter várias partes e buracos (multiparte).
 - A área calculada pela geometria não altera a área cadastrada no ERP Compass.
 - A documentação não contempla o planejamento agrícola ou a utilização dos polígonos nas telas do Plano de Safra.
 
@@ -80,10 +80,5 @@ Incluir somente as regras de negócio e os cenários de teste necessários para 
 
 Encaminhar divergências entre o protótipo, a documentação e a base de conhecimento para decisão da Fontenelli.
 
-### Pontos a confirmar com a Fontenelli (divergências com o protótipo de 01/12/2026)
-Até a decisão, não tratar estes itens do escopo como fato:
-- Itens 6 e 7: o protótipo tem uma janela de importação só, sem separar importação individual e em lote; não há comparação de áreas na importação.
-- Item 8: o contador e o filtro "Sem geometria" saíram da lista; hoje a etiqueta "Sem geometria" aparece na linha do talhão e na conferência da importação.
-- Limite "no máximo, um polígono": o talhão pode ter uma geometria de várias partes e com buracos (multiparte).
-- Item 1, "filtros em cascata": a Empresa limita Filial, Aglomerado e Fazenda; Filial, Aglomerado e Fazenda não limitam uns aos outros e sempre combinam com a fazenda escolhida. Há também o filtro Talhão.
-- Item 4: a edição também permite trocar o talhão da geometria; talhão com várias partes ou buracos só permite a troca de talhão.
+### Ajuste ao protótipo (02/12/2026)
+Decisão da Fontenelli: o escopo acima segue o protótipo. As divergências anotadas em 01/12/2026 (importação em uma janela só, sem comparação de áreas; etiqueta "Sem geometria" no lugar do contador e do filtro; geometria multiparte; filtros; troca do talhão na edição) foram resolvidas a favor do protótipo e não são mais questões para a Fontenelli.

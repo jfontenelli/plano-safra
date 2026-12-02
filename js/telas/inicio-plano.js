@@ -94,9 +94,9 @@ window.Telas.inicioPlano = (function () {
                 Safra ${esc(p.safra)} · ${empresaTexto(p.empresa)}Fazenda ${esc(p.fazenda)} · versão ${esc(v.num)}
               </option>`).join('')}
           </select>
-          <p class="inicio-plano__nota">Copia a última versão publicada do plano escolhido: grupos de tarefa, tarefas, recomendações com produtos e doses padrão.</p>
+          <p class="inicio-plano__nota">Copia a última versão atualizada do plano escolhido: grupos de tarefa, tarefas, recomendações com produtos e doses padrão.</p>
           ${e.tentou && !e.copiarDe ? '<p class="erro-campo" role="alert">Escolha o plano para copiar.</p>' : ''}`
-          : `<p class="inicio-plano__nota">Ainda não há plano de ${esc(plano.cultura)} publicado para copiar.</p>`}
+          : `<p class="inicio-plano__nota">Ainda não há plano de ${esc(plano.cultura)} atualizado para copiar.</p>`}
       </div>`;
   }
 

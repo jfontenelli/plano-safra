@@ -438,11 +438,11 @@ window.Telas.planoOperacoes = (function () {
       case 'ver-publicar': {
         const num = plano.versaoAberta;
         // Pendências da Validação que não foram corrigidas nem ignoradas: não impedem; o título diz quantas são
-        // ("Publicar versão 0.2 com 22 pendências?"). Botão "Confirmar Atualização"
+        // ("Atualizar versão 0.2 com 22 pendências?"). Botão "Confirmar Atualização"
         const { total } = Telas.validacao.naoTratadas(ctxEstrutura());
         Modal.confirmar({
-          titulo: total ? `Publicar versão ${esc(num)} com ${total} ${total === 1 ? 'pendência' : 'pendências'}?` : `Publicar versão ${esc(num)}?`,
-          texto: total ? 'A versão não poderá mais ser editada após a publicação. Para fazer alterações, será necessário criar uma nova versão.'
+          titulo: total ? `Atualizar versão ${esc(num)} com ${total} ${total === 1 ? 'pendência' : 'pendências'}?` : `Atualizar versão ${esc(num)}?`,
+          texto: total ? 'A versão não poderá mais ser editada após a atualização. Para fazer alterações, será necessário criar uma nova versão.'
             : 'A versão será registrada no histórico e não poderá mais ser editada. Para realizar novas alterações, será necessário criar uma nova versão.',
           botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Confirmar Atualização', classe: 'primario', acao: () => {
             Versoes.publicar(plano);

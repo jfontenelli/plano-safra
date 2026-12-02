@@ -6,7 +6,7 @@ window.Telas = window.Telas || {};
 
 window.Telas.semPlanos = function (item) {
   const TEXTO_PLANO = 'O Plano de Safra organiza as necessidades de compra de insumos, gera o Calendário Agrícola e, '
-    + 'a partir da versão publicada, cria automaticamente as Ordens de Serviço.';
+    + 'a partir da versão atualizada, cria automaticamente as Ordens de Serviço.';
   const ITENS = {
     calendario:   { titulo: 'Calendário', alvo: 'o Calendário', texto: TEXTO_PLANO, icone: Icones.calendario },
     cronograma:   { titulo: 'Cronograma de Safras', alvo: 'o Cronograma de Safras', texto: TEXTO_PLANO, icone: Icones.calendario },

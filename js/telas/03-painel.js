@@ -26,8 +26,8 @@ window.Telas.painelPlanos = (function () {
     return Versoes.aIniciar(p) ? 'nao-iniciado' : Versoes.deTrabalho(p).status;
   }
 
-  // Planos do ano agrícola (em "Todas", de todos os anos), com os filtros. Ordem padrão: status (Não iniciado,
-  // Em construção, Publicado) e, no mesmo status, Safra (na ordem do cadastro), Empresa, Fazenda e Cultura em ordem alfabética
+  // Planos do ano agrícola (em "Todas", de todos os anos), com os filtros. Ordem padrão: status (Em construção no topo,
+  // depois Atualizado) e, no mesmo status, Safra (mais recente primeiro), Empresa, Fazenda e Cultura em ordem alfabética
   const posicaoSafra = (safra) => Util.posicaoSafra(safra, DADOS.planos.map((p) => p.safra));
   function linhas(f) {
     const texto = (a, b) => String(a || '').localeCompare(String(b || ''), 'pt-BR');
