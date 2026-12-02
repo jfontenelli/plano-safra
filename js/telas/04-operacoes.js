@@ -1291,7 +1291,7 @@ window.Telas.planoOperacoes = (function () {
           ${comRec ? `
             <button class="botao botao--perigo-leve barra-definir__excluir" type="button" data-acao="excluir-marcados">${Icones.lixeira} Excluir ${T().nome}</button>` : ''}
           <button class="botao botao--secundario barra-definir__limpar" type="button" data-acao="limpar-selecao"
-                  title="Desmarcar todos os talhões" aria-label="Limpar seleção: desmarcar todos os talhões">Limpar</button>`
+                  title="Desmarcar todos os talhões" aria-label="Cancelar seleção: desmarcar todos os talhões">Cancelar</button>`
         : `<span class="barra-definir__texto">${Icones.info} Selecione vários talhões para planejar em lote</span>`}
         <button class="botao botao--primario" type="button" data-acao="definir-recomendacao" ${n ? '' : 'disabled'}>Planejar</button>
       </div>`;
@@ -1851,7 +1851,7 @@ window.Telas.planoOperacoes = (function () {
           <span class="barra-definir__selecao"><strong>${n} ${n === 1 ? 'talhão' : 'talhões'}</strong> · ${Util.area(area)}</span>
           ${comOperacao ? `<button class="botao botao--perigo-leve barra-definir__excluir" type="button" data-acao="campo-excluir">${Icones.lixeira} Excluir tarefa</button>` : ''}
           <button class="botao botao--secundario barra-definir__limpar" type="button" data-acao="limpar-selecao"
-                  title="Desmarcar todos os talhões" aria-label="Limpar seleção: desmarcar todos os talhões">Limpar</button>`
+                  title="Desmarcar todos os talhões" aria-label="Cancelar seleção: desmarcar todos os talhões">Cancelar</button>`
         : `<span class="barra-definir__texto">${Icones.info} Selecione vários talhões para planejar em lote</span>`}
         <button class="botao botao--primario" type="button" data-acao="campo-definir" ${n ? '' : 'disabled'}>Planejar</button>
       </div>`;
@@ -2079,11 +2079,11 @@ window.Telas.planoOperacoes = (function () {
     const dicaCalc = editar ? ' title="Campo calculado"' : '';
     return `
         <tr class="linha--clicavel ${aberto ? 'linha--aberta' : ''} ${i > 0 ? 'linha--variedade' : ''}" data-talhao="${nome}" data-var="${i}"
-            title="${tituloLinha(nome, chaveLinha(t.nome, i), 'abrir')}">
+            ${ui.marcados.size ? `title="${tituloLinha(nome, chaveLinha(t.nome, i), 'abrir')}"` : ''}>
           ${marcar ? `<td class="tabela__marcar"><input type="checkbox" data-acao="marcar" data-talhao="${nome}" data-chave="${esc(chaveLinha(t.nome, i))}"
               aria-label="Marcar ${nome}${l.variedade ? ` · ${esc(l.variedade)}` : ''}" ${ui.marcados.has(chaveLinha(t.nome, i)) ? 'checked' : ''}></td>` : ''}
-          <th scope="row" class="tabela__talhao"><span class="tabela__talhao-nome">${nome}${acoes}</span></th>
-          <td class="tabela__numero${calc}"${dicaCalc}>${Util.area(t.area).replace(' ha', '')}</td>
+          <th scope="row" class="tabela__talhao" data-abre-painel ${ui.marcados.size ? '' : `title="Clique para abrir o painel do ${nome}"`}><span class="tabela__talhao-nome">${nome}${acoes}</span></th>
+          <td class="tabela__numero${calc}" data-abre-painel ${ui.marcados.size ? dicaCalc : `title="Clique para abrir o painel do ${nome}"`}>${Util.area(t.area).replace(' ha', '')}</td>
           <td class="tabela__numero${ed}">${aplicacao}</td>
           <td class="tabela__centro">${linkHistorico(t.nome)}</td>
           <td class="tabela__expandir${ed}">${variedade}</td>
@@ -2148,7 +2148,7 @@ window.Telas.planoOperacoes = (function () {
         ${comPlantio ? `
           <button class="botao botao--perigo-leve barra-definir__excluir" type="button" data-acao="excluir-plantio">${Icones.lixeira} Excluir plantio</button>` : ''}
         <button class="botao botao--secundario barra-definir__limpar" type="button" data-acao="limpar-selecao"
-                title="Desmarcar todos os talhões" aria-label="Limpar seleção: desmarcar todos os talhões">Limpar</button>
+                title="Desmarcar todos os talhões" aria-label="Cancelar seleção: desmarcar todos os talhões">Cancelar</button>
         <button class="botao botao--primario barra-acao__definir" type="button" data-acao="definir-plantio">Planejar</button>
       </div>`;
   }
@@ -2295,7 +2295,7 @@ window.Telas.planoOperacoes = (function () {
               <label class="campo__rotulo" for="pt-populacao-0" title="População de plantas (mil plantas/ha)">Pop. mil/ha</label>
               ${somenteLeitura ? leitura(l.populacao ? numeroTexto(l.populacao) : '—') : `
                 <input class="campo__controle" id="pt-populacao-0" data-campo="pt-populacao" data-var="0" type="text" inputmode="numeric" maxlength="3"
-                       autocomplete="off" value="${l.populacao ? numeroTexto(l.populacao) : ''}">`}
+                       autocomplete="off" placeholder="Ex.: 250" value="${l.populacao ? numeroTexto(l.populacao) : ''}">`}
             </div>
             <div class="campo pt-form__campo">
               <label class="campo__rotulo" for="pt-germinacao-0">Germinação (%)</label>
@@ -2375,7 +2375,7 @@ window.Telas.planoOperacoes = (function () {
           </span>
         </span>
         ${colheita}
-        <span role="cell">${numero('pt-populacao', l.populacao ? numeroTexto(l.populacao) : '', '', 'População de plantas (mil/ha)')}</span>
+        <span role="cell">${numero('pt-populacao', l.populacao ? numeroTexto(l.populacao) : '', 'Ex.: 250', 'População de plantas (mil/ha)')}</span>
         <span role="cell">${numero('pt-germinacao', l.germinacao ? numeroTexto(l.germinacao) : '', `Ex.: ${Planos.GERMINACAO_PADRAO}`, 'Germinação (%)')}</span>
         <button class="botao-icone botao-icone--p" type="button" data-acao="pt-remover-variedade" data-var="${vi}"
                 title="Tirar ${esc(l.variedade || 'esta linha')}" aria-label="Tirar ${esc(l.variedade || 'a linha')} ${vi + 1}">${Icones.lixeira}</button>
@@ -2926,7 +2926,7 @@ window.Telas.planoOperacoes = (function () {
           </div>
           <div class="campo composicao__pop">
             <input class="campo__controle ${classeErro(`populacao${vi}`)}" data-campo="pl-populacao" data-var="${vi}" type="text" inputmode="numeric" maxlength="3"
-                   autocomplete="off" value="${esc(l.populacao || '')}" aria-label="População da variedade ${vi + 1}">
+                   autocomplete="off" placeholder="Ex.: 250" value="${esc(l.populacao || '')}" aria-label="População da variedade ${vi + 1}">
           </div>
           <div class="campo composicao__germ">
             <input class="campo__controle ${classeErro(`germinacao${vi}`)}" data-campo="pl-germinacao" data-var="${vi}" type="text" inputmode="decimal"
@@ -3371,6 +3371,8 @@ window.Telas.planoOperacoes = (function () {
     const linhaPlantio = e.target.closest('.tabela-variedade tbody tr[data-talhao]');
     if (linhaPlantio && !e.target.closest('input, button, select, label, a, .combo')) {
       if (alternarPelaLinha(linhaPlantio)) return;
+      // o painel do talhão só abre pelas colunas Talhão e Área do talhão (para não confundir com a edição da tabela)
+      if (!e.target.closest('[data-abre-painel]')) return;
       const t = linhaPlantio.dataset.talhao;
       if (ui.painelTalhao !== t) confirmarDescartePainel(() => abrirPainel(t));
       return;

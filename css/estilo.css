@@ -1530,7 +1530,9 @@ html[data-tema="escuro"] .grupos .guia--ativa, html[data-tema="escuro"] .grupos 
 /* Tabela do passo Variedade */
 .tabela-variedade tr.linha--aberta > * { background: var(--verde-100); }
 /* A linha inteira abre o painel do talhão */
-.tabela-variedade tr.linha--clicavel, .tabela-doses tr.linha--clicavel { cursor: pointer; }
+.tabela-doses tr.linha--clicavel { cursor: pointer; }
+/* Plantio: o painel do talhão abre só pelas colunas Talhão e Área do talhão (com talhões marcados, a linha toda marca) */
+.tabela-variedade tr.linha--clicavel [data-abre-painel] { cursor: pointer; }
 .tabela-doses tr.linha--clicavel:hover > :not(.tabela__editavel) { background: var(--superficie-2); }
 .tabela-variedade tr.linha--clicavel:hover > * { background: var(--superficie-2); }
 .tabela-variedade tr.linha--clicavel.linha--aberta:hover > * { background: var(--verde-100); }
