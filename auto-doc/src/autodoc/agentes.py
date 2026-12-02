@@ -168,8 +168,9 @@ Regras desta tarefa:
   Ver as conversas abertas: python -m autodoc.word listar --arquivo "{ctx['documento']}" --abertos
 - Questão que dependa da opinião da Fontenelli: responda na conversa começando com "Para a Fontenelli:".
 - Não renomeie nem crie documentos. Não faça commit, merge nem push (o orquestrador faz isso após a aprovação).
-- Só altere o protótipo na tarefa de implementação, e só no que foi autorizado. Liste os arquivos alterados em
-  arquivos_prototipo_alterados.
+- Só altere o protótipo na tarefa de implementação, e só no que foi autorizado. Liste em
+  arquivos_prototipo_alterados só os arquivos do protótipo que você alterou NESTA tarefa (não os de alterações
+  anteriores que já aparecem no git status).
 - decisoes_pendentes: SOMENTE alterações no protótipo que dependam de autorização da Fontenelli, com comportamento
   atual e o id do comentário do Word relacionado em comentario_word ("" se não houver).
 - resultado: "concluido" ou "impedimento".
@@ -218,6 +219,7 @@ class Acompanhamento:
         self.passos = 0
         self.atividade = "Iniciando"
         self.tarefas: list[tuple[str, bool]] = []
+        self._lista_claude: dict[str, dict] = {}  # TaskCreate/TaskUpdate do Claude Code
         self.tokens = 0
         self._ultimo = 0.0
 
@@ -262,6 +264,26 @@ class Acompanhamento:
             self.tokens += int(uso.get("input_tokens", 0)) + int(uso.get("output_tokens", 0))
         self._avisar()
 
+    def _tarefa_claude(self, nome: str, entrada: dict) -> None:
+        """Lista de tarefas do Claude Code no formato novo: TaskCreate cria uma tarefa (ids 1, 2, 3… na ordem de
+        criação) e TaskUpdate muda o status (pending, in_progress, completed, deleted) ou o título."""
+        lista = self._lista_claude
+        if nome == "TaskCreate":
+            lista[str(len(lista) + 1)] = {"titulo": entrada.get("subject", ""), "status": "pending",
+                                          "ativo": entrada.get("activeForm", "")}
+        else:
+            t = lista.get(str(entrada.get("taskId", "")))
+            if t is None:
+                return
+            t["status"] = entrada.get("status") or t["status"]
+            t["titulo"] = entrada.get("subject") or t["titulo"]
+            t["ativo"] = entrada.get("activeForm") or t["ativo"]
+        validas = [t for t in lista.values() if t["status"] != "deleted"]
+        self.tarefas = [(t["titulo"], t["status"] == "completed") for t in validas]
+        atual = next((t["ativo"] or t["titulo"] for t in validas if t["status"] == "in_progress"), None)
+        if atual:
+            self.atividade = self._curto(atual)
+
     def evento_claude(self, ev: dict) -> None:
         tipo = ev.get("type", "")
         if tipo == "assistant":
@@ -276,6 +298,8 @@ class Acompanhamento:
                                       if t.get("status") == "in_progress"), None)
                         if atual:
                             self.atividade = self._curto(atual)
+                    elif nome in ("TaskCreate", "TaskUpdate"):
+                        self._tarefa_claude(nome, entrada)
                     elif nome == "Bash":
                         self.atividade = "Executando: " + self._curto(entrada.get("description")
                                                                        or entrada.get("command", ""))

@@ -211,7 +211,8 @@ def test_decisoes_prototipo_e_publicacao(ambiente):
                 resultado("aprovado_tecnicamente"),    # teste do protótipo
                 resultado("aprovado_tecnicamente")],   # validação das decisões
         claudinho=[resultado("concluido", prototipo=[{"arquivo": "js/app.js", "conteudo": "// ajustado\n"}]),
-                   resultado("concluido")])
+                   # ao aplicar as decisões, cita de novo o arquivo já autorizado (segue no git status): não é impedimento
+                   resultado("concluido", arquivos_prototipo_alterados=["js/app.js"])])
     inventario.sincronizar()
     fluxo.adicionar_a_fila(a.chave)
     rodar_fila()
@@ -514,6 +515,15 @@ def test_acompanhamento_pelos_eventos():
         "todos": [{"content": "a", "status": "completed"}, {"content": "b", "status": "completed"}]}}]}})
     assert ac2.percentual() == 99  # 100% só depois da validação
     assert agentes.Acompanhamento(None).percentual() is None  # sem lista: barra indeterminada
+    ac3 = agentes.Acompanhamento(None)  # formato novo do Claude Code: TaskCreate e TaskUpdate
+    for i, titulo in enumerate(["Ler o Word", "Escrever", "Revisar", "Sobra"], 1):
+        ac3.evento_claude({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "TaskCreate", "input": {"subject": titulo}}]}})
+    for mud in ({"taskId": "1", "status": "completed"}, {"taskId": "2", "status": "in_progress"},
+                {"taskId": "4", "status": "deleted"}):
+        ac3.evento_claude({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "TaskUpdate", "input": mud}]}})
+    assert ac3.percentual() == 33 and ac3.atividade == "Escrever"
 
 
 def test_prompts_contrato_e_rodadas():

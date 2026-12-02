@@ -469,9 +469,13 @@ def editar(chave: str, tipo: str, ao_progresso=None) -> None:
     res = agentes.claudinho(ctx, Path(doc["worktree"]), _log(chave, "claudinho", tipo), ao_progresso)
     _guardar_resultado(chave, "Claudinho", tipo, res)
 
-    if res["arquivos_prototipo_alterados"] and tipo != "implementar_prototipo":
+    # Os arquivos de alterações já autorizadas deste documento continuam sem commit no worktree (só vão para a main
+    # na aprovação): o Claudinho pode citá-los de novo em etapas seguintes sem que isso seja alteração nova.
+    autorizados = set(_doc(chave).get("arquivos_prototipo", []))
+    fora = sorted(set(res["arquivos_prototipo_alterados"]) - autorizados)
+    if fora and tipo != "implementar_prototipo":
         impedimento(chave, "O Claudinho alterou o protótipo fora de uma alteração autorizada: "
-                    + ", ".join(res["arquivos_prototipo_alterados"]) + ". Nada foi publicado.")
+                    + ", ".join(fora) + ". Nada foi publicado.")
         return
     if res["resultado"] == "impedimento":
         impedimento(chave, "Claudinho: " + (res["resumo"] or "impedimento"),
