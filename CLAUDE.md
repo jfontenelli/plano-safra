@@ -90,7 +90,7 @@ Ler antes de escrever ou corrigir, sem repetir aqui o que já está nelas:
 - `auto-doc/instrucoes/CH 00000_Modelo.docx` — modelo de Word da empresa.
 - As decisões humanas registradas em `auto-doc/decisoes/`.
 - `docs/desenvolvimento/ESTILO.md` — guia de estilo com os exemplos "Assim · Não assim" escritos pela Fontenelli; usar como complemento de redação.
-**Cenários de teste: até 15 por documento, priorizando os mais complexos** (cálculos, validações, exceções e efeitos em outras funcionalidades, antes de ações simples); se der com menos, usar menos, sem inventar cenários (decisão da Fontenelli; também no manual_documentacao.md). Nos demais pontos em que disserem diferente, valem os manuais de `auto-doc/instrucoes/`, que também valem sobre os agentes `.claude/agents/documentador.md` e `revisor.md`.
+**Cada requisito uma única vez, na parte mais apropriada; cenários de teste conforme a complexidade (até 5, 10 ou 15, como limite e não meta), priorizando regras de negócio, dados, integrações, cálculos, validações e exceções** (decisão da Fontenelli de 02/12/2026; detalhe em manual_documentacao.md e manual_revisao.md). Nos demais pontos em que disserem diferente, valem os manuais de `auto-doc/instrucoes/`, que também valem sobre os agentes `.claude/agents/documentador.md` e `revisor.md`.
 
 ### Pode
 - Ler o protótipo, o código, o Git, os docs e os Word.

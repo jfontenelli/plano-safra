@@ -411,6 +411,10 @@ def test_mensagens_de_limite_das_clis():
         agentes.verificar_limite("Claude", "Claude AI usage limit reached|1796200000")
     with pytest.raises(agentes.LimiteUso, match=r"Claude atingido\.$"):
         agentes.verificar_limite("Claude", "Usage limit reached for your plan")
+    with pytest.raises(agentes.LimiteUso, match=r"previsão de volta: 12:40pm \(America/Cuiaba\)"):  # mensagem real
+        agentes.verificar_limite("Claude", "You've hit your 5-hour limit · resets 12:40pm (America/Cuiaba)")
+    with pytest.raises(agentes.LimiteUso):
+        agentes.verificar_limite("Claude", "You've hit your weekly limit · resets Dec 7")
     agentes.verificar_limite("Claude", "Erro de rede", "")  # outro erro: segue como impedimento
 
 

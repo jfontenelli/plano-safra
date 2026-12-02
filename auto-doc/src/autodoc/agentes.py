@@ -45,7 +45,7 @@ class LimiteUso(ErroAgente):
 
 # Mensagens das CLIs quando o limite de uso da conta acaba (Claude Code e Codex). Só são procuradas quando a CLI
 # terminou sem um resultado válido, para não confundir com o conteúdo do documento.
-_SINAL_LIMITE = re.compile(r"usage limit|limit reached|hit your (?:usage )?limit|out of (?:extra )?usage|"
+_SINAL_LIMITE = re.compile(r"usage limit|limit reached|hit your (?:[\w-]+ )?limit|\d+-hour limit|weekly limit|out of (?:extra )?usage|"
                            r"insufficient_quota|quota exceeded|exceeded your (?:current )?quota|limite de uso", re.I)
 
 

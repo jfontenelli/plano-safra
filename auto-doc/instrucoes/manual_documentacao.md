@@ -21,8 +21,18 @@ Dentro de **Análise de Impacto**, cada funcionalidade tem um subtítulo (ex.: "
 - Acesso: só o caminho e a ação para chegar à funcionalidade, com os rótulos exatos do protótipo, e o print da tela. Ex.: "No menu lateral, acesse Plano de Safra > Planos e clique em Criar Plano de Safra."
 - Descrição da tela: introduzir a organização da tela e a sequência de uso, sem repetir o objetivo nem fazer inventário de controles; depois, campos, ações e comportamentos em ordem de uso. Preferir: "A tela Criar Plano de Safra está organizada em duas etapas: definição dos dados do plano e seleção da forma de iniciar o planejamento."
 - Origem dos dados: diferenciar o que é consultado no ERP Compass, o que é preenchido no Novo Produto e o que é calculado pelo sistema. Não chamar de "cadastrado" o que é só consultado, nem citar nome técnico de campo sem confirmação. Ex.: "A área cadastrada do talhão é consultada no ERP Compass. A área geométrica é calculada pelo Novo Produto a partir do polígono e não altera a área de origem."
-- Regras de negócio: registrar somente condições, restrições, cálculos, dependências e comportamentos que precisam ser explicitados, com condição, comportamento e consequência. Evitar repetir a descrição da tela. Evitar: "O sistema deve validar corretamente os dados." Preferir: "Não permitir salvar um polígono com menos de três vértices ou com segmentos que se cruzam."
-- Cenários de teste: priorizar fluxos essenciais, validações, exceções e riscos relevantes. Indicar ação e resultado esperado. Não repetir cada elemento visual como teste.
+- Regras de negócio: complementar a descrição com condições, restrições, cálculos, dependências e critérios de funcionamento ainda não documentados, com condição, comportamento e consequência (ver "Regras de negócio" abaixo). Evitar: "O sistema deve validar corretamente os dados." Preferir: "Não permitir salvar um polígono com menos de três vértices ou com segmentos que se cruzam."
+- Cenários de teste: validar os comportamentos e as regras mais críticos, com a ação e o resultado esperado (ver "Cenários de teste" abaixo).
+
+### Cada requisito uma única vez
+Cada requisito é documentado uma única vez, na parte mais apropriada. Os cenários de teste podem retomar esses requisitos, mas só na perspectiva de validação: a ação e o resultado esperado.
+
+| Parte | Finalidade |
+|---|---|
+| Objetivo | Explicar para que serve a funcionalidade. |
+| Descrição da tela | Descrever as informações, os componentes e os comportamentos da interface. |
+| Regras de negócio | Complementar a descrição com condições, restrições e critérios de funcionamento ainda não documentados. |
+| Cenários de teste | Validar os comportamentos e as regras mais críticos. |
 
 ### Tabela de itens da tela
 A descrição explica a finalidade e o comportamento, sem repetir o nome. Ações: o que acontece ao acionar. Campos: conteúdo, origem, dependências e obrigatoriedade, quando relevantes. Indicadores: cálculo e referência.
@@ -35,7 +45,13 @@ A descrição explica a finalidade e o comportamento, sem repetir o nome. Açõe
 | Área geometria | Área do talhão. | Área calculada a partir do polígono do talhão, em hectares. |
 
 ### Regras de negócio
-Formato `**Nome curto.** Texto.`, sem número. Para citar uma regra, usar o nome dela entre aspas.
+A parte de regras de negócio complementa o documento, sem repetir o que já está nas demais partes.
+- Analisar o documento como um todo antes de escrever as regras: identificar as informações complementares necessárias ao desenvolvimento e eliminar duplicidades entre as partes.
+- Incluir só regras que ainda não estejam descritas de forma clara e completa no documento. Não repetir comportamentos, informações ou instruções da descrição da tela.
+- Priorizar condições, restrições, dependências, cálculos, validações e critérios de funcionamento.
+- Linguagem simples, objetiva e sem ambiguidades. Não criar regra que não esteja definida no protótipo ou nos requisitos.
+- Não há quantidade mínima de regras. Se todas as regras já estiverem suficientemente documentadas nas demais partes, a parte de regras de negócio não é incluída.
+- Formato `**Nome curto.** Texto.`, sem número. Para citar uma regra, usar o nome dela entre aspas.
 
 ### Prints
 - Print numerado: cada informação com a sua caixa e o seu número; nunca uma caixa para duas informações.
@@ -45,8 +61,20 @@ Formato `**Nome curto.** Texto.`, sem número. Para citar uma regra, usar o nome
 - Print que falta fica marcado no lugar: `> 📷 **Print do ERP Compass:** <tela>. De lá vêm: <campos>.` ou `> 📷 **Print do protótipo:** <o que mostrar>.`
 
 ### Cenários de teste
+Objetivos, concisos e concentrados na validação das principais funcionalidades e regras de negócio do documento.
+
+**Quantidade máxima, conforme a complexidade da funcionalidade:** baixa, até 5; média, até 10; alta, até 15. São limites, não metas: usar o menor número de cenários necessário para validar a funcionalidade, sem inventar cenários. Se 15 não bastarem para as regras críticas, sinalizar à Fontenelli a necessidade de dividir a documentação, sem excluir validações essenciais.
+
+**Priorizar cenários que validem:** regras de negócio; integridade e consistência dos dados; integração com o ERP Compass e outros módulos; cálculos e preenchimentos automáticos; validação de dados, restrições e situações de exceção; persistência das informações; fluxos essenciais para a execução da funcionalidade.
+
+**Ao elaborar ou consolidar:** identificar os comportamentos críticos e eliminar redundâncias, sem comprometer a cobertura das principais regras de negócio.
+- Linguagem simples, direta e sem ambiguidades.
+- Cada cenário: ação do usuário seguida do resultado ("Clicar em «: a lista é recolhida…").
+- Agrupar os testes da mesma regra de negócio no mesmo cenário, desde que o resultado esperado de cada situação continue claro.
+- Evitar cenários redundantes ou detalhados demais, e não repetir integralmente a descrição da tela.
+- Não criar regras ou comportamentos que não estejam definidos no documento ou no protótipo.
+- Não priorizar aspectos só visuais (cores, ícones, posição de componentes, títulos e subtítulos), salvo quando forem essenciais para o funcionamento da interface.
 - Agrupados sob subtítulos da parte da tela, com numeração contínua; dentro do grupo, o nome pode ser curto.
-- Cada cenário: ação do usuário seguida do resultado ("Clicar em «: a lista é recolhida…"). Testes parecidos no mesmo cenário.
 - Incluir os impactos nas funcionalidades relacionadas: quando uma ação muda o que aparece em outra tela, o cenário diz o efeito esperado lá (ex.: "Atualizar a versão: o plano passa a aparecer no Cronograma de Safras").
 - Só ações com o mouse.
 - Sem dados de exemplo do protótipo: descrever a situação de forma geral ("Selecionar uma cultura sem variedades: …"). Dado de exemplo só ilustra, nunca vira regra.
@@ -55,7 +83,7 @@ Formato `**Nome curto.** Texto.`, sem número. Para citar uma regra, usar o nome
 Fonte Arial: títulos das partes 14 pt negrito, subtítulos 12 pt negrito, texto 10 pt, legendas 8 pt. Não preencher o Histórico de revisão.
 
 ## Linguagem
-Usar português brasileiro, frases curtas, termos da interface e verbos diretos. Evitar jargão desnecessário, adjetivos, introduções genéricas, excesso de negrito e repetição. Não impor limite arbitrário de páginas ou regras. Cenários de teste: até 15 por documento, priorizando os mais complexos; se a cobertura ficar completa com menos, usar menos, sem inventar cenários para chegar a 15. A completude funcional prevalece sobre a redução de tamanho.
+Usar português brasileiro, frases curtas, termos da interface e verbos diretos. Evitar jargão desnecessário, adjetivos, introduções genéricas, excesso de negrito e repetição. Não impor limite arbitrário de páginas ou regras. Cenários de teste: conforme a complexidade (até 5, 10 ou 15; ver "Cenários de teste"). A completude funcional prevalece sobre a redução de tamanho.
 
 | Evitar | Preferir |
 |---|---|
