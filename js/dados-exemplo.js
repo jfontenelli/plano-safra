@@ -466,8 +466,8 @@ window.DADOS = {
   },
 
   // Planos carregados ao abrir o protótipo: ano agrícola 2025, soja 25/26 e milho safrinha 26/26 da Santa Clara;
-  // ano agrícola 2026, soja 26/27 e milho safrinha 27/27 da Boa Vista. Todos atualizados (só a 0.1, publicada); o plano
-  // em construção é o usuário quem cria. São José e Primavera ficam sem plano. "operacoes" detalha, por nome de operação do modelo: fenologia, produtos [nome, dose],
+  // ano agrícola 2026, soja 26/27 e milho safrinha 27/27 da Boa Vista, atualizados (só a 0.1, publicada), e soja 26/27
+  // da São José em construção, sem nada planejado (para testar). Primavera fica sem plano. "operacoes" detalha, por nome de operação do modelo: fenologia, produtos [nome, dose],
   // talhões que recebem e ajustes por talhão. Operações não listadas ficam sem recomendação e sem talhões.
   planosExemplo: [
     {
@@ -627,6 +627,15 @@ window.DADOS = {
           '1ª Fungicida': op([['Priori Xtra', 0.30]])
         };
       })()
+    },
+    // Em construção, para testar (02/12/2026): soja 26/27 da São José, iniciado pelo "Usar tarefas cadastradas"
+    // (os grupos e as tarefas do modelo da cultura, sem talhões, produtos nem plantio planejados)
+    {
+      safra: '26/27', empresa: 'Empresa A', atividade: 'Agricultura', fazenda: 'São José', cultura: 'Soja',
+      versoes: { criadaEm: '2026-09-15T10:00' },
+      custo: null, receita: null,
+      atualizadoEm: '2026-09-15', atualizadoPor: 'Maria Gonçalves',
+      inicio: 'modelo'
     }
   ]
 };
