@@ -6,7 +6,7 @@
  *
  * est = { todos: [{ nome, area }] (cadastro da fazenda), marcados: Set, areas: { nome: ha } (só as diferentes da
  *         cadastrada), editando: nome | null, erro: '' }
- * opcoes (Editar talhões): antes (talhões que já estavam no plano), areasAntes, planejado(nome) (já tem planejamento)
+ * opcoes (Editar talhões): antes (talhões que já estavam no plano), planejado(nome) (já tem planejamento)
  *
  * TabelaAreas.html(est, opcoes) desenha; TabelaAreas.ligar(caixa, est, redesenhar) trata cliques, teclas e caixas.
  */
@@ -55,9 +55,6 @@ window.TabelaAreas = (function () {
     const planejado = antes && estava && opcoes.planejado && opcoes.planejado(t.nome);
     const area = areaDe(est, t);
     const alterada = marcado && area !== t.area;
-    // Editar talhões: área diferente da que o plano tinha (a de antes, planejada ou cadastrada)
-    const antesArea = opcoes.areasAntes && estava ? (opcoes.areasAntes[t.nome] ?? t.area) : null;
-    const mudou = antesArea !== null && marcado && area !== antesArea;
     let celula = '<span class="ta__fora">—</span>';
     if (marcado && est.editando === t.nome) {
       celula = `
@@ -72,8 +69,7 @@ window.TabelaAreas = (function () {
         <button class="ta__editar ${alterada ? 'ta__editar--alterada' : ''}" type="button" data-ta-editar="${esc(t.nome)}"
           title="Editar a área planejada" aria-label="Área planejada do ${esc(t.nome)}: ${fmt(area)}. Editar">
           <strong>${fmt(area)}</strong>${Icones.lapis || '✎'}
-        </button>
-        ${mudou ? `<span class="ta__antes">antes ${fmt(antesArea)}</span>` : ''}`;
+        </button>`;
     }
     return `
       <tr class="ta__linha ${sai ? 'ta__linha--sai' : ''} ${entra ? 'ta__linha--entra' : ''} ${marcado ? '' : 'ta__linha--fora'}">

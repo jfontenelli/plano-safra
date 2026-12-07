@@ -464,9 +464,10 @@ window.Telas.planoOperacoes = (function () {
 
   // ----- Editar talhões (Mais ações; só na versão em construção) -----
   // Modal com todos os talhões da fazenda e a área planejada de cada um (TabelaAreas, como no Criar Plano).
-  // Aplicar: os incluídos entram sem planejamento; os removidos levam o planejamento deles (plantio, germinação,
-  // recomendações e doses). Com algum removido já planejado, confirma antes. Área mudada num talhão com plantio: as
-  // variedades se ajustam na mesma proporção e a Validação pede revisão (Plantio). Depois, Desfazer.
+  // Salvar: os incluídos entram sem planejamento; os removidos levam o planejamento deles (plantio, germinação,
+  // recomendações e doses). Com algum removido já planejado, confirma antes ("Excluir n talhões?"). Área mudada num
+  // talhão com plantio ou com Operação de campo: as áreas se ajustam na mesma proporção e a Validação pede revisão.
+  // Depois, Desfazer.
   function talhaoPlanejado(nome) {
     return plano.grupos.some((g) => g.operacoes.some((op) => (op.talhoes && op.talhoes[nome]) || (op.plantio && op.plantio[nome])));
   }
@@ -476,7 +477,7 @@ window.Telas.planoOperacoes = (function () {
     const antes = talhoesFazenda.map((t) => t.nome);
     const areasAntes = { ...(plano.areas || {}) };
     const est = { todos, marcados: new Set(antes), areas: { ...areasAntes }, editando: null, erro: '' };
-    const opcoes = { antes, areasAntes, planejado: talhaoPlanejado };
+    const opcoes = { antes, planejado: talhaoPlanejado };
     const modal = Modal.abrir(`
       <form class="formulario" novalidate>
         <div class="modal__corpo">
@@ -488,7 +489,7 @@ window.Telas.planoOperacoes = (function () {
         </div>
         <div class="modal__rodape">
           <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
-          <button class="botao botao--primario" type="submit">Aplicar</button>
+          <button class="botao botao--primario" type="submit">Salvar</button>
         </div>
       </form>`, { classe: 'modal--formulario' });
     const form = modal.elemento.querySelector('form');
@@ -504,13 +505,7 @@ window.Telas.planoOperacoes = (function () {
       caixa.innerHTML = TabelaAreas.html(est, opcoes);
       TabelaAreas.depois(caixa);
       if (foco) caixa.querySelector(foco)?.focus();
-      const { entram, saem, alteradas } = mudancas();
-      const partes = [entram.length ? `${entram.length} ${entram.length === 1 ? 'incluído' : 'incluídos'}` : '',
-        saem.length ? `${saem.length} ${saem.length === 1 ? 'removido' : 'removidos'}` : '',
-        alteradas.length ? `${alteradas.length} ${alteradas.length === 1 ? 'área alterada' : 'áreas alteradas'}` : ''].filter(Boolean);
-      form.querySelector('[data-et-resumo]').innerHTML = `
-        <span><strong>${est.marcados.size} de ${todos.length} talhões</strong></span>
-        ${partes.length ? `<span class="et-resumo__mudanca">${partes.join(' · ')}</span>` : ''}`;
+      form.querySelector('[data-et-resumo]').innerHTML = `<span><strong>${est.marcados.size} de ${todos.length} talhões</strong></span>`;
     };
     TabelaAreas.ligar(caixa, est, desenhar);
     desenhar();
@@ -526,9 +521,9 @@ window.Telas.planoOperacoes = (function () {
       if (!planejados.length) { aplicar(); return; }
       const nomes = planejados.length === 1 ? planejados[0] : `${planejados.slice(0, -1).join(', ')} e ${planejados[planejados.length - 1]}`;
       Modal.confirmar({
-        titulo: `Remover ${saem.length} ${saem.length === 1 ? 'talhão' : 'talhões'}?`,
-        texto: `${esc(nomes)} já ${planejados.length === 1 ? 'tem' : 'têm'} planejamento (plantio, recomendações e doses). Esse planejamento será apagado.`,
-        botoes: [{ rotulo: 'Cancelar' }, { rotulo: saem.length === 1 ? 'Remover talhão' : 'Remover talhões', classe: 'perigo', acao: aplicar }]
+        titulo: `Excluir ${saem.length} ${saem.length === 1 ? 'talhão' : 'talhões'}?`,
+        texto: `${esc(nomes)} já ${planejados.length === 1 ? 'tem' : 'têm'} planejamento de safra. Esse planejamento será apagado.`,
+        botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir', classe: 'perigo', acao: aplicar }]
       });
     });
   }
@@ -539,11 +534,26 @@ window.Telas.planoOperacoes = (function () {
     return (areas || {})[nome] ?? (t ? t.area : null);
   }
 
+  // A operação guarda a mudança de área do talhão (areaAlterada: { T03: { de, para } }), que a Validação mostra como
+  // pendência até ser ignorada; voltando à área original, a pendência sai.
+  function marcarAreaAlterada(op, nome, de, para) {
+    op.areaAlterada = op.areaAlterada || {};
+    const original = op.areaAlterada[nome] ? op.areaAlterada[nome].de : de;
+    if (original === para) delete op.areaAlterada[nome];
+    else op.areaAlterada[nome] = { de: original, para };
+  }
+
   // Área do talhão mudou: no Plantio, as variedades com área informada se ajustam na mesma proporção (o % fica; a
-  // última fecha a conta) e a operação guarda a mudança (areaAlterada: { T03: { de, para } }), que a Validação mostra
-  // como pendência até ser ignorada. Talhão sem variedade não tem o que revisar. Devolve se ajustou alguma variedade.
+  // última fecha a conta). Na Operação de campo, a área de cada operação é guardada em % do talhão, então já acompanha
+  // a nova área na mesma proporção. Nos dois, a Validação pede revisão. Talhão sem variedade (ou sem área na operação)
+  // não tem o que revisar. Devolve se ajustou alguma área.
   function ajustarPlantio(nome, de, para) {
     let ajustou = false;
+    plano.grupos.filter((g) => g.tipo === 'Operação de campo').forEach((g) => g.operacoes.forEach((op) => {
+      if (!(op.talhoes && op.talhoes[nome] && op.talhoes[nome].pct)) return;
+      ajustou = true;
+      marcarAreaAlterada(op, nome, de, para);
+    }));
     plano.grupos.filter((g) => g.tipo === 'Sementes').forEach((g) => g.operacoes.forEach((op) => {
       const linhas = Planos.linhasPlantio(op, nome);
       if (!linhas.some((l) => l.variedade)) return;
@@ -557,10 +567,7 @@ window.Telas.planoOperacoes = (function () {
         });
         ajustou = true;
       }
-      op.areaAlterada = op.areaAlterada || {};
-      const original = op.areaAlterada[nome] ? op.areaAlterada[nome].de : de;
-      if (original === para) delete op.areaAlterada[nome];
-      else op.areaAlterada[nome] = { de: original, para };
+      marcarAreaAlterada(op, nome, de, para);
     }));
     return ajustou;
   }
@@ -573,13 +580,24 @@ window.Telas.planoOperacoes = (function () {
     // Só as áreas dos talhões que ficam
     const novasAreas = Object.fromEntries(Object.entries(areas || {}).filter(([n]) => novos.includes(n)));
     plano.areas = Object.keys(novasAreas).length ? novasAreas : null;
+    // Talhão excluído com planejamento: cada tarefa guarda o que ele tinha (op.excluido: { T01: { ajuste, plantio,
+    // germinacao, area } }), que a Validação mostra como pendência (Aprovar ou Desfazer, que devolve o talhão)
     plano.grupos.forEach((g) => g.operacoes.forEach((op) => saem.forEach((n) => {
+      const ajuste = op.talhoes && op.talhoes[n];
+      const plantio = op.plantio && op.plantio[n];
+      if (ajuste || plantio) {
+        op.excluido = op.excluido || {};
+        op.excluido[n] = { ajuste: ajuste ? structuredClone(ajuste) : null, plantio: plantio ? structuredClone(plantio) : null,
+          germinacao: op.germinacoes ? op.germinacoes[n] ?? null : null, area: (areasAntes || {})[n] ?? null };
+      }
       if (op.talhoes) delete op.talhoes[n];
       if (op.plantio) delete op.plantio[n];
       if (op.germinacoes) delete op.germinacoes[n];
       if (op.areaAlterada) delete op.areaAlterada[n];
     })));
-    const variedades = alteradas.map((n) => ajustarPlantio(n, areaNoPlano(areasAntes, n), areaNoPlano(plano.areas, n))).some(Boolean);
+    // Talhão que volta pelo Editar talhões entra sem planejamento: a exclusão anterior deixa de ser pendência
+    plano.grupos.forEach((g) => g.operacoes.forEach((op) => entram.forEach((n) => { if (op.excluido) delete op.excluido[n]; })));
+    const ajustadas = alteradas.map((n) => ajustarPlantio(n, areaNoPlano(areasAntes, n), areaNoPlano(plano.areas, n))).some(Boolean);
     const atualizar = () => {
       talhoesFazenda = Util.talhoesPlano(plano);
       limparSelecao();
@@ -591,7 +609,7 @@ window.Telas.planoOperacoes = (function () {
     const partes = [entram.length ? `${entram.length} ${entram.length === 1 ? 'incluído' : 'incluídos'}` : '',
       saem.length ? `${saem.length} ${saem.length === 1 ? 'removido' : 'removidos'}` : '',
       alteradas.length ? `${alteradas.length} ${alteradas.length === 1 ? 'área alterada' : 'áreas alteradas'}` : ''].filter(Boolean).join(', ');
-    Aviso.mostrar(`Talhões atualizados: ${partes}${variedades ? '. Áreas das variedades ajustadas à nova área do talhão' : ''}`, { acao: 'Desfazer', aoAgir: () => {
+    Aviso.mostrar(`Talhões atualizados: ${partes}${ajustadas ? '. Áreas do plantio e das operações de campo ajustadas à nova área do talhão' : ''}`, { acao: 'Desfazer', aoAgir: () => {
       plano.grupos = voltar.grupos; plano.talhoes = voltar.talhoes; plano.areas = voltar.areas;
       if (raiz.isConnected) atualizar(); else { Versoes.salvar(plano); }
     } });
@@ -639,9 +657,50 @@ window.Telas.planoOperacoes = (function () {
   const acoesEstrutura = {
     redesenhar: (foco) => (foco ? desenharMantendoFoco(foco) : desenharTudo()),
     alterou: () => alterou(),
-    // Corrigir: abre o Planejamento na operação (talhões que faltam: com o filtro Não planejados)
-    abrirOperacao: (id, { naoPlanejados } = {}) => abrirNoPlanejamento(id, naoPlanejados)
+    // Planejar: abre o Planejamento na operação (talhões que faltam: com o filtro Não planejados)
+    abrirOperacao: (id, { naoPlanejados } = {}) => abrirNoPlanejamento(id, naoPlanejados),
+    desfazerArea: (nome) => desfazerAreaTalhao(nome),
+    desfazerExclusao: (nome) => desfazerExclusaoTalhao(nome)
   };
+
+  // Desfazer (Validação › talhão excluído): o talhão volta ao plano com a área planejada e todo o planejamento que
+  // tinha em cada tarefa; as pendências de exclusão dele saem
+  function desfazerExclusaoTalhao(nome) {
+    let area = null;
+    plano.grupos.forEach((g) => g.operacoes.forEach((op) => {
+      const guardado = op.excluido && op.excluido[nome];
+      if (!guardado) return;
+      if (guardado.ajuste) { op.talhoes = op.talhoes || {}; op.talhoes[nome] = guardado.ajuste; }
+      if (guardado.plantio) { op.plantio = op.plantio || {}; op.plantio[nome] = guardado.plantio; }
+      if (guardado.germinacao !== null && guardado.germinacao !== undefined) { op.germinacoes = op.germinacoes || {}; op.germinacoes[nome] = guardado.germinacao; }
+      if (guardado.area !== null) area = guardado.area;
+      delete op.excluido[nome];
+    }));
+    const todos = (DADOS.talhoes[plano.fazenda] || []).map((t) => t.nome);
+    const atuais = plano.talhoes || todos;
+    if (!atuais.includes(nome)) plano.talhoes = todos.filter((n) => n === nome || atuais.includes(n));
+    if (area !== null) plano.areas = { ...(plano.areas || {}), [nome]: area };
+    talhoesFazenda = Util.talhoesPlano(plano);
+    alterou(); desenharTudo();
+    Aviso.mostrar(`${esc(nome)} voltou ao plano com o planejamento`);
+  }
+
+  // Desfazer (Validação › alteração no planejamento): a área planejada do talhão volta a ser a de antes do Editar
+  // talhões; o plantio e as tarefas de Operação de campo dele voltam na mesma proporção e as pendências de área saem
+  function desfazerAreaTalhao(nome) {
+    let de = null;
+    plano.grupos.forEach((g) => g.operacoes.forEach((op) => { if (op.areaAlterada && op.areaAlterada[nome]) de = op.areaAlterada[nome].de; }));
+    if (de === null) return;
+    const atual = areaNoPlano(plano.areas, nome);
+    const cadastro = (DADOS.talhoes[plano.fazenda] || []).find((t) => t.nome === nome);
+    const areas = { ...(plano.areas || {}) };
+    if (cadastro && de === cadastro.area) delete areas[nome]; else areas[nome] = de;
+    plano.areas = Object.keys(areas).length ? areas : null;
+    ajustarPlantio(nome, atual, de);
+    talhoesFazenda = Util.talhoesPlano(plano);
+    alterou(); desenharTudo();
+    Aviso.mostrar(`Área planejada do ${esc(nome)} voltou para ${TabelaAreas.fmt(de)}`);
+  }
 
   function etapaEmConstrucao() {
     const nome = ETAPAS.find((e) => e.id === etapa).nome;

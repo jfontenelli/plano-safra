@@ -58,6 +58,7 @@ A parte de regras de negócio complementa o documento, sem repetir o que já est
 - Itens do print em tabela **Nº · Item · Regra**; sequência de passos ou acontecimentos em tópicos.
 - No texto, citar só o número entre parênteses, logo depois do elemento: "Clicar em « (1) recolhe a lista…".
 - Prints sempre no tema claro.
+- Tópico novo (janela, botão ou ferramenta): primeiro dar ao leitor o contexto de onde a ferramenta está na tela, com o print da página inteira e o botão destacado ("Clicar em Importar geometria" + print da página com o botão marcado + legenda); depois detalhar, com o print numerado do que abre ("Em seguida abrirá a janela de escolha do arquivo:" + print numerado + legenda). Não começar o tópico direto pelo print da janela.
 - Print que falta fica marcado no lugar: `> 📷 **Print do ERP Compass:** <tela>. De lá vêm: <campos>.` ou `> 📷 **Print do protótipo:** <o que mostrar>.`
 
 ### Cenários de teste

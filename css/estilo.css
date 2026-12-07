@@ -508,6 +508,8 @@ select.campo__controle:invalid { color: var(--texto-fraco); }
 select.campo__controle option { color: var(--texto); }
 
 .campo__controle:hover { border-color: var(--borda-forte); }
+.campo__controle:disabled,
+.campo__controle:disabled:hover { background-color: var(--superficie-2); border-color: var(--borda); color: var(--texto-fraco); cursor: not-allowed; }
 
 .campo__controle:focus {
   outline: none;
@@ -2203,6 +2205,10 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 .cp-gerais--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cp-fazenda__dica { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13px; color: var(--texto-suave); }
 .cp-fazenda__dica .icone { width: 15px; height: 15px; flex-shrink: 0; }
+.cp-secao--com-dica { display: flex; align-items: center; gap: 12px; }
+.cp-secao__dica { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; line-height: 1; color: var(--texto-suave); }
+.cp-secao__dica[hidden], .cp-secao__sub[hidden] { display: none; }
+.cp-secao__dica .icone { width: 16px; height: 16px; flex-shrink: 0; }
 
 /* Criar Plano de Safra na tela inteira, em duas etapas */
 .modal.modal--criar-plano { height: calc(100vh - 48px); }
@@ -2229,6 +2235,7 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 /* As duas etapas próximas: linha curta entre elas */
 .cp-etapas__linha { flex: 0 0 72px; height: 1px; background: var(--borda); }
 .cp-secao__sub { margin: -4px 0 14px; font-size: 14px; color: var(--texto-suave); }
+.cp-erro-talhoes { margin: -6px 0 12px; }
 
 /* Tabela de talhões com a área planejada (Criar Plano e Editar talhões; js/tabela-areas.js) */
 .ta { border: 1px solid var(--borda); border-radius: 10px; }
@@ -2248,7 +2255,6 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 .ta__editar:hover, .ta__editar:focus-visible { background: var(--verde-100); }
 .ta__editar .icone { width: 14px; height: 14px; color: var(--texto-suave); }
 .ta__editar--alterada strong { color: var(--verde-700); }
-.ta__antes { display: block; font-size: 12px; color: var(--texto-suave); }
 .ta__edicao { display: inline-flex; align-items: center; gap: 6px; }
 .ta__entrada { width: 96px; height: 34px; padding: 4px 8px; text-align: right; }
 .ta__erro { display: block; margin-top: 4px; font-size: 12px; color: var(--erro); white-space: normal; }
@@ -2264,7 +2270,6 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 /* ===== Editar talhões (Mais ações do plano) ===== */
 
 .et-resumo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 12px 0 0; font-size: 14px; }
-.et-resumo__mudanca { color: var(--texto-suave); }
 
 .cp-adicionar { margin: 14px 0 18px; }
 @media (max-width: 760px) {
@@ -3009,6 +3014,18 @@ html[data-tema="escuro"] .cc-segmento__opcao--ativa { color: #0B1720; }
 .val-item__icone { display: grid; place-items: center; }
 .val-item__icone .icone { width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: var(--superficie-2); color: var(--texto-suave); }
 .val-item__titulo { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.val-item__nome { margin: 0 0 3px; font-size: 15px; font-weight: 600; color: var(--texto); }
+.val-item--ignorada .val-item__nome { color: var(--texto-suave); }
+/* Ações em lote (Resumo da validação e cabeçalho do grupo aberto) */
+.val-lote { position: relative; margin-left: auto; cursor: default; }
+.val-lote > .botao { display: inline-flex; align-items: center; gap: 6px; }
+.val-lote > .botao .icone { width: 16px; height: 16px; }
+.val-lote__menu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; min-width: 280px; padding: 6px 0;
+  border: 1px solid var(--borda); border-radius: 8px; background: var(--superficie); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.val-lote__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 16px; }
+.val-lote__item + .val-lote__item { border-top: 1px solid var(--borda); }
+.val-lote__titulo { font-size: 14px; color: var(--texto); }
+.val-lote__sub { font-size: 13px; color: var(--texto-suave); }
 .val-item__titulo strong { color: var(--texto); font-weight: 600; }
 .val-item__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 200px; }
 .val-item--ignorada .val-item__titulo strong { color: var(--texto-suave); }

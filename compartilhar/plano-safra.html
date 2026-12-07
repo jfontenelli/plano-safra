@@ -520,6 +520,8 @@ select.campo__controle:invalid { color: var(--texto-fraco); }
 select.campo__controle option { color: var(--texto); }
 
 .campo__controle:hover { border-color: var(--borda-forte); }
+.campo__controle:disabled,
+.campo__controle:disabled:hover { background-color: var(--superficie-2); border-color: var(--borda); color: var(--texto-fraco); cursor: not-allowed; }
 
 .campo__controle:focus {
   outline: none;
@@ -2215,6 +2217,10 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 .cp-gerais--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cp-fazenda__dica { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 13px; color: var(--texto-suave); }
 .cp-fazenda__dica .icone { width: 15px; height: 15px; flex-shrink: 0; }
+.cp-secao--com-dica { display: flex; align-items: center; gap: 12px; }
+.cp-secao__dica { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; line-height: 1; color: var(--texto-suave); }
+.cp-secao__dica[hidden], .cp-secao__sub[hidden] { display: none; }
+.cp-secao__dica .icone { width: 16px; height: 16px; flex-shrink: 0; }
 
 /* Criar Plano de Safra na tela inteira, em duas etapas */
 .modal.modal--criar-plano { height: calc(100vh - 48px); }
@@ -2241,6 +2247,7 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 /* As duas etapas próximas: linha curta entre elas */
 .cp-etapas__linha { flex: 0 0 72px; height: 1px; background: var(--borda); }
 .cp-secao__sub { margin: -4px 0 14px; font-size: 14px; color: var(--texto-suave); }
+.cp-erro-talhoes { margin: -6px 0 12px; }
 
 /* Tabela de talhões com a área planejada (Criar Plano e Editar talhões; js/tabela-areas.js) */
 .ta { border: 1px solid var(--borda); border-radius: 10px; }
@@ -2260,7 +2267,6 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 .ta__editar:hover, .ta__editar:focus-visible { background: var(--verde-100); }
 .ta__editar .icone { width: 14px; height: 14px; color: var(--texto-suave); }
 .ta__editar--alterada strong { color: var(--verde-700); }
-.ta__antes { display: block; font-size: 12px; color: var(--texto-suave); }
 .ta__edicao { display: inline-flex; align-items: center; gap: 6px; }
 .ta__entrada { width: 96px; height: 34px; padding: 4px 8px; text-align: right; }
 .ta__erro { display: block; margin-top: 4px; font-size: 12px; color: var(--erro); white-space: normal; }
@@ -2276,7 +2282,6 @@ html[data-tema="escuro"] .menu-painel { background: #08121A; border-left-color: 
 /* ===== Editar talhões (Mais ações do plano) ===== */
 
 .et-resumo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin: 12px 0 0; font-size: 14px; }
-.et-resumo__mudanca { color: var(--texto-suave); }
 
 .cp-adicionar { margin: 14px 0 18px; }
 @media (max-width: 760px) {
@@ -3021,6 +3026,18 @@ html[data-tema="escuro"] .cc-segmento__opcao--ativa { color: #0B1720; }
 .val-item__icone { display: grid; place-items: center; }
 .val-item__icone .icone { width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: var(--superficie-2); color: var(--texto-suave); }
 .val-item__titulo { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.val-item__nome { margin: 0 0 3px; font-size: 15px; font-weight: 600; color: var(--texto); }
+.val-item--ignorada .val-item__nome { color: var(--texto-suave); }
+/* Ações em lote (Resumo da validação e cabeçalho do grupo aberto) */
+.val-lote { position: relative; margin-left: auto; cursor: default; }
+.val-lote > .botao { display: inline-flex; align-items: center; gap: 6px; }
+.val-lote > .botao .icone { width: 16px; height: 16px; }
+.val-lote__menu { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; min-width: 280px; padding: 6px 0;
+  border: 1px solid var(--borda); border-radius: 8px; background: var(--superficie); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.val-lote__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 16px; }
+.val-lote__item + .val-lote__item { border-top: 1px solid var(--borda); }
+.val-lote__titulo { font-size: 14px; color: var(--texto); }
+.val-lote__sub { font-size: 13px; color: var(--texto-suave); }
 .val-item__titulo strong { color: var(--texto); font-weight: 600; }
 .val-item__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 200px; }
 .val-item--ignorada .val-item__titulo strong { color: var(--texto-suave); }
@@ -6311,7 +6328,7 @@ window.BarraFiltros = (function () {
  *
  * est = { todos: [{ nome, area }] (cadastro da fazenda), marcados: Set, areas: { nome: ha } (só as diferentes da
  *         cadastrada), editando: nome | null, erro: '' }
- * opcoes (Editar talhões): antes (talhões que já estavam no plano), areasAntes, planejado(nome) (já tem planejamento)
+ * opcoes (Editar talhões): antes (talhões que já estavam no plano), planejado(nome) (já tem planejamento)
  *
  * TabelaAreas.html(est, opcoes) desenha; TabelaAreas.ligar(caixa, est, redesenhar) trata cliques, teclas e caixas.
  */
@@ -6360,9 +6377,6 @@ window.TabelaAreas = (function () {
     const planejado = antes && estava && opcoes.planejado && opcoes.planejado(t.nome);
     const area = areaDe(est, t);
     const alterada = marcado && area !== t.area;
-    // Editar talhões: área diferente da que o plano tinha (a de antes, planejada ou cadastrada)
-    const antesArea = opcoes.areasAntes && estava ? (opcoes.areasAntes[t.nome] ?? t.area) : null;
-    const mudou = antesArea !== null && marcado && area !== antesArea;
     let celula = '<span class="ta__fora">—</span>';
     if (marcado && est.editando === t.nome) {
       celula = `
@@ -6377,8 +6391,7 @@ window.TabelaAreas = (function () {
         <button class="ta__editar ${alterada ? 'ta__editar--alterada' : ''}" type="button" data-ta-editar="${esc(t.nome)}"
           title="Editar a área planejada" aria-label="Área planejada do ${esc(t.nome)}: ${fmt(area)}. Editar">
           <strong>${fmt(area)}</strong>${Icones.lapis || '✎'}
-        </button>
-        ${mudou ? `<span class="ta__antes">antes ${fmt(antesArea)}</span>` : ''}`;
+        </button>`;
     }
     return `
       <tr class="ta__linha ${sai ? 'ta__linha--sai' : ''} ${entra ? 'ta__linha--entra' : ''} ${marcado ? '' : 'ta__linha--fora'}">
@@ -6995,9 +7008,13 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
             </div>
           </div>
 
-          <h3 class="cp-secao cp-secao--linha">Talhões</h3>
-          <p class="cp-secao__sub">Selecione os talhões e ajuste a área planejada quando necessário.</p>
-          <div class="cp-talhoes-area" data-cp-talhoes></div>
+          <div data-cp-secao-talhoes>
+            <h3 class="cp-secao cp-secao--linha cp-secao--com-dica">Talhões
+              <span class="cp-secao__dica" data-cp-dica-fazenda>${Icones.info} Escolha a fazenda para ver os talhões.</span></h3>
+            <p class="cp-secao__sub" data-cp-sub-talhoes hidden>Selecione os talhões e ajuste a área planejada quando necessário.</p>
+            <p class="erro-campo cp-erro-talhoes" id="cp-erro-talhoes" hidden>Marque ao menos um talhão.</p>
+            <div class="cp-talhoes-area" data-cp-talhoes></div>
+          </div>
         </div>
       </form>
 
@@ -7054,11 +7071,11 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   form.elements.empresa.addEventListener('change', () => { preencherFazendas(); desenharTalhoes(); });
   selectFazenda.addEventListener('change', () => { escolherFazenda(selectFazenda.value); desenharTalhoes(); });
 
-  // Tabela de talhões da fazenda escolhida (sem fazenda, só a dica)
+  // Tabela de talhões da fazenda escolhida (sem fazenda, o aviso fica ao lado do título Talhões)
   function desenharTalhoes(foco) {
     caixaTalhoes.innerHTML = fazenda
       ? (tabela.todos.length ? TabelaAreas.html(tabela) : '<p class="cp-fazenda__dica">Esta fazenda não tem talhões cadastrados.</p>')
-      : `<p class="cp-fazenda__dica">${Icones.info} Escolha a fazenda para ver os talhões.</p>`;
+      : ''; // sem fazenda, só o aviso ao lado do título Talhões
     TabelaAreas.depois(caixaTalhoes);
     if (foco) caixaTalhoes.querySelector(foco)?.focus();
     atualizar();
@@ -7105,9 +7122,10 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
     const acao = e.target.closest('[data-acao]')?.dataset.acao;
     if (acao === 'cp-proximo') {
       tentou = true;
-      const { faltando, fazendaErro } = atualizar();
+      const { faltando, fazendaErro, semTalhao } = atualizar();
       if (faltando.length) { form.elements[faltando[0]].focus(); return; }
       if (fazendaErro) { selectFazenda.focus(); return; }
+      if (semTalhao) { caixaTalhoes.querySelector('input[type="checkbox"]')?.focus(); return; }
       if (tabela.editando) return; // a área em edição está com erro
       irParaInicio();
     } else if (acao === 'cp-voltar') {
@@ -7185,7 +7203,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   }
 
   // ----- Validação -----
-  // Informações gerais e a fazenda são obrigatórias; talhões, não (sem talhões, a área fica "Pendente").
+  // Informações gerais, a fazenda e ao menos um talhão marcado são obrigatórios.
   // Um único plano por safra, fazenda e cultura: não deixa criar um plano que já existe
   // (ex.: com a soja 27/27 da Boa Vista, o milho 27/27 da Boa Vista pode).
   function problemas() {
@@ -7197,12 +7215,28 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
       && p.cultura === f.cultura.value)) {
       fazendaErro = `Já existe um plano de ${f.cultura.value} da safra ${f.safra.value} para a Fazenda ${fazenda}.`;
     }
-    return { faltando, fazendaErro };
+    const semTalhao = !!fazenda && !fazendaErro && tabela.marcados.size === 0;
+    return { faltando, fazendaErro, semTalhao };
+  }
+
+  // Um campo de cada vez: todos à vista, mas cada um só pode ser escolhido depois do anterior (sem safra, a cultura e
+  // a empresa ficam desabilitadas; sem cultura, a fazenda; sem fazenda, os talhões mostram só a dica)
+  function mostrarCampos() {
+    const f = form.elements;
+    const comSafra = !!f.safra.value;
+    const comCultura = comSafra && !!f.cultura.value;
+    f.cultura.disabled = !comSafra;
+    if (Util.comEmpresa()) f.empresa.disabled = !comSafra;
+    selectFazenda.disabled = !comCultura || !comEmpresaEscolhida();
+    // Sem fazenda, só o aviso ao lado do título; com a fazenda, o aviso sai e entra a orientação embaixo do título
+    form.querySelector('[data-cp-dica-fazenda]').hidden = !!fazenda;
+    form.querySelector('[data-cp-sub-talhoes]').hidden = !fazenda;
   }
 
   function atualizar() {
-    const { faltando, fazendaErro } = problemas();
-    const bloqueado = faltando.length || fazendaErro;
+    mostrarCampos();
+    const { faltando, fazendaErro, semTalhao } = problemas();
+    const bloqueado = faltando.length || fazendaErro || semTalhao;
     // O botão parece desabilitado, mas continua clicável para explicar o que falta
     botaoProximo.setAttribute('aria-disabled', bloqueado ? 'true' : 'false');
     GERAIS.forEach((nome) => {
@@ -7216,10 +7250,12 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
     erro.textContent = mostrar ? fazendaErro : '';
     erro.hidden = !mostrar;
     selectFazenda.classList.toggle('campo__controle--erro', !!mostrar && fazendaErro !== 'Preenchimento obrigatório');
+    // Nenhum talhão marcado: avisa na hora (como o plano já existente)
+    form.querySelector('#cp-erro-talhoes').hidden = !(semTalhao && tabela.todos.length);
     erroCriar.hidden = !(tentou && bloqueado) || etapa !== 1;
-    erroCriar.textContent = faltando.length || fazendaErro === 'Preenchimento obrigatório'
+    erroCriar.textContent = faltando.length || fazendaErro === 'Preenchimento obrigatório' || semTalhao
       ? 'Preencha os campos obrigatórios.' : 'Confira a fazenda.';
-    return { faltando, fazendaErro };
+    return { faltando, fazendaErro, semTalhao };
   }
 
   // ----- Pedaços de HTML -----
@@ -13261,8 +13297,11 @@ window.Telas.indicadores = (function () {
 /*
  * Tela 04.0 — Validação do Plano de Safra (aba Validação; docs/telas/04.0-operacoes.md)
  * Última aba do plano: as pendências do planejamento, um bloco por grupo de operação (os grupos do Planejamento, na
- * mesma ordem). Cada pendência pode ser corrigida (abre o Planejamento no lugar dela) ou ignorada (com Desfazer).
- * As pendências são calculadas a partir do plano, a cada desenho; nada é guardado além das ignoradas.
+ * mesma ordem). Planejamento incompleto ou não realizado: Planejar (abre o Planejamento no lugar dela) ou Não planejar.
+ * Alteração no planejamento (área do talhão mudada ou talhão planejado excluído no Editar talhões): Aprovar ou Desfazer
+ * (a área do talhão volta; o talhão excluído volta com o planejamento).
+ * Não planejada e aprovada ficam em cinza, com Voltar. "Ações em lote" no Resumo da validação e em cada grupo.
+ * As pendências são calculadas a partir do plano, a cada desenho; nada é guardado além das tratadas (ignoradas).
  * Desenhada dentro da Tela 04 (mesmo cabeçalho do plano); a Tela 04 repassa os cliques para cá.
  */
 window.Telas = window.Telas || {};
@@ -13338,7 +13377,7 @@ window.Telas.validacao = (function () {
     const ops = operacoesEmOrdem(g);
     // Uma linha por pendência: "Calagem: 5 de 10 talhões sem planejamento". A medida conta sempre os talhões com o
     // problema; vale igual para a versão em construção e a publicada
-    const medida = (k, problema) => `${k} de ${plural(total, 'talhão', 'talhões')} ${problema}`;
+    const medida = (k, problema) => `${k} de ${plural(total, 'talhão', 'talhões')} ${problema}.`;
     ops.forEach((op) => {
       const n = talhoes.filter((t) => recebe(g, op, t)).length;
       // 1. Operação sem talhões planejados: "Gessagem: 10 de 10 talhões sem planejamento"
@@ -13355,15 +13394,21 @@ window.Telas.validacao = (function () {
         const k = talhoes.filter((t) => recebe(g, op, t) && falta(t)).length;
         if (k) lista.push({ chave: `${versao}|${chave}|${op.id}`, nome: op.nome, texto: medida(k, problema), corrigir: { op } });
       });
-      // 5. Área do talhão alterada no Editar talhões, com o plantio já feito: as variedades foram
+      // 5. Área do talhão alterada no Editar talhões, com o plantio ou a Operação de campo já feitos: as áreas foram
       // ajustadas na mesma proporção; uma pendência por talhão, até ser ignorada (a revisão foi feita)
-      if (g.tipo === 'Sementes' && op.areaAlterada) {
+      if ((g.tipo === 'Sementes' || g.tipo === 'Operação de campo') && op.areaAlterada) {
         talhoes.filter((t) => op.areaAlterada[t.nome] && recebe(g, op, t)).forEach((t) => {
           const { de, para } = op.areaAlterada[t.nome];
-          lista.push({ chave: `${versao}|area|${op.id}|${t.nome}|${para}`, nome: `${op.nome} · ${t.nome}`,
-            texto: `área alterada de ${TabelaAreas.fmt(de)} para ${TabelaAreas.fmt(para)}. Revise as áreas das variedades.`, corrigir: { op } });
+          lista.push({ chave: `${versao}|area|${op.id}|${t.nome}|${para}`, nome: `${op.nome} · ${t.nome}`, alteracao: t.nome,
+            texto: `Área planejada alterada de ${TabelaAreas.fmt(de)} para ${TabelaAreas.fmt(para)}.`, corrigir: { op } });
         });
       }
+      // 6. Talhão excluído no Editar talhões, com planejamento nesta tarefa: uma pendência por talhão (Aprovar ou
+      // Desfazer, que devolve o talhão com o planejamento)
+      Object.keys(op.excluido || {}).forEach((nome) => {
+        lista.push({ chave: `${versao}|excluido|${op.id}|${nome}`, nome: `${op.nome} · ${nome}`, alteracao: nome, excluido: true,
+          texto: 'Talhão excluído do plano. O planejamento foi apagado.', corrigir: { op } });
+      });
       // 4. Operação sem DAP, com recomendação em algum talhão (o DAP é da operação; no Plantio é sempre 0)
       if (n && semDap(op) && g.tipo !== 'Sementes') {
         lista.push({ chave: `${versao}|sem-dap|${op.id}`, nome: op.nome, texto: medida(n, 'sem DAP'), corrigir: { op } });
@@ -13387,40 +13432,67 @@ window.Telas.validacao = (function () {
   function desenhar(ctx) {
     estadoPadrao(ctx);
     const grupos = gruposValidacao(ctx.plano).map((g) => ({ g, pend: pendenciasDoGrupo(g, ctx) }));
-    const pendentes = grupos.reduce((s, x) => s + x.pend.filter((p) => !p.ignorada).length, 0);
-    const ignoradas = grupos.reduce((s, x) => s + x.pend.filter((p) => p.ignorada).length, 0);
+    const todas = grupos.flatMap((x) => x.pend);
+    const pendentes = todas.filter((p) => !p.ignorada).length;
     // Ocupa a largura toda da área. Embaixo do título, o cartão "Resumo da validação": pendências não tratadas
-    // (só ignoradas, o selo cinza; nenhuma, "Sem pendências"), quantos grupos e, à direita, "Ignorar todas as
-    // pendências" ou, com tudo ignorado, "Desfazer" (todas voltam a pendentes)
+    // (tratadas, os selos cinza "não planejadas" e "aprovadas"; nenhuma, "Sem pendências"), quantos grupos e, à
+    // direita, "Ações em lote" (todos os grupos)
     return `
       <section class="validacao">
         <h2 class="validacao__titulo">Validação do Plano de Safra</h2>
-        <p class="validacao__sub">Revise as pendências identificadas no planejamento. Você pode corrigir ou ignorar e seguir em frente.</p>
+        <p class="validacao__sub">Revise as pendências de planejamento e valide as alterações realizadas antes de concluir o plano de safra.</p>
         <div class="val-resumo">
           <span class="val-resumo__icone" aria-hidden="true">${Icones.prancheta}</span>
           <h3 class="val-resumo__titulo">Resumo da validação</h3>
           ${pendentes ? `<span class="val-selo val-selo--pendente val-selo--grande">${plural(pendentes, 'pendência', 'pendências')}</span>` : ''}
-          ${ignoradas ? `<span class="val-selo val-selo--ignorada val-selo--grande">${plural(ignoradas, 'ignorada', 'ignoradas')}</span>` : ''}
-          ${!pendentes && !ignoradas ? `<span class="val-selo val-selo--ok val-selo--grande">${Icones.certo} Sem pendências</span>` : ''}
+          ${selosTratadas(todas, 'val-selo--grande')}
+          ${!todas.length ? `<span class="val-selo val-selo--ok val-selo--grande">${Icones.certo} Sem pendências</span>` : ''}
           <span class="val-resumo__grupos">${plural(grupos.length, 'grupo', 'grupos')}</span>
-          ${ctx.somenteLeitura ? '' : pendentes ? `
-            <button class="botao botao--secundario val-resumo__acao" type="button" data-acao="val-ignorar-todas">${Icones.proibido} Ignorar todas as pendências</button>`
-            : ignoradas ? `
-            <button class="botao botao--secundario val-resumo__acao" type="button" data-acao="val-desfazer-todas">${Icones.desfazer} Desfazer</button>` : ''}
+          ${ctx.somenteLeitura ? '' : menuLote(todas, 'todas', ctx)}
         </div>
         ${grupos.length ? `<div class="validacao__grupos">${grupos.map((x) => blocoGrupo(x, ctx)).join('')}</div>`
           : '<p class="validacao__vazio">Nenhum grupo de tarefa no plano.</p>'}
       </section>`;
   }
 
-  // Contagem do grupo: "2 pendências"; com ignoradas, "1 pendente" e "1 ignorada"; nada, "Sem pendências"
+  // Selos cinza das tratadas: "1 não planejada" e "1 aprovada"
+  function selosTratadas(pend, classe = '') {
+    const naoPlanejadas = pend.filter((p) => p.ignorada && !p.alteracao).length;
+    const aprovadas = pend.filter((p) => p.ignorada && p.alteracao).length;
+    return (naoPlanejadas ? `<span class="val-selo val-selo--ignorada ${classe}">${plural(naoPlanejadas, 'não planejada', 'não planejadas')}</span>` : '') +
+      (aprovadas ? `<span class="val-selo val-selo--ignorada ${classe}">${plural(aprovadas, 'aprovada', 'aprovadas')}</span>` : '');
+  }
+
+  // Contagem do grupo: "2 pendências"; com tratadas, "1 pendente" e "1 não planejada" / "1 aprovada"; nada, "Sem pendências"
   function contagem(pend) {
     const pendentes = pend.filter((p) => !p.ignorada).length;
-    const ignoradas = pend.length - pendentes;
     if (!pend.length) return `<span class="val-selo val-selo--ok">${Icones.certo} Sem pendências</span>`;
-    if (!ignoradas) return `<span class="val-selo val-selo--pendente"><span class="val-alerta" aria-hidden="true">!</span>${plural(pendentes, 'pendência', 'pendências')}</span>`;
+    if (pendentes === pend.length) return `<span class="val-selo val-selo--pendente"><span class="val-alerta" aria-hidden="true">!</span>${plural(pendentes, 'pendência', 'pendências')}</span>`;
     return `${pendentes ? `<span class="val-selo val-selo--pendente"><span class="val-alerta" aria-hidden="true">!</span>${plural(pendentes, 'pendente', 'pendentes')}</span>` : ''}
-      <span class="val-selo val-selo--ignorada"><span class="val-alerta val-alerta--cinza" aria-hidden="true">!</span>${plural(ignoradas, 'ignorada', 'ignoradas')}</span>`;
+      ${selosTratadas(pend)}`;
+  }
+
+  // "Ações em lote ▾": Não planejar tarefas pendentes · Aprovar alterações (no Resumo, "Aprovar todas as alterações"),
+  // cada uma com a quantidade embaixo; só as opções com o que fazer; sem nenhuma, o botão não aparece
+  function menuLote(pend, onde, ctx) {
+    const naoPlanejar = pend.filter((p) => !p.ignorada && !p.alteracao).length;
+    const aprovar = pend.filter((p) => !p.ignorada && p.alteracao).length;
+    if (!naoPlanejar && !aprovar) return '';
+    const aberto = ctx.estado.lote === onde;
+    const item = (acao, titulo, n) => `
+      <button class="menu-contexto__item val-lote__item" type="button" role="menuitem" data-acao="${acao}" data-onde="${onde}">
+        <span class="val-lote__titulo">${titulo}</span><span class="val-lote__sub">${plural(n, 'tarefa', 'tarefas')}</span>
+      </button>`;
+    return `
+      <span class="val-lote">
+        <button class="botao botao--secundario" type="button" data-acao="val-lote" data-onde="${onde}" aria-haspopup="menu"
+                aria-expanded="${aberto}">Ações em lote ${aberto ? Icones.acima : Icones.abaixo}</button>
+        ${aberto ? `
+          <div class="val-lote__menu" role="menu" aria-label="Ações em lote">
+            ${naoPlanejar ? item('val-lote-nao-planejar', 'Não planejar tarefas pendentes', naoPlanejar) : ''}
+            ${aprovar ? item('val-lote-aprovar', onde === 'todas' ? 'Aprovar todas as alterações' : 'Aprovar alterações', aprovar) : ''}
+          </div>` : ''}
+      </span>`;
   }
 
   function blocoGrupo({ g, pend }, ctx) {
@@ -13440,8 +13512,7 @@ window.Telas.validacao = (function () {
             </span>
           </button>
           <span class="val-grupo__contagem">${contagem(pend)}</span>
-          ${aberto && pendentes && !ctx.somenteLeitura ? `
-            <button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar-grupo" data-grupo="${g.id}">${Icones.proibido} Ignorar todas do grupo</button>` : ''}
+          ${aberto && pendentes && !ctx.somenteLeitura ? menuLote(pend, g.id, ctx) : ''}
           <span class="val-grupo__seta-fim" aria-hidden="true">${Icones.proxima}</span>
         </div>
         ${!aberto ? '' : pend.length ? `<ul class="val-lista">${pend.map((p) => itemPendencia(p, ctx)).join('')}</ul>` : `
@@ -13454,16 +13525,20 @@ window.Telas.validacao = (function () {
     const acoes = ctx.somenteLeitura
       ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-corrigir" ${alvo}>Ver no Planejamento</button>`
       : p.ignorada
-        ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-desfazer" data-chave="${esc(p.chave)}">${Icones.desfazer} Desfazer</button>`
-        : `<button class="botao botao--secundario botao--p" type="button" data-acao="val-corrigir" ${alvo}>Corrigir</button>
-           <button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar" data-chave="${esc(p.chave)}">${Icones.proibido} Ignorar</button>`;
+        ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-voltar" data-chave="${esc(p.chave)}">${Icones.desfazer} Voltar</button>`
+        : p.alteracao
+          ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar" data-chave="${esc(p.chave)}">Aprovar</button>
+             <button class="botao botao--secundario botao--p" type="button" data-acao="${p.excluido ? 'val-desfazer-exclusao' : 'val-desfazer-area'}" data-talhao="${esc(p.alteracao)}">Desfazer</button>`
+          : `<button class="botao botao--secundario botao--p" type="button" data-acao="val-corrigir" ${alvo}>Planejar</button>
+             <button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar" data-chave="${esc(p.chave)}">Não planejar</button>`;
     return `
       <li class="val-item ${p.ignorada ? 'val-item--ignorada' : ''}">
         <span class="val-item__icone" aria-hidden="true">${p.ignorada ? Icones.olhoFechado : '<span class="val-alerta val-alerta--grande">!</span>'}</span>
         <div class="val-item__texto">
-          <p class="val-item__titulo"><strong>${esc(p.nome)}:</strong> ${esc(p.texto)}</p>
+          <p class="val-item__nome">${esc(p.nome)}</p>
+          <p class="val-item__titulo">${esc(p.texto)}</p>
         </div>
-        <span class="val-selo ${p.ignorada ? 'val-selo--ignorada' : 'val-selo--pendente'}">${p.ignorada ? 'Ignorada' : 'Pendente'}</span>
+        ${p.ignorada ? `<span class="val-selo val-selo--ignorada">${p.alteracao ? 'Aprovada' : 'Não planejada'}</span>` : '<span></span>'}
         <div class="val-item__acoes">${acoes}</div>
       </li>`;
   }
@@ -13471,8 +13546,13 @@ window.Telas.validacao = (function () {
   // ----- Cliques (repassados pela Tela 04). Devolve true quando o clique era daqui. -----
   function aoClicar(e, ctx, acoes) {
     const alvo = e.target.closest('[data-acao^="val-"]');
-    if (!alvo) return false;
     estadoPadrao(ctx);
+    // Clique fora do menu "Ações em lote" aberto: fecha (e o clique segue o seu caminho)
+    if (ctx.estado.lote && (!alvo || !alvo.dataset.acao.startsWith('val-lote'))) {
+      ctx.estado.lote = null;
+      if (!alvo) { acoes.redesenhar(); return false; }
+    }
+    if (!alvo) return false;
     const { abertos, ignoradas } = ctx.estado;
     const doGrupo = (id) => gruposValidacao(ctx.plano).find((g) => g.id === id);
     switch (alvo.dataset.acao) {
@@ -13486,25 +13566,36 @@ window.Telas.validacao = (function () {
         ignoradas.add(alvo.dataset.chave);
         acoes.redesenhar(`[data-acao="val-desfazer"][data-chave="${CSS.escape(alvo.dataset.chave)}"]`);
         break;
-      case 'val-desfazer':
+      // Voltar: a não planejada ou aprovada volta a pendente
+      case 'val-voltar':
         ignoradas.delete(alvo.dataset.chave);
         acoes.redesenhar(`[data-acao="val-ignorar"][data-chave="${CSS.escape(alvo.dataset.chave)}"]`);
         break;
-      case 'val-ignorar-grupo': {
-        const g = doGrupo(alvo.dataset.grupo);
-        if (g) pendenciasDoGrupo(g, ctx).forEach((p) => ignoradas.add(p.chave));
-        acoes.redesenhar(`[data-acao="val-abrir"][data-grupo="${alvo.dataset.grupo}"]`);
+      // Desfazer a alteração: a área do talhão volta a ser a de antes do Editar talhões (com o plantio e as tarefas
+      // de Operação de campo dele); as pendências de área do talhão saem
+      case 'val-desfazer-area':
+        acoes.desfazerArea(alvo.dataset.talhao);
+        break;
+      // Desfazer a exclusão: o talhão volta ao plano com a área e o planejamento que tinha
+      case 'val-desfazer-exclusao':
+        acoes.desfazerExclusao(alvo.dataset.talhao);
+        break;
+      case 'val-lote': {
+        const onde = alvo.dataset.onde;
+        ctx.estado.lote = ctx.estado.lote === onde ? null : onde;
+        acoes.redesenhar(`[data-acao="val-lote"][data-onde="${CSS.escape(onde)}"]`);
         break;
       }
-      case 'val-ignorar-todas':
-        gruposValidacao(ctx.plano).forEach((g) => pendenciasDoGrupo(g, ctx).forEach((p) => ignoradas.add(p.chave)));
-        acoes.redesenhar('[data-acao="val-desfazer-todas"]');
+      case 'val-lote-nao-planejar':
+      case 'val-lote-aprovar': {
+        const onde = alvo.dataset.onde;
+        const grupos = onde === 'todas' ? gruposValidacao(ctx.plano) : [doGrupo(onde)].filter(Boolean);
+        const aprovar = alvo.dataset.acao === 'val-lote-aprovar';
+        grupos.forEach((g) => pendenciasDoGrupo(g, ctx).filter((p) => !!p.alteracao === aprovar).forEach((p) => ignoradas.add(p.chave)));
+        ctx.estado.lote = null;
+        acoes.redesenhar(onde === 'todas' ? null : `[data-acao="val-abrir"][data-grupo="${CSS.escape(onde)}"]`);
         break;
-      // Desfazer do Resumo da validação: todas as ignoradas voltam a pendentes
-      case 'val-desfazer-todas':
-        gruposValidacao(ctx.plano).forEach((g) => pendenciasDoGrupo(g, ctx).forEach((p) => ignoradas.delete(p.chave)));
-        acoes.redesenhar('[data-acao="val-ignorar-todas"]');
-        break;
+      }
       case 'val-corrigir':
         acoes.abrirOperacao(alvo.dataset.op, { naoPlanejados: !!alvo.dataset.naoPlanejados });
         break;
@@ -14133,9 +14224,10 @@ window.Telas.planoOperacoes = (function () {
 
   // ----- Editar talhões (Mais ações; só na versão em construção) -----
   // Modal com todos os talhões da fazenda e a área planejada de cada um (TabelaAreas, como no Criar Plano).
-  // Aplicar: os incluídos entram sem planejamento; os removidos levam o planejamento deles (plantio, germinação,
-  // recomendações e doses). Com algum removido já planejado, confirma antes. Área mudada num talhão com plantio: as
-  // variedades se ajustam na mesma proporção e a Validação pede revisão (Plantio). Depois, Desfazer.
+  // Salvar: os incluídos entram sem planejamento; os removidos levam o planejamento deles (plantio, germinação,
+  // recomendações e doses). Com algum removido já planejado, confirma antes ("Excluir n talhões?"). Área mudada num
+  // talhão com plantio ou com Operação de campo: as áreas se ajustam na mesma proporção e a Validação pede revisão.
+  // Depois, Desfazer.
   function talhaoPlanejado(nome) {
     return plano.grupos.some((g) => g.operacoes.some((op) => (op.talhoes && op.talhoes[nome]) || (op.plantio && op.plantio[nome])));
   }
@@ -14145,7 +14237,7 @@ window.Telas.planoOperacoes = (function () {
     const antes = talhoesFazenda.map((t) => t.nome);
     const areasAntes = { ...(plano.areas || {}) };
     const est = { todos, marcados: new Set(antes), areas: { ...areasAntes }, editando: null, erro: '' };
-    const opcoes = { antes, areasAntes, planejado: talhaoPlanejado };
+    const opcoes = { antes, planejado: talhaoPlanejado };
     const modal = Modal.abrir(`
       <form class="formulario" novalidate>
         <div class="modal__corpo">
@@ -14157,7 +14249,7 @@ window.Telas.planoOperacoes = (function () {
         </div>
         <div class="modal__rodape">
           <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
-          <button class="botao botao--primario" type="submit">Aplicar</button>
+          <button class="botao botao--primario" type="submit">Salvar</button>
         </div>
       </form>`, { classe: 'modal--formulario' });
     const form = modal.elemento.querySelector('form');
@@ -14173,13 +14265,7 @@ window.Telas.planoOperacoes = (function () {
       caixa.innerHTML = TabelaAreas.html(est, opcoes);
       TabelaAreas.depois(caixa);
       if (foco) caixa.querySelector(foco)?.focus();
-      const { entram, saem, alteradas } = mudancas();
-      const partes = [entram.length ? `${entram.length} ${entram.length === 1 ? 'incluído' : 'incluídos'}` : '',
-        saem.length ? `${saem.length} ${saem.length === 1 ? 'removido' : 'removidos'}` : '',
-        alteradas.length ? `${alteradas.length} ${alteradas.length === 1 ? 'área alterada' : 'áreas alteradas'}` : ''].filter(Boolean);
-      form.querySelector('[data-et-resumo]').innerHTML = `
-        <span><strong>${est.marcados.size} de ${todos.length} talhões</strong></span>
-        ${partes.length ? `<span class="et-resumo__mudanca">${partes.join(' · ')}</span>` : ''}`;
+      form.querySelector('[data-et-resumo]').innerHTML = `<span><strong>${est.marcados.size} de ${todos.length} talhões</strong></span>`;
     };
     TabelaAreas.ligar(caixa, est, desenhar);
     desenhar();
@@ -14195,9 +14281,9 @@ window.Telas.planoOperacoes = (function () {
       if (!planejados.length) { aplicar(); return; }
       const nomes = planejados.length === 1 ? planejados[0] : `${planejados.slice(0, -1).join(', ')} e ${planejados[planejados.length - 1]}`;
       Modal.confirmar({
-        titulo: `Remover ${saem.length} ${saem.length === 1 ? 'talhão' : 'talhões'}?`,
-        texto: `${esc(nomes)} já ${planejados.length === 1 ? 'tem' : 'têm'} planejamento (plantio, recomendações e doses). Esse planejamento será apagado.`,
-        botoes: [{ rotulo: 'Cancelar' }, { rotulo: saem.length === 1 ? 'Remover talhão' : 'Remover talhões', classe: 'perigo', acao: aplicar }]
+        titulo: `Excluir ${saem.length} ${saem.length === 1 ? 'talhão' : 'talhões'}?`,
+        texto: `${esc(nomes)} já ${planejados.length === 1 ? 'tem' : 'têm'} planejamento de safra. Esse planejamento será apagado.`,
+        botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir', classe: 'perigo', acao: aplicar }]
       });
     });
   }
@@ -14208,11 +14294,26 @@ window.Telas.planoOperacoes = (function () {
     return (areas || {})[nome] ?? (t ? t.area : null);
   }
 
+  // A operação guarda a mudança de área do talhão (areaAlterada: { T03: { de, para } }), que a Validação mostra como
+  // pendência até ser ignorada; voltando à área original, a pendência sai.
+  function marcarAreaAlterada(op, nome, de, para) {
+    op.areaAlterada = op.areaAlterada || {};
+    const original = op.areaAlterada[nome] ? op.areaAlterada[nome].de : de;
+    if (original === para) delete op.areaAlterada[nome];
+    else op.areaAlterada[nome] = { de: original, para };
+  }
+
   // Área do talhão mudou: no Plantio, as variedades com área informada se ajustam na mesma proporção (o % fica; a
-  // última fecha a conta) e a operação guarda a mudança (areaAlterada: { T03: { de, para } }), que a Validação mostra
-  // como pendência até ser ignorada. Talhão sem variedade não tem o que revisar. Devolve se ajustou alguma variedade.
+  // última fecha a conta). Na Operação de campo, a área de cada operação é guardada em % do talhão, então já acompanha
+  // a nova área na mesma proporção. Nos dois, a Validação pede revisão. Talhão sem variedade (ou sem área na operação)
+  // não tem o que revisar. Devolve se ajustou alguma área.
   function ajustarPlantio(nome, de, para) {
     let ajustou = false;
+    plano.grupos.filter((g) => g.tipo === 'Operação de campo').forEach((g) => g.operacoes.forEach((op) => {
+      if (!(op.talhoes && op.talhoes[nome] && op.talhoes[nome].pct)) return;
+      ajustou = true;
+      marcarAreaAlterada(op, nome, de, para);
+    }));
     plano.grupos.filter((g) => g.tipo === 'Sementes').forEach((g) => g.operacoes.forEach((op) => {
       const linhas = Planos.linhasPlantio(op, nome);
       if (!linhas.some((l) => l.variedade)) return;
@@ -14226,10 +14327,7 @@ window.Telas.planoOperacoes = (function () {
         });
         ajustou = true;
       }
-      op.areaAlterada = op.areaAlterada || {};
-      const original = op.areaAlterada[nome] ? op.areaAlterada[nome].de : de;
-      if (original === para) delete op.areaAlterada[nome];
-      else op.areaAlterada[nome] = { de: original, para };
+      marcarAreaAlterada(op, nome, de, para);
     }));
     return ajustou;
   }
@@ -14242,13 +14340,24 @@ window.Telas.planoOperacoes = (function () {
     // Só as áreas dos talhões que ficam
     const novasAreas = Object.fromEntries(Object.entries(areas || {}).filter(([n]) => novos.includes(n)));
     plano.areas = Object.keys(novasAreas).length ? novasAreas : null;
+    // Talhão excluído com planejamento: cada tarefa guarda o que ele tinha (op.excluido: { T01: { ajuste, plantio,
+    // germinacao, area } }), que a Validação mostra como pendência (Aprovar ou Desfazer, que devolve o talhão)
     plano.grupos.forEach((g) => g.operacoes.forEach((op) => saem.forEach((n) => {
+      const ajuste = op.talhoes && op.talhoes[n];
+      const plantio = op.plantio && op.plantio[n];
+      if (ajuste || plantio) {
+        op.excluido = op.excluido || {};
+        op.excluido[n] = { ajuste: ajuste ? structuredClone(ajuste) : null, plantio: plantio ? structuredClone(plantio) : null,
+          germinacao: op.germinacoes ? op.germinacoes[n] ?? null : null, area: (areasAntes || {})[n] ?? null };
+      }
       if (op.talhoes) delete op.talhoes[n];
       if (op.plantio) delete op.plantio[n];
       if (op.germinacoes) delete op.germinacoes[n];
       if (op.areaAlterada) delete op.areaAlterada[n];
     })));
-    const variedades = alteradas.map((n) => ajustarPlantio(n, areaNoPlano(areasAntes, n), areaNoPlano(plano.areas, n))).some(Boolean);
+    // Talhão que volta pelo Editar talhões entra sem planejamento: a exclusão anterior deixa de ser pendência
+    plano.grupos.forEach((g) => g.operacoes.forEach((op) => entram.forEach((n) => { if (op.excluido) delete op.excluido[n]; })));
+    const ajustadas = alteradas.map((n) => ajustarPlantio(n, areaNoPlano(areasAntes, n), areaNoPlano(plano.areas, n))).some(Boolean);
     const atualizar = () => {
       talhoesFazenda = Util.talhoesPlano(plano);
       limparSelecao();
@@ -14260,7 +14369,7 @@ window.Telas.planoOperacoes = (function () {
     const partes = [entram.length ? `${entram.length} ${entram.length === 1 ? 'incluído' : 'incluídos'}` : '',
       saem.length ? `${saem.length} ${saem.length === 1 ? 'removido' : 'removidos'}` : '',
       alteradas.length ? `${alteradas.length} ${alteradas.length === 1 ? 'área alterada' : 'áreas alteradas'}` : ''].filter(Boolean).join(', ');
-    Aviso.mostrar(`Talhões atualizados: ${partes}${variedades ? '. Áreas das variedades ajustadas à nova área do talhão' : ''}`, { acao: 'Desfazer', aoAgir: () => {
+    Aviso.mostrar(`Talhões atualizados: ${partes}${ajustadas ? '. Áreas do plantio e das operações de campo ajustadas à nova área do talhão' : ''}`, { acao: 'Desfazer', aoAgir: () => {
       plano.grupos = voltar.grupos; plano.talhoes = voltar.talhoes; plano.areas = voltar.areas;
       if (raiz.isConnected) atualizar(); else { Versoes.salvar(plano); }
     } });
@@ -14308,9 +14417,50 @@ window.Telas.planoOperacoes = (function () {
   const acoesEstrutura = {
     redesenhar: (foco) => (foco ? desenharMantendoFoco(foco) : desenharTudo()),
     alterou: () => alterou(),
-    // Corrigir: abre o Planejamento na operação (talhões que faltam: com o filtro Não planejados)
-    abrirOperacao: (id, { naoPlanejados } = {}) => abrirNoPlanejamento(id, naoPlanejados)
+    // Planejar: abre o Planejamento na operação (talhões que faltam: com o filtro Não planejados)
+    abrirOperacao: (id, { naoPlanejados } = {}) => abrirNoPlanejamento(id, naoPlanejados),
+    desfazerArea: (nome) => desfazerAreaTalhao(nome),
+    desfazerExclusao: (nome) => desfazerExclusaoTalhao(nome)
   };
+
+  // Desfazer (Validação › talhão excluído): o talhão volta ao plano com a área planejada e todo o planejamento que
+  // tinha em cada tarefa; as pendências de exclusão dele saem
+  function desfazerExclusaoTalhao(nome) {
+    let area = null;
+    plano.grupos.forEach((g) => g.operacoes.forEach((op) => {
+      const guardado = op.excluido && op.excluido[nome];
+      if (!guardado) return;
+      if (guardado.ajuste) { op.talhoes = op.talhoes || {}; op.talhoes[nome] = guardado.ajuste; }
+      if (guardado.plantio) { op.plantio = op.plantio || {}; op.plantio[nome] = guardado.plantio; }
+      if (guardado.germinacao !== null && guardado.germinacao !== undefined) { op.germinacoes = op.germinacoes || {}; op.germinacoes[nome] = guardado.germinacao; }
+      if (guardado.area !== null) area = guardado.area;
+      delete op.excluido[nome];
+    }));
+    const todos = (DADOS.talhoes[plano.fazenda] || []).map((t) => t.nome);
+    const atuais = plano.talhoes || todos;
+    if (!atuais.includes(nome)) plano.talhoes = todos.filter((n) => n === nome || atuais.includes(n));
+    if (area !== null) plano.areas = { ...(plano.areas || {}), [nome]: area };
+    talhoesFazenda = Util.talhoesPlano(plano);
+    alterou(); desenharTudo();
+    Aviso.mostrar(`${esc(nome)} voltou ao plano com o planejamento`);
+  }
+
+  // Desfazer (Validação › alteração no planejamento): a área planejada do talhão volta a ser a de antes do Editar
+  // talhões; o plantio e as tarefas de Operação de campo dele voltam na mesma proporção e as pendências de área saem
+  function desfazerAreaTalhao(nome) {
+    let de = null;
+    plano.grupos.forEach((g) => g.operacoes.forEach((op) => { if (op.areaAlterada && op.areaAlterada[nome]) de = op.areaAlterada[nome].de; }));
+    if (de === null) return;
+    const atual = areaNoPlano(plano.areas, nome);
+    const cadastro = (DADOS.talhoes[plano.fazenda] || []).find((t) => t.nome === nome);
+    const areas = { ...(plano.areas || {}) };
+    if (cadastro && de === cadastro.area) delete areas[nome]; else areas[nome] = de;
+    plano.areas = Object.keys(areas).length ? areas : null;
+    ajustarPlantio(nome, atual, de);
+    talhoesFazenda = Util.talhoesPlano(plano);
+    alterou(); desenharTudo();
+    Aviso.mostrar(`Área planejada do ${esc(nome)} voltou para ${TabelaAreas.fmt(de)}`);
+  }
 
   function etapaEmConstrucao() {
     const nome = ETAPAS.find((e) => e.id === etapa).nome;

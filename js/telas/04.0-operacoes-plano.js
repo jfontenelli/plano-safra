@@ -1,8 +1,11 @@
 /*
  * Tela 04.0 — Validação do Plano de Safra (aba Validação; docs/telas/04.0-operacoes.md)
  * Última aba do plano: as pendências do planejamento, um bloco por grupo de operação (os grupos do Planejamento, na
- * mesma ordem). Cada pendência pode ser corrigida (abre o Planejamento no lugar dela) ou ignorada (com Desfazer).
- * As pendências são calculadas a partir do plano, a cada desenho; nada é guardado além das ignoradas.
+ * mesma ordem). Planejamento incompleto ou não realizado: Planejar (abre o Planejamento no lugar dela) ou Não planejar.
+ * Alteração no planejamento (área do talhão mudada ou talhão planejado excluído no Editar talhões): Aprovar ou Desfazer
+ * (a área do talhão volta; o talhão excluído volta com o planejamento).
+ * Não planejada e aprovada ficam em cinza, com Voltar. "Ações em lote" no Resumo da validação e em cada grupo.
+ * As pendências são calculadas a partir do plano, a cada desenho; nada é guardado além das tratadas (ignoradas).
  * Desenhada dentro da Tela 04 (mesmo cabeçalho do plano); a Tela 04 repassa os cliques para cá.
  */
 window.Telas = window.Telas || {};
@@ -78,7 +81,7 @@ window.Telas.validacao = (function () {
     const ops = operacoesEmOrdem(g);
     // Uma linha por pendência: "Calagem: 5 de 10 talhões sem planejamento". A medida conta sempre os talhões com o
     // problema; vale igual para a versão em construção e a publicada
-    const medida = (k, problema) => `${k} de ${plural(total, 'talhão', 'talhões')} ${problema}`;
+    const medida = (k, problema) => `${k} de ${plural(total, 'talhão', 'talhões')} ${problema}.`;
     ops.forEach((op) => {
       const n = talhoes.filter((t) => recebe(g, op, t)).length;
       // 1. Operação sem talhões planejados: "Gessagem: 10 de 10 talhões sem planejamento"
@@ -95,15 +98,21 @@ window.Telas.validacao = (function () {
         const k = talhoes.filter((t) => recebe(g, op, t) && falta(t)).length;
         if (k) lista.push({ chave: `${versao}|${chave}|${op.id}`, nome: op.nome, texto: medida(k, problema), corrigir: { op } });
       });
-      // 5. Área do talhão alterada no Editar talhões, com o plantio já feito: as variedades foram
+      // 5. Área do talhão alterada no Editar talhões, com o plantio ou a Operação de campo já feitos: as áreas foram
       // ajustadas na mesma proporção; uma pendência por talhão, até ser ignorada (a revisão foi feita)
-      if (g.tipo === 'Sementes' && op.areaAlterada) {
+      if ((g.tipo === 'Sementes' || g.tipo === 'Operação de campo') && op.areaAlterada) {
         talhoes.filter((t) => op.areaAlterada[t.nome] && recebe(g, op, t)).forEach((t) => {
           const { de, para } = op.areaAlterada[t.nome];
-          lista.push({ chave: `${versao}|area|${op.id}|${t.nome}|${para}`, nome: `${op.nome} · ${t.nome}`,
-            texto: `área alterada de ${TabelaAreas.fmt(de)} para ${TabelaAreas.fmt(para)}. Revise as áreas das variedades.`, corrigir: { op } });
+          lista.push({ chave: `${versao}|area|${op.id}|${t.nome}|${para}`, nome: `${op.nome} · ${t.nome}`, alteracao: t.nome,
+            texto: `Área planejada alterada de ${TabelaAreas.fmt(de)} para ${TabelaAreas.fmt(para)}.`, corrigir: { op } });
         });
       }
+      // 6. Talhão excluído no Editar talhões, com planejamento nesta tarefa: uma pendência por talhão (Aprovar ou
+      // Desfazer, que devolve o talhão com o planejamento)
+      Object.keys(op.excluido || {}).forEach((nome) => {
+        lista.push({ chave: `${versao}|excluido|${op.id}|${nome}`, nome: `${op.nome} · ${nome}`, alteracao: nome, excluido: true,
+          texto: 'Talhão excluído do plano. O planejamento foi apagado.', corrigir: { op } });
+      });
       // 4. Operação sem DAP, com recomendação em algum talhão (o DAP é da operação; no Plantio é sempre 0)
       if (n && semDap(op) && g.tipo !== 'Sementes') {
         lista.push({ chave: `${versao}|sem-dap|${op.id}`, nome: op.nome, texto: medida(n, 'sem DAP'), corrigir: { op } });
@@ -127,40 +136,67 @@ window.Telas.validacao = (function () {
   function desenhar(ctx) {
     estadoPadrao(ctx);
     const grupos = gruposValidacao(ctx.plano).map((g) => ({ g, pend: pendenciasDoGrupo(g, ctx) }));
-    const pendentes = grupos.reduce((s, x) => s + x.pend.filter((p) => !p.ignorada).length, 0);
-    const ignoradas = grupos.reduce((s, x) => s + x.pend.filter((p) => p.ignorada).length, 0);
+    const todas = grupos.flatMap((x) => x.pend);
+    const pendentes = todas.filter((p) => !p.ignorada).length;
     // Ocupa a largura toda da área. Embaixo do título, o cartão "Resumo da validação": pendências não tratadas
-    // (só ignoradas, o selo cinza; nenhuma, "Sem pendências"), quantos grupos e, à direita, "Ignorar todas as
-    // pendências" ou, com tudo ignorado, "Desfazer" (todas voltam a pendentes)
+    // (tratadas, os selos cinza "não planejadas" e "aprovadas"; nenhuma, "Sem pendências"), quantos grupos e, à
+    // direita, "Ações em lote" (todos os grupos)
     return `
       <section class="validacao">
         <h2 class="validacao__titulo">Validação do Plano de Safra</h2>
-        <p class="validacao__sub">Revise as pendências identificadas no planejamento. Você pode corrigir ou ignorar e seguir em frente.</p>
+        <p class="validacao__sub">Revise as pendências de planejamento e valide as alterações realizadas antes de concluir o plano de safra.</p>
         <div class="val-resumo">
           <span class="val-resumo__icone" aria-hidden="true">${Icones.prancheta}</span>
           <h3 class="val-resumo__titulo">Resumo da validação</h3>
           ${pendentes ? `<span class="val-selo val-selo--pendente val-selo--grande">${plural(pendentes, 'pendência', 'pendências')}</span>` : ''}
-          ${ignoradas ? `<span class="val-selo val-selo--ignorada val-selo--grande">${plural(ignoradas, 'ignorada', 'ignoradas')}</span>` : ''}
-          ${!pendentes && !ignoradas ? `<span class="val-selo val-selo--ok val-selo--grande">${Icones.certo} Sem pendências</span>` : ''}
+          ${selosTratadas(todas, 'val-selo--grande')}
+          ${!todas.length ? `<span class="val-selo val-selo--ok val-selo--grande">${Icones.certo} Sem pendências</span>` : ''}
           <span class="val-resumo__grupos">${plural(grupos.length, 'grupo', 'grupos')}</span>
-          ${ctx.somenteLeitura ? '' : pendentes ? `
-            <button class="botao botao--secundario val-resumo__acao" type="button" data-acao="val-ignorar-todas">${Icones.proibido} Ignorar todas as pendências</button>`
-            : ignoradas ? `
-            <button class="botao botao--secundario val-resumo__acao" type="button" data-acao="val-desfazer-todas">${Icones.desfazer} Desfazer</button>` : ''}
+          ${ctx.somenteLeitura ? '' : menuLote(todas, 'todas', ctx)}
         </div>
         ${grupos.length ? `<div class="validacao__grupos">${grupos.map((x) => blocoGrupo(x, ctx)).join('')}</div>`
           : '<p class="validacao__vazio">Nenhum grupo de tarefa no plano.</p>'}
       </section>`;
   }
 
-  // Contagem do grupo: "2 pendências"; com ignoradas, "1 pendente" e "1 ignorada"; nada, "Sem pendências"
+  // Selos cinza das tratadas: "1 não planejada" e "1 aprovada"
+  function selosTratadas(pend, classe = '') {
+    const naoPlanejadas = pend.filter((p) => p.ignorada && !p.alteracao).length;
+    const aprovadas = pend.filter((p) => p.ignorada && p.alteracao).length;
+    return (naoPlanejadas ? `<span class="val-selo val-selo--ignorada ${classe}">${plural(naoPlanejadas, 'não planejada', 'não planejadas')}</span>` : '') +
+      (aprovadas ? `<span class="val-selo val-selo--ignorada ${classe}">${plural(aprovadas, 'aprovada', 'aprovadas')}</span>` : '');
+  }
+
+  // Contagem do grupo: "2 pendências"; com tratadas, "1 pendente" e "1 não planejada" / "1 aprovada"; nada, "Sem pendências"
   function contagem(pend) {
     const pendentes = pend.filter((p) => !p.ignorada).length;
-    const ignoradas = pend.length - pendentes;
     if (!pend.length) return `<span class="val-selo val-selo--ok">${Icones.certo} Sem pendências</span>`;
-    if (!ignoradas) return `<span class="val-selo val-selo--pendente"><span class="val-alerta" aria-hidden="true">!</span>${plural(pendentes, 'pendência', 'pendências')}</span>`;
+    if (pendentes === pend.length) return `<span class="val-selo val-selo--pendente"><span class="val-alerta" aria-hidden="true">!</span>${plural(pendentes, 'pendência', 'pendências')}</span>`;
     return `${pendentes ? `<span class="val-selo val-selo--pendente"><span class="val-alerta" aria-hidden="true">!</span>${plural(pendentes, 'pendente', 'pendentes')}</span>` : ''}
-      <span class="val-selo val-selo--ignorada"><span class="val-alerta val-alerta--cinza" aria-hidden="true">!</span>${plural(ignoradas, 'ignorada', 'ignoradas')}</span>`;
+      ${selosTratadas(pend)}`;
+  }
+
+  // "Ações em lote ▾": Não planejar tarefas pendentes · Aprovar alterações (no Resumo, "Aprovar todas as alterações"),
+  // cada uma com a quantidade embaixo; só as opções com o que fazer; sem nenhuma, o botão não aparece
+  function menuLote(pend, onde, ctx) {
+    const naoPlanejar = pend.filter((p) => !p.ignorada && !p.alteracao).length;
+    const aprovar = pend.filter((p) => !p.ignorada && p.alteracao).length;
+    if (!naoPlanejar && !aprovar) return '';
+    const aberto = ctx.estado.lote === onde;
+    const item = (acao, titulo, n) => `
+      <button class="menu-contexto__item val-lote__item" type="button" role="menuitem" data-acao="${acao}" data-onde="${onde}">
+        <span class="val-lote__titulo">${titulo}</span><span class="val-lote__sub">${plural(n, 'tarefa', 'tarefas')}</span>
+      </button>`;
+    return `
+      <span class="val-lote">
+        <button class="botao botao--secundario" type="button" data-acao="val-lote" data-onde="${onde}" aria-haspopup="menu"
+                aria-expanded="${aberto}">Ações em lote ${aberto ? Icones.acima : Icones.abaixo}</button>
+        ${aberto ? `
+          <div class="val-lote__menu" role="menu" aria-label="Ações em lote">
+            ${naoPlanejar ? item('val-lote-nao-planejar', 'Não planejar tarefas pendentes', naoPlanejar) : ''}
+            ${aprovar ? item('val-lote-aprovar', onde === 'todas' ? 'Aprovar todas as alterações' : 'Aprovar alterações', aprovar) : ''}
+          </div>` : ''}
+      </span>`;
   }
 
   function blocoGrupo({ g, pend }, ctx) {
@@ -180,8 +216,7 @@ window.Telas.validacao = (function () {
             </span>
           </button>
           <span class="val-grupo__contagem">${contagem(pend)}</span>
-          ${aberto && pendentes && !ctx.somenteLeitura ? `
-            <button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar-grupo" data-grupo="${g.id}">${Icones.proibido} Ignorar todas do grupo</button>` : ''}
+          ${aberto && pendentes && !ctx.somenteLeitura ? menuLote(pend, g.id, ctx) : ''}
           <span class="val-grupo__seta-fim" aria-hidden="true">${Icones.proxima}</span>
         </div>
         ${!aberto ? '' : pend.length ? `<ul class="val-lista">${pend.map((p) => itemPendencia(p, ctx)).join('')}</ul>` : `
@@ -194,16 +229,20 @@ window.Telas.validacao = (function () {
     const acoes = ctx.somenteLeitura
       ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-corrigir" ${alvo}>Ver no Planejamento</button>`
       : p.ignorada
-        ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-desfazer" data-chave="${esc(p.chave)}">${Icones.desfazer} Desfazer</button>`
-        : `<button class="botao botao--secundario botao--p" type="button" data-acao="val-corrigir" ${alvo}>Corrigir</button>
-           <button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar" data-chave="${esc(p.chave)}">${Icones.proibido} Ignorar</button>`;
+        ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-voltar" data-chave="${esc(p.chave)}">${Icones.desfazer} Voltar</button>`
+        : p.alteracao
+          ? `<button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar" data-chave="${esc(p.chave)}">Aprovar</button>
+             <button class="botao botao--secundario botao--p" type="button" data-acao="${p.excluido ? 'val-desfazer-exclusao' : 'val-desfazer-area'}" data-talhao="${esc(p.alteracao)}">Desfazer</button>`
+          : `<button class="botao botao--secundario botao--p" type="button" data-acao="val-corrigir" ${alvo}>Planejar</button>
+             <button class="botao botao--secundario botao--p" type="button" data-acao="val-ignorar" data-chave="${esc(p.chave)}">Não planejar</button>`;
     return `
       <li class="val-item ${p.ignorada ? 'val-item--ignorada' : ''}">
         <span class="val-item__icone" aria-hidden="true">${p.ignorada ? Icones.olhoFechado : '<span class="val-alerta val-alerta--grande">!</span>'}</span>
         <div class="val-item__texto">
-          <p class="val-item__titulo"><strong>${esc(p.nome)}:</strong> ${esc(p.texto)}</p>
+          <p class="val-item__nome">${esc(p.nome)}</p>
+          <p class="val-item__titulo">${esc(p.texto)}</p>
         </div>
-        <span class="val-selo ${p.ignorada ? 'val-selo--ignorada' : 'val-selo--pendente'}">${p.ignorada ? 'Ignorada' : 'Pendente'}</span>
+        ${p.ignorada ? `<span class="val-selo val-selo--ignorada">${p.alteracao ? 'Aprovada' : 'Não planejada'}</span>` : '<span></span>'}
         <div class="val-item__acoes">${acoes}</div>
       </li>`;
   }
@@ -211,8 +250,13 @@ window.Telas.validacao = (function () {
   // ----- Cliques (repassados pela Tela 04). Devolve true quando o clique era daqui. -----
   function aoClicar(e, ctx, acoes) {
     const alvo = e.target.closest('[data-acao^="val-"]');
-    if (!alvo) return false;
     estadoPadrao(ctx);
+    // Clique fora do menu "Ações em lote" aberto: fecha (e o clique segue o seu caminho)
+    if (ctx.estado.lote && (!alvo || !alvo.dataset.acao.startsWith('val-lote'))) {
+      ctx.estado.lote = null;
+      if (!alvo) { acoes.redesenhar(); return false; }
+    }
+    if (!alvo) return false;
     const { abertos, ignoradas } = ctx.estado;
     const doGrupo = (id) => gruposValidacao(ctx.plano).find((g) => g.id === id);
     switch (alvo.dataset.acao) {
@@ -226,25 +270,36 @@ window.Telas.validacao = (function () {
         ignoradas.add(alvo.dataset.chave);
         acoes.redesenhar(`[data-acao="val-desfazer"][data-chave="${CSS.escape(alvo.dataset.chave)}"]`);
         break;
-      case 'val-desfazer':
+      // Voltar: a não planejada ou aprovada volta a pendente
+      case 'val-voltar':
         ignoradas.delete(alvo.dataset.chave);
         acoes.redesenhar(`[data-acao="val-ignorar"][data-chave="${CSS.escape(alvo.dataset.chave)}"]`);
         break;
-      case 'val-ignorar-grupo': {
-        const g = doGrupo(alvo.dataset.grupo);
-        if (g) pendenciasDoGrupo(g, ctx).forEach((p) => ignoradas.add(p.chave));
-        acoes.redesenhar(`[data-acao="val-abrir"][data-grupo="${alvo.dataset.grupo}"]`);
+      // Desfazer a alteração: a área do talhão volta a ser a de antes do Editar talhões (com o plantio e as tarefas
+      // de Operação de campo dele); as pendências de área do talhão saem
+      case 'val-desfazer-area':
+        acoes.desfazerArea(alvo.dataset.talhao);
+        break;
+      // Desfazer a exclusão: o talhão volta ao plano com a área e o planejamento que tinha
+      case 'val-desfazer-exclusao':
+        acoes.desfazerExclusao(alvo.dataset.talhao);
+        break;
+      case 'val-lote': {
+        const onde = alvo.dataset.onde;
+        ctx.estado.lote = ctx.estado.lote === onde ? null : onde;
+        acoes.redesenhar(`[data-acao="val-lote"][data-onde="${CSS.escape(onde)}"]`);
         break;
       }
-      case 'val-ignorar-todas':
-        gruposValidacao(ctx.plano).forEach((g) => pendenciasDoGrupo(g, ctx).forEach((p) => ignoradas.add(p.chave)));
-        acoes.redesenhar('[data-acao="val-desfazer-todas"]');
+      case 'val-lote-nao-planejar':
+      case 'val-lote-aprovar': {
+        const onde = alvo.dataset.onde;
+        const grupos = onde === 'todas' ? gruposValidacao(ctx.plano) : [doGrupo(onde)].filter(Boolean);
+        const aprovar = alvo.dataset.acao === 'val-lote-aprovar';
+        grupos.forEach((g) => pendenciasDoGrupo(g, ctx).filter((p) => !!p.alteracao === aprovar).forEach((p) => ignoradas.add(p.chave)));
+        ctx.estado.lote = null;
+        acoes.redesenhar(onde === 'todas' ? null : `[data-acao="val-abrir"][data-grupo="${CSS.escape(onde)}"]`);
         break;
-      // Desfazer do Resumo da validação: todas as ignoradas voltam a pendentes
-      case 'val-desfazer-todas':
-        gruposValidacao(ctx.plano).forEach((g) => pendenciasDoGrupo(g, ctx).forEach((p) => ignoradas.delete(p.chave)));
-        acoes.redesenhar('[data-acao="val-ignorar-todas"]');
-        break;
+      }
       case 'val-corrigir':
         acoes.abrirOperacao(alvo.dataset.op, { naoPlanejados: !!alvo.dataset.naoPlanejados });
         break;

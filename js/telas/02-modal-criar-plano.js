@@ -70,9 +70,13 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
             </div>
           </div>
 
-          <h3 class="cp-secao cp-secao--linha">Talhões</h3>
-          <p class="cp-secao__sub">Selecione os talhões e ajuste a área planejada quando necessário.</p>
-          <div class="cp-talhoes-area" data-cp-talhoes></div>
+          <div data-cp-secao-talhoes>
+            <h3 class="cp-secao cp-secao--linha cp-secao--com-dica">Talhões
+              <span class="cp-secao__dica" data-cp-dica-fazenda>${Icones.info} Escolha a fazenda para ver os talhões.</span></h3>
+            <p class="cp-secao__sub" data-cp-sub-talhoes hidden>Selecione os talhões e ajuste a área planejada quando necessário.</p>
+            <p class="erro-campo cp-erro-talhoes" id="cp-erro-talhoes" hidden>Marque ao menos um talhão.</p>
+            <div class="cp-talhoes-area" data-cp-talhoes></div>
+          </div>
         </div>
       </form>
 
@@ -129,11 +133,11 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   form.elements.empresa.addEventListener('change', () => { preencherFazendas(); desenharTalhoes(); });
   selectFazenda.addEventListener('change', () => { escolherFazenda(selectFazenda.value); desenharTalhoes(); });
 
-  // Tabela de talhões da fazenda escolhida (sem fazenda, só a dica)
+  // Tabela de talhões da fazenda escolhida (sem fazenda, o aviso fica ao lado do título Talhões)
   function desenharTalhoes(foco) {
     caixaTalhoes.innerHTML = fazenda
       ? (tabela.todos.length ? TabelaAreas.html(tabela) : '<p class="cp-fazenda__dica">Esta fazenda não tem talhões cadastrados.</p>')
-      : `<p class="cp-fazenda__dica">${Icones.info} Escolha a fazenda para ver os talhões.</p>`;
+      : ''; // sem fazenda, só o aviso ao lado do título Talhões
     TabelaAreas.depois(caixaTalhoes);
     if (foco) caixaTalhoes.querySelector(foco)?.focus();
     atualizar();
@@ -180,9 +184,10 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
     const acao = e.target.closest('[data-acao]')?.dataset.acao;
     if (acao === 'cp-proximo') {
       tentou = true;
-      const { faltando, fazendaErro } = atualizar();
+      const { faltando, fazendaErro, semTalhao } = atualizar();
       if (faltando.length) { form.elements[faltando[0]].focus(); return; }
       if (fazendaErro) { selectFazenda.focus(); return; }
+      if (semTalhao) { caixaTalhoes.querySelector('input[type="checkbox"]')?.focus(); return; }
       if (tabela.editando) return; // a área em edição está com erro
       irParaInicio();
     } else if (acao === 'cp-voltar') {
@@ -260,7 +265,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   }
 
   // ----- Validação -----
-  // Informações gerais e a fazenda são obrigatórias; talhões, não (sem talhões, a área fica "Pendente").
+  // Informações gerais, a fazenda e ao menos um talhão marcado são obrigatórios.
   // Um único plano por safra, fazenda e cultura: não deixa criar um plano que já existe
   // (ex.: com a soja 27/27 da Boa Vista, o milho 27/27 da Boa Vista pode).
   function problemas() {
@@ -272,12 +277,28 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
       && p.cultura === f.cultura.value)) {
       fazendaErro = `Já existe um plano de ${f.cultura.value} da safra ${f.safra.value} para a Fazenda ${fazenda}.`;
     }
-    return { faltando, fazendaErro };
+    const semTalhao = !!fazenda && !fazendaErro && tabela.marcados.size === 0;
+    return { faltando, fazendaErro, semTalhao };
+  }
+
+  // Um campo de cada vez: todos à vista, mas cada um só pode ser escolhido depois do anterior (sem safra, a cultura e
+  // a empresa ficam desabilitadas; sem cultura, a fazenda; sem fazenda, os talhões mostram só a dica)
+  function mostrarCampos() {
+    const f = form.elements;
+    const comSafra = !!f.safra.value;
+    const comCultura = comSafra && !!f.cultura.value;
+    f.cultura.disabled = !comSafra;
+    if (Util.comEmpresa()) f.empresa.disabled = !comSafra;
+    selectFazenda.disabled = !comCultura || !comEmpresaEscolhida();
+    // Sem fazenda, só o aviso ao lado do título; com a fazenda, o aviso sai e entra a orientação embaixo do título
+    form.querySelector('[data-cp-dica-fazenda]').hidden = !!fazenda;
+    form.querySelector('[data-cp-sub-talhoes]').hidden = !fazenda;
   }
 
   function atualizar() {
-    const { faltando, fazendaErro } = problemas();
-    const bloqueado = faltando.length || fazendaErro;
+    mostrarCampos();
+    const { faltando, fazendaErro, semTalhao } = problemas();
+    const bloqueado = faltando.length || fazendaErro || semTalhao;
     // O botão parece desabilitado, mas continua clicável para explicar o que falta
     botaoProximo.setAttribute('aria-disabled', bloqueado ? 'true' : 'false');
     GERAIS.forEach((nome) => {
@@ -291,10 +312,12 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
     erro.textContent = mostrar ? fazendaErro : '';
     erro.hidden = !mostrar;
     selectFazenda.classList.toggle('campo__controle--erro', !!mostrar && fazendaErro !== 'Preenchimento obrigatório');
+    // Nenhum talhão marcado: avisa na hora (como o plano já existente)
+    form.querySelector('#cp-erro-talhoes').hidden = !(semTalhao && tabela.todos.length);
     erroCriar.hidden = !(tentou && bloqueado) || etapa !== 1;
-    erroCriar.textContent = faltando.length || fazendaErro === 'Preenchimento obrigatório'
+    erroCriar.textContent = faltando.length || fazendaErro === 'Preenchimento obrigatório' || semTalhao
       ? 'Preencha os campos obrigatórios.' : 'Confira a fazenda.';
-    return { faltando, fazendaErro };
+    return { faltando, fazendaErro, semTalhao };
   }
 
   // ----- Pedaços de HTML -----

@@ -16,7 +16,9 @@ Criar um plano: informações gerais, a fazenda com os talhões e a **área plan
     - Aberto pelo link do aviso sem plano da lista (Tela 03): a lista de Safra traz só as safras do Ano Agrícola do filtro, e Safra e Fazenda já vêm com o que os filtros dizem.
     - Cultura: Soja e Milho (nenhuma vem escolhida).
     - **Fazenda: uma por vez** (um plano por criação). Com o nível Empresa, só as da empresa escolhida.
-  - **Talhões** ("Selecione os talhões e ajuste a área planejada quando necessário."): tabela com **Talhão** (caixa de marcar; a do título marca ou desmarca todos) · **Área cadastrada** · **Área planejada** (com o lápis). Sem fazenda: "Escolha a fazenda para ver os talhões."
+    - **Um campo de cada vez** (07/12/2026): todos à vista, mas cada um só pode ser escolhido depois do anterior: sem Safra, Cultura (e Empresa) ficam desabilitadas (acinzentadas); sem Cultura, a Fazenda.
+  - **Talhões**: sem fazenda, só o título com o aviso ao lado, "ⓘ Escolha a fazenda para ver os talhões."; com a fazenda, o aviso sai e entram, embaixo do título, "Selecione os talhões e ajuste a área planejada quando necessário." e a tabela com **Talhão** (caixa de marcar; a do título marca ou desmarca todos) · **Área cadastrada** · **Área planejada** (com o lápis).
+  - **Nenhum talhão marcado** (07/12/2026): na hora, abaixo do título Talhões, "Marque ao menos um talhão." em vermelho.
   - No pé da tabela: **Área planejada total**, "810 / 845 ha" e "95,9% da área cadastrada" (a área cadastrada da fazenda inteira).
   - Rodapé: **Cancelar** e **Próximo →**.
 - **Etapa 2 · Como iniciar**: título "Como deseja iniciar o plano?", subtítulo com o plano ("Safra 27/27 · Fazenda Santa Clara · Soja") e as opções do modal abaixo. Rodapé: **‹ Voltar** e **Começar o planejamento**.
@@ -25,13 +27,13 @@ Criar um plano: informações gerais, a fazenda com os talhões e a **área plan
 - Ao escolher a fazenda, **todos os talhões vêm marcados**, com a área planejada igual à cadastrada; a pessoa desmarca os que não quer. Trocar a fazenda volta tudo ao começo.
 - **Área planejada** (clique no valor ou no lápis): campo com o número; **Enter** ou sair do campo grava; **Esc** desfaz. Vale de **0,1 ha até a área cadastrada**; acima: "Máximo 95 ha (área cadastrada)."; vazio ou zero: "Informe a área, a partir de 0,1 ha." Área diferente da cadastrada fica em verde. Para tirar o talhão do plano, desmarca-se a caixa (área "—").
 - A área planejada **vale em tudo dentro do plano**: área de cultivo, quantidades de semente e de produtos, Orçamento, Calendário, OS e planilha exportada. O cadastro da fazenda não muda.
-- Talhões não são obrigatórios: sem nenhum, a área fica "Pendente" e o plano pode ser criado.
+- **Ao menos um talhão marcado** (07/12/2026), com área planejada a partir de 0,1 ha: sem nenhum, a etapa não avança.
 - (Fora desde 11/11/2026.) "Criar nova safra": abre uma **janela pequena por cima do formulário**, "**Nova safra**" (subtítulo "A safra nova entra na lista e fica selecionada."), com o campo **Safra*** ("Nome da safra (ex.: 26/27)", já com o cursor) e os botões **Cancelar** e **Confirmar** (desabilitado com o campo vazio). A safra tem só o nome.
   - **Confirmar** ou **Enter**: a janela fecha, a safra nova entra na lista já selecionada e o cursor vai para o campo seguinte. Nome que já existe: só seleciona a safra existente.
   - **Cancelar** ou **Esc**: fecha sem criar; a Safra volta ao que estava.
   - **Clicar fora** não fecha: o cursor volta ao campo e aparece, em âmbar, "Confirme ou cancele a nova safra."
 - **Um único plano por safra, fazenda e cultura** (09/11/2026; antes, safra e fazenda): não deixa criar um plano que já existe ("Já existe um plano de Milho da safra 27/27 para a Fazenda Boa Vista.", abaixo do campo Fazenda). Ex.: com a soja 27/27 da Boa Vista, o milho 27/27 da Boa Vista pode.
-- "Próximo" parece desabilitado até tudo estar certo; clicado, mostra "Preenchimento obrigatório" nos campos vazios e, ao lado dos botões, "Preencha os campos obrigatórios." ou "Confira a fazenda.".
+- "Próximo" parece desabilitado até tudo estar certo; clicado, mostra "Preenchimento obrigatório" nos campos vazios e, ao lado dos botões, "Preencha os campos obrigatórios." (também sem talhão marcado) ou "Confira a fazenda.".
 - **O plano só passa a existir em "Começar o planejamento"**: nasce com a **versão 0.1 em construção** com o conteúdo escolhido (DECISOES 4.1.1; 01/12/2026, antes 0.1 publicada e 0.2 em construção), e abre no Planejamento com o aviso "Plano criado". Até lá não existe nada: **‹ Voltar** volta à etapa 1 sem perder o que foi preenchido; Cancelar, X ou Esc descartam tudo.
 - **O plano mostra só os talhões incluídos**. Incluir, remover ou mudar a área depois, dentro do plano: **Mais ações ▾ → Editar talhões** (só na versão em construção; ver DECISOES 4.2).
 
