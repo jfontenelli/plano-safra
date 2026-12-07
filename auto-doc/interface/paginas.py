@@ -103,6 +103,24 @@ def acao(funcao, *args, sucesso: str = "") -> None:
         aviso(str(e), erro=True)
 
 
+def abrir_copia(caminho: Path) -> None:
+    """Abre uma cópia do Word, só para leitura: o original fica livre para o Claudinho e o Gepeto (Word aberto
+    trava o arquivo e seguraria a fila). O que for mudado na cópia não volta para o documento."""
+    if not caminho.exists():
+        aviso(f"Não encontrado: {caminho}", erro=True)
+        return
+    import shutil
+    pasta = config.temporarios() / "leitura"
+    pasta.mkdir(parents=True, exist_ok=True)
+    copia = pasta / f"{caminho.stem} (cópia para leitura {datetime.now():%H%M%S}){caminho.suffix}"
+    try:
+        shutil.copy2(caminho, copia)
+        os.startfile(str(copia))  # type: ignore[attr-defined]
+        aviso(f"Abrindo uma cópia para leitura de {caminho.name}. O que você mudar nela não vale para o documento.")
+    except Exception as e:  # noqa: BLE001
+        aviso(f"Não foi possível abrir: {e}", erro=True)
+
+
 def abrir(caminho: Path, pasta: bool = False) -> None:
     alvo = caminho.parent if pasta else caminho
     if not alvo.exists():
@@ -283,6 +301,10 @@ def _menu_secundario(d: dict, itens: list[str]) -> None:
         if "retirar" in itens and st.button("Retirar da fila", key=f"ret_{ch}", type="tertiary"):
             acao(fluxo.retirar_da_fila, ch, sucesso="Retirado da fila")
             st.rerun()
+        if "leitura" in itens and st.button("Abrir Word (cópia para leitura)", key=f"lei_{ch}", type="tertiary",
+                                             help="Abre uma cópia: o documento continua livre para os agentes."):
+            abrir_copia(fluxo.caminho_trabalho(d))
+            st.rerun()
         if "pasta" in itens and st.button("Abrir pasta do documento", key=f"pas_{ch}", type="tertiary"):
             abrir(fluxo.caminho_trabalho(d), pasta=True)
             st.rerun()
@@ -300,18 +322,18 @@ def _acoes(d: dict) -> None:
                 pos = d["_posicao"]
                 st.markdown(f'<span class="ad-sub">Na fila{f" · {pos[1]}º" if pos else ""}</span>',
                             unsafe_allow_html=True)
-                _menu_secundario(d, ["priorizar", "retirar", "detalhes", "pasta"])
+                _menu_secundario(d, ["leitura", "priorizar", "retirar", "detalhes", "pasta"])
             elif d.get("habilitado") and not d["_tarefa"]:
                 if st.button("Adicionar à fila", key=f"add_{ch}", type="primary"):
                     acao(fluxo.adicionar_a_fila, ch, sucesso="Adicionado à fila")
                     st.rerun()
-                _menu_secundario(d, ["detalhes", "pasta"])
+                _menu_secundario(d, ["leitura", "detalhes", "pasta"])
             else:
-                _menu_secundario(d, ["detalhes", "pasta"])
+                _menu_secundario(d, ["leitura", "detalhes", "pasta"])
         elif interno == estado.AGUARDANDO_DECISAO:
             if st.button("Ver decisões", key=f"vdec_{ch}", type="primary"):
                 st.switch_page(PAGINA_DECISOES)
-            _menu_secundario(d, ["detalhes", "pasta"])
+            _menu_secundario(d, ["leitura", "detalhes", "pasta"])
         elif interno == estado.PUBLICANDO:
             st.markdown('<span class="ad-execucao">Publicando no Git</span>', unsafe_allow_html=True)
             _menu_secundario(d, ["detalhes"])
@@ -348,7 +370,7 @@ def _acoes(d: dict) -> None:
                 if st.button("Tentar novamente", key=f"ret_{ch}", type="primary"):
                     acao(fluxo.retomar, ch, sucesso="Etapa posta de novo na fila")
                     st.rerun()
-            _menu_secundario(d, ["detalhes", "historico", "pasta"])
+            _menu_secundario(d, ["leitura", "detalhes", "historico", "pasta"])
 
 
 def _organizar_fila_e_pausa() -> None:

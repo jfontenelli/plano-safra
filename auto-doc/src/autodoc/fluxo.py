@@ -442,8 +442,15 @@ def editar(chave: str, tipo: str, ao_progresso=None) -> None:
     dados = estado.carregar()
     comentarios, decisoes, alteracoes = [], [], []
     if tipo == "implementar_prototipo":
-        outras = [a for a in dados["alteracoes_prototipo"] if a["chave"] != chave and a["estado"] in
-                  estado.PROTOTIPO_ATIVO]
+        # Uma alteração do protótipo por vez: espera só a que já começou (sendo feita pelo Claudinho, em teste ou
+        # aguardando a Fontenelli). As que ainda não começaram não seguram as outras (senão uma espera a outra
+        # para sempre).
+        def comecou(a: dict) -> bool:
+            if a["estado"] in ("em_teste", "aguardando_aprovacao"):
+                return True
+            outro = dados["documentos"].get(a["chave"], {})
+            return a["estado"] == "em_implementacao" and outro.get("status") == estado.EDITANDO                 and outro.get("etapa") == ETAPAS_CLAUDINHO["implementar_prototipo"]
+        outras = [a for a in dados["alteracoes_prototipo"] if a["chave"] != chave and comecou(a)]
         if outras:
             raise Adiar("Outra alteração do protótipo está em andamento; esta aguarda para não haver conflito.")
         alteracoes = [{"id": a["id"], "funcionalidade": a["funcionalidade"], "proposta": a["proposta"],
