@@ -12,7 +12,7 @@ window.ArquivoPlano = (function () {
   // ----- Exportar -----
   function nomeArquivo(plano) {
     const limpo = (t) => Util.normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    return `plano-safra_${limpo(plano.safra)}_${limpo(plano.fazenda)}.xlsx`;
+    return `plano_safra_${limpo(plano.safra)}_${limpo(plano.fazenda)}_${limpo(plano.cultura || '')}.xlsx`;
   }
 
   function abaDoGrupo(grupo) {

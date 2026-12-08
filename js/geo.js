@@ -52,7 +52,7 @@ window.Geo = (function () {
     if (ehPonto(coords[0][0])) return [coords];
     return coords;
   }
-  // Talhão com uma parte só e sem buraco: o único que o desenho à mão edita
+  // Talhão com uma parte só e sem buraco
   const simples = (coords) => !!coords && coords.length > 0 && ehPonto(coords[0]);
   // Todos os pontos dos contornos (para enquadrar o mapa)
   const pontos = (coords) => partes(coords).flatMap((p) => p[0] || []);
@@ -91,5 +91,41 @@ window.Geo = (function () {
       .map((t) => ({ talhao: t.nome, area: t.area, coords: g[t.nome], centro: centro(g[t.nome]) }));
   }
 
-  return { daFazenda, poligonos, areaHa, centro, partes, pontos, simples, quantasPartes };
+  // Partes que se invadem (talhão com várias partes): um lado de uma parte cruza o lado de outra, ou um vértice de uma
+  // fica dentro da outra. Partes que só encostam (divisa em comum, como depois de Unir) não contam
+  const orient = (a, b, c) => (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]);
+  const cruzam = (a, b, c, d) => orient(a, b, c) * orient(a, b, d) < 0 && orient(c, d, a) * orient(c, d, b) < 0;
+  function dentro(p, anel) {
+    let ok = false;
+    for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+      const [yi, xi] = anel[i]; const [yj, xj] = anel[j];
+      if ((yi > p[0]) !== (yj > p[0]) && p[1] < ((xj - xi) * (p[0] - yi)) / (yj - yi) + xi) ok = !ok;
+    }
+    return ok;
+  }
+  function distLado(p, a, b) {
+    const dy = b[0] - a[0]; const dx = b[1] - a[1]; const l = dy * dy + dx * dx;
+    const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dy + (p[1] - a[1]) * dx) / l)) : 0;
+    return Math.hypot(p[0] - (a[0] + t * dy), p[1] - (a[1] + t * dx));
+  }
+  const naBorda = (p, anel) => anel.some((a, i) => distLado(p, a, anel[(i + 1) % anel.length]) < 1e-6);
+  function partesSeInvadem(coords) {
+    const contornos = partes(coords).map((pt) => pt[0]);
+    for (let i = 0; i < contornos.length; i++) {
+      for (let j = i + 1; j < contornos.length; j++) {
+        const A = contornos[i]; const B = contornos[j];
+        for (let k = 0; k < A.length; k++) {
+          for (let m = 0; m < B.length; m++) {
+            if (cruzam(A[k], A[(k + 1) % A.length], B[m], B[(m + 1) % B.length])) return true;
+          }
+        }
+        // vértices e o meio de cada lado: pega também o lado que entra na outra parte a partir de um vértice da divisa
+        const amostra = (X) => X.flatMap((p, k) => { const q = X[(k + 1) % X.length]; return [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]]; });
+        if (amostra(A).some((p) => dentro(p, B) && !naBorda(p, B)) || amostra(B).some((p) => dentro(p, A) && !naBorda(p, A))) return true;
+      }
+    }
+    return false;
+  }
+
+  return { daFazenda, poligonos, areaHa, centro, partes, pontos, simples, quantasPartes, partesSeInvadem };
 })();

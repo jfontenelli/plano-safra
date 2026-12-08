@@ -147,7 +147,7 @@
         </MultiGeometry>
       </Placemark>
       <Placemark id="t02_multipart.4">
-        <name>TH04</name>
+        <name>TH5</name>
         <Style>
           <LineStyle>
             <color>ff0000ff</color>
@@ -156,9 +156,6 @@
         </Style>
         <ExtendedData>
           <SchemaData schemaUrl="#t02_multipart">
-            <SimpleData name="tessellate2">-1</SimpleData>
-            <SimpleData name="extrude2">0</SimpleData>
-            <SimpleData name="visibility2">-1</SimpleData>
             <SimpleData name="fazenda">Primavera</SimpleData>
             <SimpleData name="area_ha">68,6</SimpleData>
           </SchemaData>

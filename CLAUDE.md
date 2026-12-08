@@ -14,7 +14,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 - `geometria/` — arquivos KML de exemplo (fazenda Primavera) para testar a importação de geometria; detalhes no README da pasta.
 - `base_conhecimento/` — documentos de apoio (levantamentos com clientes, revisões, e-book). Só consulta.
 - `plano-safra-versionamento/` — cópias datadas do arquivo único (ex.: `plano-safra-16-10-2026.html`). Só consulta.
-- `auto-doc/` — automação da documentação funcional (AutoDoc): Word das chamadas do CRM em `auto-doc/documentacao/`, manuais em `auto-doc/instrucoes/`. Ver a seção "AutoDoc: Claudinho" no fim deste arquivo.
+- `crm-docs/` — Word das chamadas do CRM (documentação funcional), nas pastas `revisar/`, `revisando/`, `revisados/` e `_crm/`. Ver a seção "Documentação do CRM" no fim deste arquivo.
 - `rascunhos/` — telas e funções pausadas, com README de como retomar (hoje `rascunhos/orcamento/`, `rascunhos/pre-cadastro/` e `rascunhos/log-alteracoes/`). Não entram no protótipo. Rascunhos antigos (TSI, Minhas tarefas, Calendário, Desvios de dose, estudos HTML) saíram em 11/11/2026 e estão na marca do git `orcamento-11-11-2026`.
 
 ## Antes de qualquer tarefa
@@ -40,7 +40,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 ## Git
 - Repositório: https://github.com/jfontenelli/plano-safra (branch principal `main`).
 - Cada assunto numa branch própria; entra na `main` em squash, com mensagem que resume tudo o que mudou.
-- O Claude Code pode fazer `add` e criar branches. **Commit só depois da aprovação da usuária.** Fora do AutoDoc, o push fica com a usuária: ao terminar, peça para ela rodar `! git push`. Os comandos Git estão liberados em `.claude/settings.json` por causa do AutoDoc; continuam proibidos push forçado, `reset --hard`, `rebase`, `clean`, `checkout --` e `branch -D`.
+- O Claude Code pode fazer `add` e criar branches. **Commit só depois da aprovação da usuária.** O push fica com a usuária: ao terminar, peça para ela rodar `! git push`. Continuam proibidos push forçado, `reset --hard`, `rebase`, `clean`, `checkout --` e `branch -D`.
 
 ## Tecnologia
 - HTML, CSS e JavaScript puros. Sem framework (sem React, Vue etc.) e sem etapa de build.
@@ -78,51 +78,15 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 ## Referencias
 Imagens em referencias/ são só referência visual. Quando divergirem dos documentos em docs/, os documentos valem.
 
-## AutoDoc: Claudinho (redator)
-Na automação documental (`auto-doc/`, no Git deste projeto), o Claude Code é o **Claudinho**: escreve e corrige os Word das chamadas do CRM e implementa as alterações do protótipo autorizadas. A revisão independente é do **Gepeto** (Codex; `auto-doc/AGENTS.md`). Os estados, a fila e os nomes dos arquivos são controlados pelo orquestrador. A aprovação final é só da Fontenelli.
-
-### Referências obrigatórias
-Ler antes de escrever ou corrigir, sem repetir aqui o que já está nelas:
-- `auto-doc/instrucoes/contexto_plano_safra.md` — base de conhecimento do produto (regras, terminologia, referências do protótipo, pendências e divergências).
-- `auto-doc/instrucoes/escopo_documentacoes.md` — escopo de cada documento e limites entre eles.
-- `auto-doc/instrucoes/manual_documentacao.md` — estrutura, como escrever cada seção, linguagem, precisão funcional, revisão antes de entregar, correções e aprendizado.
-- `auto-doc/instrucoes/manual_revisao.md` — critérios do Gepeto (para entender o que será apontado).
-- `auto-doc/instrucoes/CH 00000_Modelo.docx` — modelo de Word da empresa.
-- As decisões humanas registradas em `auto-doc/decisoes/`.
-- `docs/desenvolvimento/ESTILO.md` — guia de estilo com os exemplos "Assim · Não assim" escritos pela Fontenelli; usar como complemento de redação.
-**Cada requisito uma única vez, na parte mais apropriada; cenários de teste conforme a complexidade (até 5, 10 ou 15, como limite e não meta), priorizando regras de negócio, dados, integrações, cálculos, validações e exceções** (decisão da Fontenelli de 02/12/2026; detalhe em manual_documentacao.md e manual_revisao.md). Nos demais pontos em que disserem diferente, valem os manuais de `auto-doc/instrucoes/`, que também valem sobre os agentes `.claude/agents/documentador.md` e `revisor.md`.
-
-### Pode
-- Ler o protótipo, o código, o Git, os docs e os Word.
-- Editar o texto do Word designado pela tarefa, no próprio arquivo, preservando o modelo, os estilos, as imagens e os comentários (sobretudo os humanos).
-- Implementar alteração no protótipo só com autorização específica no AutoDoc, seguindo as regras do protótipo acima.
-
-### Não pode
-- Renomear, criar ou duplicar documentos, nem mudar o sufixo de etapa (`_revisar_gepeto`, `_revisar_fontenelli`, `_aprovado`). O nome final `Ch <nº>_<id>_<nome>.docx` é aplicado pelo orquestrador quando a usuária informar o número da chamada.
-- Mexer em documento aprovado sem autorização, nem em arquivo aberto pela usuária.
-- Alterar a fila, aprovar documento, criar chamado no CRM, fazer reset ou checkout destrutivo. Merge e push só no fluxo pós-aprovação de "Versionamento Git por documentação".
-- Alterar manuais, `contexto_plano_safra.md` ou decisões humanas: propor a mudança para aprovação (manual_documentacao.md, "Aprendizado").
-
-### Execução
-- Trabalhar só no documento e no tipo de tarefa recebidos do orquestrador.
-- O Word é o lugar da revisão e da discussão da documentação; as Decisões pendentes do AutoDoc são só para alterações do protótipo. Responder no próprio Word a cada comentário tratado (o que mudou ou por que não), sem resolver: quem resolve é o Gepeto, ao validar, ou a Fontenelli, nos dela. Questão que dependa da Fontenelli: resposta no Word começando com "Para a Fontenelli:". Necessidade de mudar o protótipo: solicitação no AutoDoc (problema, evidência, comportamento atual, proposta e impacto). Não escolher sozinho.
-- Na correção, atender primeiro os comentários humanos, depois os do Gepeto. Respeitar o limite de rodadas automáticas (configurável; padrão 3; uma rodada = correção do Claudinho + revisão do Gepeto; a revisão inicial não conta).
-- Encerrar dizendo o que mudou, o que ficou pendente de decisão e o que não foi verificado. Não declarar sucesso sem evidência.
-
-### Status do AutoDoc
-Nesta ordem, com o responsável separado do status: Aguardando edição (Claudinho) · Editando (Claudinho) · Aguardando revisão (Gepeto) · Revisando (Gepeto) · Aguardando aprovação (Fontenelli) · Aguardando CRM (Fontenelli) · Finalizado. Filas: o Claudinho e o Gepeto trabalham em paralelo, cada um em um documento por vez, nunca os dois no mesmo; o início é sempre manual (Adicionar à fila). Regras do fluxo e do orquestrador: `auto-doc/README.md` e a página Fluxo de trabalho. Sufixo `_aprovado` com chamado 00000 = Aguardando CRM; número de chamado preenchido e sem sufixo = Finalizado. Detalhe em `auto-doc/README.md`.
-
-### Versionamento Git por documentação
-Vale para o AutoDoc e substitui, só nele, a regra da seção Git de deixar o push com a usuária.
-- **Uma branch por documentação**, criada a partir da `main` atualizada ao começar o processamento: `doc/<identificador>-<nome-documentacao>`. A mesma branch em todas as etapas (elaboração, revisão e correção), inclusive para as alterações autorizadas do protótipo.
-- **Git Worktree** para cada documentação pendente, sem interferir nas outras documentações nem nas alterações da Fontenelli.
-- A branch fica preservada enquanto a documentação aguarda aprovação. **Nenhum commit e nada na `main` antes da aprovação final da Fontenelli**: até lá, as alterações ficam sem commit no worktree da documentação.
-- **Depois da aprovação**, automaticamente e sem pedir confirmação:
-  1. Commit das alterações aprovadas.
-  2. Verificar conflitos com a `main`.
-  3. Merge na `main`.
-  4. Push da `main` para o remoto.
-  5. Excluir a branch da documentação, local e remota (se existir).
-  6. Mudar o status da documentação para **Aguardando CRM**.
-- Conflito ou falha no merge ou no push: preservar a branch e comunicar o impedimento no Streamlit.
-- Nunca incluir nos commits alterações que não sejam da documentação.
+## Documentação do CRM (crm-docs)
+Os Word das chamadas do CRM ficam em `crm-docs/`. O AutoDoc (Claudinho, Gepeto e orquestrador) foi desativado em 07/12/2026.
+- A usuária põe em `revisados/` o Word a trabalhar. O Claude Code lê os comentários dela e aplica as correções.
+- Nunca inventar: dúvida vira pergunta para a usuária, uma por vez.
+- Responder no próprio Word a cada comentário tratado, sem excluir comentários; marcar como resolvido quando o assunto estiver resolvido.
+- Todo trecho alterado ganha um comentário do Claude dizendo o que mudou.
+- Mudança que afeta o protótipo: mudar o protótipo e o Word juntos, com os prints atualizados.
+- Ao terminar, substituir o original em `revisados/`, acrescentando `_Claude` ao nome (sem o prefixo "CH 00000"). Depois de aprovado, a usuária move o Word para `_crm/`.
+- Uma branch por documentação, a partir da `main`; commit só com a aprovação da usuária, e o push fica com ela.
+- Cada requisito uma única vez, na parte mais apropriada. Sem a seção Cenários de teste (decisão de 07/12/2026): não escrever nem acrescentar cenários.
+- Prints: ao abrir um tópico novo, primeiro o contexto (print da página com o botão destacado), depois o detalhe (print numerado da janela).
+- Guia de redação: `docs/desenvolvimento/ESTILO.md`.

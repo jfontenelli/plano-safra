@@ -45,6 +45,8 @@ window.Icones = (function () {
     // Estoque insuficiente (Risco de falta de produto): a caixa com o x
     caixaX: svg('<path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 1.5-.8"/><path d="M21 8v6"/><path d="M12 13v8"/><path d="M16 16l4.5 4.5M20.5 16 16 20.5"/>'),
     // Quantidade total planejada (modal do Risco de falta de produto): as camadas
+    // Fazenda (duas árvores): faixa do Associar talhões, no Importar geometria
+    fazendaArvores: svg('<path d="M2 21h20"/><path d="M7 4.5a3 3 0 0 0-3 3 2.6 2.6 0 0 0 .4 5.1h5.2A2.6 2.6 0 0 0 10 7.5a3 3 0 0 0-3-3Z"/><path d="M7 21v-8.4M7 15.5l-1.6-1.6M7 14.5l1.6-1.6"/><path d="M17 4.5a3 3 0 0 0-3 3 2.6 2.6 0 0 0 .4 5.1h5.2A2.6 2.6 0 0 0 20 7.5a3 3 0 0 0-3-3Z"/><path d="M17 21v-8.4M17 15.5l-1.6-1.6M17 14.5l1.6-1.6"/>'),
     camadas: svg('<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/>'),
     // Dados atualizados (Gestão da Lavoura › Operações): as setas em círculo
     sincronizar: svg('<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/>'),

@@ -190,7 +190,7 @@ window.ArquivoGeo = (function () {
     const faltam = ['shx', 'dbf', 'prj'].filter((e) => !tem[e]).map((e) => `.${e}`);
     if (!faltam.length) return;
     const quais = faltam.length === 1 ? `o arquivo ${faltam[0]}` : `os arquivos ${faltam.slice(0, -1).join(', ') + ' e ' + faltam[faltam.length - 1]}`;
-    throw new Error(`${faltam.length === 1 ? 'Falta' : 'Faltam'} ${quais}${noZip ? ' dentro do .zip' : ''}. Para importar, envie o shapefile com .shp, .shx, .dbf e .prj.`);
+    throw new Error(`${faltam.length === 1 ? 'Falta' : 'Faltam'} ${quais}${noZip ? ' dentro do .zip' : ''}. Envie o Shapefile completo (.shp + .shx + .dbf + .prj).`);
   }
 
   async function ler(arquivos) {

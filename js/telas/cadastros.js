@@ -304,7 +304,7 @@ window.Telas.cadastros = (function () {
     const t = sel.length === 1 ? ts.find((x) => x.nome === sel[0]) : null;
     const tem = !!(t && temGeo(t.nome)); const livre = !edicao;
     const soltoEd = !!(edicao && edicao.solto !== undefined); // polígono sem talhão em edição pode ser excluído
-    // talhão com várias partes ou com buraco ainda não se edita no mapa (só importando de novo)
+    // talhão com várias partes: edita os vértices de todas as partes; Dividir separa as partes (07/12/2026)
     const multi = tem && !Geo.simples(Geo.daFazenda(ui.fazenda)[t.nome]);
     const nome = t ? ` ${esc(t.nome)}` : '';
     const comPoligono = sel.filter((n) => temGeo(n));
@@ -316,7 +316,7 @@ window.Telas.cadastros = (function () {
       `<button class="botao botao--primario botao--p cad-importar" type="button" data-acao="importar" title="Importar a geometria de um arquivo SHP, KML ou KMZ" ${livre && ts.length ? '' : 'disabled'}>${Icones.importar} Importar geometria</button>`,
       '<span class="cad-geo__divisor" aria-hidden="true"></span>',
       botao('desenhar', Icones.poligono, t && !tem ? `Desenhar o polígono do${nome}` : varios ? 'Desenhar polígono (selecione um talhão só)' : 'Desenhar polígono (selecione um talhão sem geometria)', livre && t && !tem),
-      botao('editar', Icones.lapis, multi ? `Editar o talhão do polígono do${nome} (o desenho com mais de uma parte não se edita)` : tem ? `Editar o polígono do${nome}` : varios ? 'Editar polígono (selecione um talhão só)' : 'Editar polígono (selecione um talhão com geometria)', livre && tem),
+      botao('editar', Icones.lapis, tem ? `Editar o polígono do${nome}` : varios ? 'Editar polígono (selecione um talhão só)' : 'Editar polígono (selecione um talhão com geometria)', livre && tem),
       botao('unir', Icones.unir, comPoligono.length > 1 ? `Unir os polígonos de ${comPoligono.length} talhões` : 'Unir polígonos (selecione 2 ou mais talhões com geometria)', livre && comPoligono.length > 1),
       botao('dividir', Icones.dividir, multi ? `Dividir o polígono do${nome} em partes` : 'Dividir polígono (selecione um talhão com mais de uma parte)', livre && multi && Geo.quantasPartes(Geo.daFazenda(ui.fazenda)[t.nome]) > 1),
       botao('excluir', Icones.lixeira, varios && comPoligono.length ? `Excluir o polígono de ${comPoligono.length} ${comPoligono.length === 1 ? 'talhão' : 'talhões'}`
@@ -382,7 +382,7 @@ window.Telas.cadastros = (function () {
         .on('click', (e) => {
           L.DomEvent.stopPropagation(e);
           if (!edicao) selecionar(pg.talhao, 'mapa', modoDe(e.originalEvent, true));
-          else if (edicao.talhao === pg.talhao && !edicao.novo) abrirTalhaoDaEdicao({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
+          // em edição, clicar no polígono não troca o talhão: a troca é só pelo campo Talhão da barra (07/12/2026)
         });
       // talhão multiparte tem o nome em cada parte
       Geo.partes(pg.coords).forEach((pt) => L.marker(Geo.centro([pt]), { interactive: false, keyboard: false, pmIgnore: true,
@@ -394,7 +394,6 @@ window.Telas.cadastros = (function () {
         .on('click', (e) => {
           L.DomEvent.stopPropagation(e);
           if (!edicao) iniciarEdicaoSolto(i);
-          else if (edicao.solto === i) abrirTalhaoDaEdicao({ x: e.originalEvent.clientX, y: e.originalEvent.clientY });
         });
       Geo.partes(coords).forEach((pt) => L.marker(Geo.centro([pt]), { interactive: false, keyboard: false, pmIgnore: true,
         icon: L.divIcon({ className: 'mapa-rotulo cad-rotulo cad-rotulo--solto', html: 'Sem talhão', iconSize: null }) }).addTo(mapa));
@@ -579,7 +578,20 @@ window.Telas.cadastros = (function () {
     if (mapa && mapa.pm) return true;
     Aviso.mostrar('O desenho no mapa precisa de conexão com a internet.'); return false;
   };
-  const cruza = () => !!(edicao && !edicao.soTalhao && edicao.camada && edicao.camada.pm.hasSelfIntersection && edicao.camada.pm.hasSelfIntersection());
+  // Na edição, a camada pode ter várias partes (e buracos): os anéis vêm sempre como lista de partes
+  const partesLL = (camada) => { const ll = camada.getLatLngs(); return L.LineUtil.isFlat(ll) ? [[ll]] : L.LineUtil.isFlat(ll[0]) ? [ll] : ll; };
+  const ponto = (p) => [Number(p.lat.toFixed(7)), Number(p.lng.toFixed(7))];
+  // Desenho da camada em edição, na mesma forma gravada: um anel só ou [[contorno, buracos...], ...]
+  function coordsEdicao(camada) {
+    const ps = partesLL(camada).map((pt) => pt.map((anel) => anel.map(ponto)));
+    return ps.length === 1 && ps[0].length === 1 ? ps[0][0] : ps;
+  }
+  const invade = () => !!(edicao && edicao.camada && edicao.modo === 'editar' && Geo.partesSeInvadem(coordsEdicao(edicao.camada)));
+  const cruza = () => !!(edicao && edicao.camada && edicao.camada.pm.hasSelfIntersection && edicao.camada.pm.hasSelfIntersection());
+  // parte que invade outra vem primeiro: a ferramenta do mapa também acusa "linhas cruzadas" nesse caso
+  const MSG_SOBREPOE = 'As partes do polígono se sobrepõem. Ajuste os vértices para salvar.';
+  const erroDesenho = () => (invade() ? MSG_SOBREPOE
+    : cruza() ? 'As linhas do polígono se cruzam. Ajuste os vértices para salvar.' : '');
 
   // Apaga os outros talhões para o escolhido ficar em destaque
   function destacar(nome) {
@@ -627,19 +639,24 @@ window.Telas.cadastros = (function () {
   }
 
   // na edição também se troca o talhão da geometria (campo Talhão na barra embaixo do mapa ou clique no
-  // polígono). Talhão com várias partes ou com buraco: só a troca do talhão, sem mexer no desenho (soTalhao)
+  // polígono). Talhão com várias partes: os vértices de todas as partes se editam
   function iniciarEdicao(nome) {
     if (!nome || !podeDesenhar()) return;
     if (edicao && edicao.talhao === nome) return;
     sairDaEdicao();
     const camada = camadas[nome]; if (!camada) return;
-    const soTalhao = !Geo.simples(Geo.daFazenda(ui.fazenda)[nome]);
-    edicao = { talhao: nome, destino: nome, modo: 'editar', novo: false, camada, soTalhao };
+    edicao = { talhao: nome, destino: nome, modo: 'editar', novo: false, camada };
     destacar(nome);
-    camada.setStyle(ESTILO_EDICAO); camada.closeTooltip(); camada.unbindTooltip();
+    camada.setStyle(ESTILO_EDICAO); semDica(camada);
     mapa.fitBounds(camada.getBounds(), { padding: [40, 40], maxZoom: 17 });
-    if (soTalhao) { pintarBarra(); return; }
     ligarEdicao(camada);
+  }
+
+  // Tira a dica do polígono em edição. O Leaflet não desliga a dica ao receber foco (clique no polígono),
+  // o que dava erro no console; por isso o foco é desligado junto
+  function semDica(camada) {
+    camada.closeTooltip(); camada.unbindTooltip();
+    const el = camada.getElement && camada.getElement(); if (el) L.DomEvent.off(el, 'focus');
   }
 
   // Clicar no polígono sem talhão abre a edição dele, já com "Nenhum talhão" no campo Talhão
@@ -647,15 +664,13 @@ window.Telas.cadastros = (function () {
     if (!podeDesenhar()) return;
     sairDaEdicao();
     const camada = camadasSoltas[i]; const coords = soltos()[i]; if (!camada || !coords) return;
-    const soTalhao = !Geo.simples(coords);
-    edicao = { talhao: null, solto: i, destino: '', modo: 'editar', novo: false, camada, soTalhao };
+    edicao = { talhao: null, solto: i, destino: '', modo: 'editar', novo: false, camada };
     ui.talhao = null; ui.selecionados.clear(); marcarLinha(null, false);
     Object.values(camadas).forEach((c) => c.setStyle(ESTILO_APAGADO));
     mapa.getContainer().classList.add('cad-mapa--editando');
-    camada.setStyle(ESTILO_EDICAO); camada.closeTooltip(); camada.unbindTooltip();
+    camada.setStyle(ESTILO_EDICAO); semDica(camada);
     mapa.fitBounds(camada.getBounds(), { padding: [40, 40], maxZoom: 17 });
     pintarAcoes();
-    if (soTalhao) { pintarBarra(); return; }
     ligarEdicao(camada);
   }
 
@@ -728,25 +743,26 @@ window.Telas.cadastros = (function () {
   }
 
   let fantasma = null; let ladoRealce = null; let alvoCanto = null; let arrastandoCanto = false;
-  const anelDe = (camada) => { const ll = camada.getLatLngs(); return Array.isArray(ll[0]) ? ll[0] : ll; };
+  const aneisDe = (camada) => partesLL(camada).flat(1);
   function ligarCriarCanto(el) {
     mapa.on('mousemove', aoMoverNaEdicao);
     el.addEventListener('mouseleave', esconderFantasma);
   }
   function aoMoverNaEdicao(e) {
-    if (!edicao || edicao.modo !== 'editar' || edicao.soTalhao || !edicao.camada || arrastandoCanto) { esconderFantasma(); return; }
-    const anel = anelDe(edicao.camada);
+    if (!edicao || edicao.modo !== 'editar' || !edicao.camada || arrastandoCanto) { esconderFantasma(); return; }
     const p = mapa.latLngToLayerPoint(e.latlng);
     let melhor = null;
-    for (let i = 0; i < anel.length; i++) {
-      const a = mapa.latLngToLayerPoint(anel[i]); const b = mapa.latLngToLayerPoint(anel[(i + 1) % anel.length]);
-      if (p.distanceTo(a) < 12) { esconderFantasma(); return; } // em cima de um canto: vale o canto
-      const q = L.LineUtil.closestPointOnSegment(p, a, b); const d = p.distanceTo(q);
-      if (d < 10 && (!melhor || d < melhor.d)) melhor = { d, i, q, a, b };
+    for (const [r, anel] of aneisDe(edicao.camada).entries()) {
+      for (let i = 0; i < anel.length; i++) {
+        const a = mapa.latLngToLayerPoint(anel[i]); const b = mapa.latLngToLayerPoint(anel[(i + 1) % anel.length]);
+        if (p.distanceTo(a) < 12) { esconderFantasma(); return; } // em cima de um canto: vale o canto
+        const q = L.LineUtil.closestPointOnSegment(p, a, b); const d = p.distanceTo(q);
+        if (d < 10 && (!melhor || d < melhor.d)) melhor = { d, r, i, q, a, b };
+      }
     }
     if (!melhor) { esconderFantasma(); return; }
     const ll = mapa.layerPointToLatLng(melhor.q);
-    alvoCanto = { i: melhor.i, ll };
+    alvoCanto = { r: melhor.r, i: melhor.i, ll };
     if (!fantasma) {
       ladoRealce = L.polyline([], { color: '#ffd400', weight: 10, opacity: 0.45, interactive: false, pmIgnore: true }).addTo(mapa);
       fantasma = L.marker(ll, { pmIgnore: true, keyboard: false, zIndexOffset: 1000, title: 'Clique para criar um vértice aqui',
@@ -763,16 +779,17 @@ window.Telas.cadastros = (function () {
   }
   function criarCanto() {
     if (!edicao || !edicao.camada || !alvoCanto) return;
-    const c = edicao.camada; const anel = anelDe(c).slice();
+    const c = edicao.camada; const ll = c.getLatLngs(); const anel = aneisDe(c)[alvoCanto.r];
     anel.splice(alvoCanto.i + 1, 0, alvoCanto.ll);
     esconderFantasma();
-    c.pm.disable(); c.setLatLngs(anel); c.pm.enable(OPCOES_EDICAO);
+    c.pm.disable(); c.setLatLngs(ll); c.pm.enable(OPCOES_EDICAO);
     pintarBarra(); setTimeout(dicasDosPontos, 0);
   }
 
   // Sai do desenho ou da edição sem gravar: o mapa volta ao desenho gravado (o talhão continua selecionado)
   function sairDaEdicao() {
     esconderFantasma(); fecharListaEdicao();
+    if (mapa) mapa.getContainer().querySelector('.aviso--dentro')?.remove(); // aviso de sobreposição sai junto
     document.removeEventListener('keydown', escNoDesenho);
     if (!edicao) return;
     const e = edicao; edicao = null;
@@ -801,11 +818,21 @@ window.Telas.cadastros = (function () {
   function salvarEdicao() {
     if (!edicao || !edicao.camada) return;
     esconderFantasma(); fecharListaEdicao();
-    if (cruza()) { pintarBarra('As linhas do polígono se cruzam. Ajuste os vértices para salvar.'); return; }
+    // parte que invade outra: o Salvar fica ativo até a primeira tentativa; ao clicar, o aviso aparece no mapa e fica
+    // até a pessoa clicar em outro ponto do mapa; o Salvar fica desativado enquanto a sobreposição continuar
+    if (edicao.modo === 'editar' && invade()) {
+      edicao.tentouSalvar = true;
+      const aviso = Aviso.mostrar(MSG_SOBREPOE, { dentro: mapa.getContainer(), fixo: true });
+      const tirar = () => { aviso.remove(); mapa.getContainer().removeEventListener('pointerdown', tirar, true); };
+      setTimeout(() => mapa.getContainer().addEventListener('pointerdown', tirar, true), 0);
+      pintarBarra(); return;
+    }
+    const erro = edicao.modo === 'editar' ? erroDesenho() : '';
+    if (erro) { pintarBarra(erro); return; }
     const g = Geo.daFazenda(ui.fazenda); const solto = edicao.solto;
-    const original = solto !== undefined ? soltos()[solto] : g[edicao.talhao];
-    const coords = edicao.soTalhao ? original : coordsDe(edicao.camada);
-    if (!edicao.soTalhao && coords.length < 3) { pintarBarra('O polígono precisa de pelo menos 3 vértices.'); return; }
+    const coords = coordsEdicao(edicao.camada);
+    const aneis = Geo.partes(coords).flat(1);
+    if (!aneis.length || aneis.some((a) => a.length < 3)) { pintarBarra('O polígono precisa de pelo menos 3 vértices.'); return; }
     const nome = edicao.talhao; const novo = edicao.novo; const destino = edicao.destino ?? nome;
     if (edicao.camada.pm) edicao.camada.pm.disable(); edicao = null;
     if (solto !== undefined) { // polígono sem talhão: continua sem talhão ou passa para o talhão escolhido
@@ -879,13 +906,13 @@ window.Telas.cadastros = (function () {
       <div class="modal__corpo">
         <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
         <h2 class="modal__titulo" id="modal-titulo">Unir polígonos</h2>
-        <p class="modal__subtitulo">Escolha o talhão que fica com os polígonos unidos. Os demais talhões ficam sem geometria.</p>
+        <p class="modal__subtitulo">Selecione o talhão que receberá a geometria resultante da união. Os demais ficarão sem geometria.</p>
         <div class="cad-unir" role="radiogroup" aria-label="Talhão que fica com os polígonos unidos">
           <div class="cad-unir__cab" aria-hidden="true"><span>Talhão</span><span>Área geométrica</span></div>
           ${nomes.map((n) => `<label class="cad-unir__linha"><input type="radio" name="cad-unir" value="${esc(n)}" ${n === alvo ? 'checked' : ''}>
-            <strong>${esc(n)}</strong><span class="cad-unir__ha">${n1(Geo.areaHa(g[n]))} ha${partesTxt(g[n])}</span></label>`).join('')}
+            <strong>${esc(n)}</strong><span class="cad-unir__ha">${n1(Geo.areaHa(g[n]))} ha</span></label>`).join('')}
         </div>
-        <p class="cad-unir__total">Total unido: <strong>${n1(nomes.reduce((s, n) => s + Geo.areaHa(g[n]), 0))} ha</strong> · ${nomes.reduce((s, n) => s + Geo.quantasPartes(g[n]), 0)} partes</p>
+        <p class="cad-unir__total">Área total: <strong>${n1(nomes.reduce((s, n) => s + Geo.areaHa(g[n]), 0))} ha</strong></p>
       </div>
       <div class="modal__rodape">
         <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
@@ -899,7 +926,7 @@ window.Telas.cadastros = (function () {
       g[alvo] = partes;
       ui.selecionados.clear(); ui.selecionados.add(alvo); ui.talhao = alvo;
       modal.fechar(); salvo(`Polígonos unidos no ${alvo}`); redesenhar();
-      Aviso.mostrar(`Polígonos unidos no ${esc(alvo)} · ${partes.length} partes · ${n1(Geo.areaHa(partes))} ha de área geométrica`);
+      Aviso.mostrar(`Polígonos unidos no talhão ${esc(alvo)} · Área total: ${n1(Geo.areaHa(partes))} ha`);
     });
   }
 
@@ -917,7 +944,7 @@ window.Telas.cadastros = (function () {
       <div class="modal__corpo">
         <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
         <h2 class="modal__titulo" id="modal-titulo">Dividir polígono · ${esc(origem)}</h2>
-        <p class="modal__subtitulo">Escolha o talhão de cada parte. As partes que ficam no mesmo talhão continuam unidas.</p>
+        <p class="modal__subtitulo">Selecione o talhão que receberá cada parte do polígono. As partes atribuídas ao mesmo talhão permanecerão unidas.</p>
         <div class="cad-dividir">
           <table class="tabela cad-dividir__tabela">
             <thead><tr><th>Parte</th><th class="tabela__numero">Área (ha)</th><th>Talhão</th></tr></thead>
@@ -972,8 +999,9 @@ window.Telas.cadastros = (function () {
   function pintarBarra(erro = '') {
     const el = conteudo && conteudo.querySelector('#cad-edicao'); if (!el) return;
     if (!edicao) { el.className = 'cad-edicao'; el.innerHTML = ''; return; }
-    const seCruza = edicao.modo === 'editar' && cruza();
-    const aviso = erro || (seCruza ? 'As linhas do polígono se cruzam. Ajuste os vértices para salvar.' : '');
+    const problema = edicao.modo === 'editar' && !invade() ? erroDesenho() : ''; // sobreposição só avisa ao Salvar
+    const seCruza = !!problema || !!(edicao.tentouSalvar && invade()); // depois da tentativa com sobreposição, Salvar desativado
+    const aviso = erro || problema;
     el.className = 'cad-edicao cad-edicao--ativa';
     // Desenho: a orientação fica na faixa embaixo do mapa durante todo o desenho e some quando o
     // polígono é criado (clique no primeiro vértice, que já grava) ou cancelado (Esc)
@@ -1016,30 +1044,46 @@ window.Telas.cadastros = (function () {
   function modalImportar() {
     const f = ui.fazenda; let feicoes = null; let coluna = ''; let mapaImp = null;
     const alvoUm = ui.selecionados.size === 1 ? [...ui.selecionados][0] : '';
+    // Janela do tamanho da tela, em duas etapas, como o Criar Plano de Safra: 1 Escolher arquivo ── 2 Associar talhões.
+    // Topo (etapas) e rodapé fixos; o tamanho é o mesmo nas duas etapas
+    // na etapa 2, a fazenda vai para a faixa de resumo (com os polígonos e o Nome dos talhões)
+    const cabecalho = (sub, id, comFazenda = true) => `
+          <h2 class="modal__titulo" id="${id}">Importar geometria</h2>
+          <p class="modal__subtitulo">${sub}</p>
+          ${comFazenda ? `<p class="imp-tela__fazenda">Fazenda: ${esc(f)}</p>` : ''}`;
     const modal = Modal.abrir(`
-      <div class="modal__corpo">
-        <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
-        <h2 class="modal__titulo" id="modal-titulo">Importar geometria</h2>
-        <p class="modal__subtitulo" id="imp-sub">Fazenda: ${esc(f)}</p>
-        <div id="imp-corpo"></div>
-        <p class="cad-erro" role="alert"></p>
-      </div>
-      <div class="modal__rodape">
-        <p class="cad-imp__substitui" id="imp-substitui" hidden>${Icones.alerta}<span>Geometria já cadastrada. Ao importar, ela será substituída.</span></p>
-        <label class="botao botao--secundario cad-imp__trocar-rodape" id="imp-trocar" tabindex="0" hidden>${Icones.importar} Trocar arquivo
-          <input type="file" multiple accept=".zip,.shp,.shx,.dbf,.prj,.kml,.kmz" hidden></label>
-        <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
-        <button class="botao botao--primario" type="button" id="imp-confirmar" disabled hidden>Importar</button>
-      </div>`, { classe: 'modal--cad-largo modal--cad-imp' });
-    const raiz = modal.elemento; const corpo = raiz.querySelector('#imp-corpo'); const erro = raiz.querySelector('.cad-erro');
-    const botao = raiz.querySelector('#imp-confirmar'); const sub = raiz.querySelector('#imp-sub');
+      <div class="cp-tela imp-tela">
+        <header class="cp-tela__topo">
+          <ol class="cp-etapas" aria-label="Etapas">
+            <li class="cp-etapas__item" data-imp-etapa="1"><span class="cp-etapas__num">1</span> Escolher arquivo</li>
+            <li class="cp-etapas__linha" aria-hidden="true"></li>
+            <li class="cp-etapas__item" data-imp-etapa="2"><span class="cp-etapas__num">2</span> Associar talhões</li>
+          </ol>
+          <button class="modal__fechar cp-tela__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
+        </header>
+        <div class="cp-tela__corpo" data-imp-passo="1">
+          <div class="cp-tela__miolo">${cabecalho('Selecione os arquivos com as geometrias dos talhões da fazenda.', 'imp-titulo')}
+            <div id="imp-arquivo"></div>
+          </div>
+        </div>
+        <div class="cp-tela__corpo imp-tela__passo2" data-imp-passo="2" hidden>
+          <div class="cp-tela__miolo imp-tela__miolo2">${cabecalho('Associe os polígonos importados aos talhões cadastrados.', 'imp-titulo-2', false)}
+            <div id="imp-corpo"></div>
+          </div>
+        </div>
+        <div class="modal__rodape cp-tela__rodape">
+          <button class="botao botao--secundario cp-tela__voltar" type="button" id="imp-voltar" data-imp-so="2" hidden>${Icones.anterior} Voltar</button>
+          <p class="cad-imp__substitui" id="imp-substitui" hidden>${Icones.alerta}<span>Geometria já cadastrada. Ao importar, ela será substituída.</span></p>
+          <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
+          <button class="botao botao--primario" type="button" id="imp-proximo" data-imp-so="1" disabled>Próximo ${Icones.proxima}</button>
+          <button class="botao botao--primario" type="button" id="imp-confirmar" data-imp-so="2" disabled hidden>Importar</button>
+        </div>
+      </div>`, { classe: 'modal--tela modal--cad-imp modal--imp-tela', idTitulo: 'imp-titulo' });
+    const raiz = modal.elemento; const corpo = raiz.querySelector('#imp-corpo');
+    const botao = raiz.querySelector('#imp-confirmar'); const proximo = raiz.querySelector('#imp-proximo');
     const avisoSubstitui = raiz.querySelector('#imp-substitui');
-    // Trocar arquivo: fica no rodapé, à esquerda de Cancelar, e abre de novo a
-    // escolha do arquivo (como "clique para escolher"); se o novo arquivo não servir, a prévia atual continua, com o erro embaixo
-    const trocarRodape = raiz.querySelector('#imp-trocar');
-    trocarRodape.querySelector('input').addEventListener('change', (e) => { receber(e.target.files); e.target.value = ''; });
-    trocarRodape.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trocarRodape.querySelector('input').click(); } });
-    const caixa = raiz.querySelector('.modal') || raiz;
+    // o erro da etapa 2 não existe mais (a leitura do arquivo é na etapa 1); fica um elemento solto para o código da associação
+    const erro = document.createElement('p');
 
     // Botão Enquadrar abaixo do + e − nos mapas da importação, como no mapa de Talhões
     function botaoEnquadrar(m, titulo, aoClicar) {
@@ -1057,50 +1101,112 @@ window.Telas.cadastros = (function () {
       new Enquadrar().addTo(m);
     }
 
-    // Escolha do arquivo: "Fazenda: X" embaixo do título; quadro com o ícone, "Arraste os
-    // arquivos aqui", "ou selecione no computador" e o botão verde Selecionar arquivos; embaixo, os formatos aceitos (num
-    // lugar só). No rodapé, só Cancelar: escolher ou soltar o arquivo já abre a conferência
-    function passoArquivo() {
-      avisoSubstitui.hidden = true; trocarRodape.hidden = true;
-      corpo.innerHTML = `
-        <div class="cad-arq" id="imp-soltar">
-          <span class="cad-arq__icone">${Icones.arquivo}</span>
-          <div class="cad-arq__texto"><span class="cad-arq__titulo">Arraste os arquivos aqui</span><span>ou selecione no computador</span></div>
-          <label class="botao botao--primario cad-arq__botao" tabindex="0">Selecionar arquivos
-            <input type="file" multiple accept=".zip,.shp,.shx,.dbf,.prj,.kml,.kmz" hidden></label>
-        </div>
-        <div class="cad-arq__formatos"><span>Formatos aceitos</span><p>Shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ.</p></div>`;
-      const soltar = corpo.querySelector('#imp-soltar'); const entrada = soltar.querySelector('input');
-      entrada.addEventListener('change', (e) => { receber(e.target.files); e.target.value = ''; });
-      soltar.querySelector('.cad-arq__botao').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); entrada.click(); } });
-      ['dragenter', 'dragover'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.add('cad-arq--sobre'); }));
-      ['dragleave', 'drop'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.remove('cad-arq--sobre'); }));
-      soltar.addEventListener('drop', (e) => receber(e.dataTransfer.files));
+    // ----- Etapas -----
+    let etapa = 1;
+    function mostrarEtapa(n) {
+      etapa = n;
+      raiz.querySelectorAll('[data-imp-passo]').forEach((p) => { p.hidden = Number(p.dataset.impPasso) !== n; });
+      raiz.querySelectorAll('[data-imp-so]').forEach((b) => { b.hidden = Number(b.dataset.impSo) !== n; });
+      raiz.querySelectorAll('[data-imp-etapa]').forEach((li) => {
+        const k = Number(li.dataset.impEtapa);
+        li.classList.toggle('cp-etapas__item--ativa', k === n);
+        li.classList.toggle('cp-etapas__item--feita', k < n);
+        if (k === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      });
+      if (n === 1) avisoSubstitui.hidden = true;
     }
 
-    async function receber(arquivos) {
-      erro.textContent = '';
-      if (!arquivos || !arquivos.length) return;
+    // ----- Etapa 1: Escolher arquivo -----
+    // Quadro tracejado com o ícone, "Arraste os arquivos aqui", "ou selecione no computador" e Selecionar arquivos;
+    // embaixo, os formatos aceitos e a lista dos arquivos escolhidos (nome, tamanho e X para remover).
+    // Uma geometria por vez: um .zip, um .kml, um .kmz ou um shapefile solto (.shp + .shx + .dbf + .prj, escolhidos
+    // juntos). Escolher de novo troca a seleção inteira (não soma). A leitura e a validação são feitas na hora: com erro,
+    // a mensagem fica embaixo da lista e o Próximo fica desativado
+    let arquivos = []; let lidos = null; let versaoArquivos = 0; let versaoAssociada = -1;
+    const extDe = (n) => (n.split('.').pop() || '').toLowerCase();
+    const completos = ['zip', 'kml', 'kmz'];
+    const tamanho = (b) => (b < 1024 ? `${b} B` : b < 1024 * 1024 ? `${n1(b / 1024)} KB` : `${n1(b / 1024 / 1024)} MB`);
+    const areaArq = raiz.querySelector('#imp-arquivo');
+    areaArq.innerHTML = `
+      <div class="cad-arq imp-arq" id="imp-soltar">
+        <span class="cad-arq__icone">${Icones.arquivo}</span>
+        <span class="imp-arq__divisor" aria-hidden="true"></span>
+        <div class="cad-arq__texto"><span class="cad-arq__titulo">Arraste os arquivos aqui</span><span>ou selecione no computador</span></div>
+        <label class="botao botao--primario cad-arq__botao" tabindex="0">Selecionar arquivos
+          <input type="file" multiple accept=".zip,.shp,.shx,.dbf,.prj,.kml,.kmz" hidden></label>
+      </div>
+      <div class="imp-formatos"><span class="imp-formatos__selo">Formatos aceitos</span><p>Shapefile (.zip ou .shp + .shx + .dbf + .prj), KML e KMZ.</p></div>
+      <div class="imp-arquivos" id="imp-arquivos" hidden>
+        <h3 class="cp-secao">Arquivos selecionados</h3>
+        <ul class="imp-arquivos__lista" id="imp-lista"></ul>
+      </div>
+      <p class="cad-erro imp-arquivos__erro" id="imp-erro" role="alert"></p>`;
+    const soltar = areaArq.querySelector('#imp-soltar'); const entrada = soltar.querySelector('input');
+    const listaArq = areaArq.querySelector('#imp-lista'); const erroArq = areaArq.querySelector('#imp-erro');
+    entrada.addEventListener('change', (e) => { acrescentar(e.target.files); e.target.value = ''; });
+    soltar.querySelector('.cad-arq__botao').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); entrada.click(); } });
+    ['dragenter', 'dragover'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.add('cad-arq--sobre'); }));
+    ['dragleave', 'drop'].forEach((ev) => soltar.addEventListener(ev, (e) => { e.preventDefault(); soltar.classList.remove('cad-arq--sobre'); }));
+    soltar.addEventListener('drop', (e) => acrescentar(e.dataTransfer.files));
+    // clicar em qualquer ponto do quadro também abre a escolha dos arquivos (o botão já abre sozinho, por ser o rótulo do campo)
+    soltar.addEventListener('click', (e) => { if (!e.target.closest('.cad-arq__botao')) entrada.click(); });
+    listaArq.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-remover]'); if (!b) return;
+      arquivos.splice(Number(b.dataset.remover), 1); mudouArquivos();
+      (listaArq.querySelector('[data-remover]') || entrada.closest('label')).focus();
+    });
+
+    function acrescentar(novos) {
+      const lista = [...(novos || [])]; if (!lista.length) return;
+      arquivos = lista; // a nova escolha troca a anterior
+      mudouArquivos();
+    }
+    async function mudouArquivos() {
+      const v = ++versaoArquivos; lidos = null; proximo.disabled = true; erroArq.textContent = '';
+      pintarArquivos();
+      if (!arquivos.length) return;
+      // mais de uma geometria (ex.: 2 KML, um KML e um .zip, 2 shapefiles): não lê
+      const exts = arquivos.map((a) => extDe(a.name));
+      const partesRepetidas = ['shp', 'shx', 'dbf', 'prj'].some((x) => exts.filter((e) => e === x).length > 1);
+      if (exts.filter((e) => completos.includes(e)).length + (exts.includes('shp') ? 1 : 0) > 1 || partesRepetidas) {
+        erroArq.textContent = 'Selecione apenas um arquivo .zip, .kml ou .kmz, ou os quatro arquivos de um shapefile (.shp + .shx + .dbf + .prj).';
+        return;
+      }
       try {
-        feicoes = await ArquivoGeo.ler(arquivos); // shapefile: .shp, .shx, .dbf e .prj obrigatórios
-      } catch (e) { erro.textContent = e.message || 'Não foi possível ler o arquivo.'; return; }
+        const r = await ArquivoGeo.ler(arquivos); // shapefile: .shp, .shx, .dbf e .prj obrigatórios
+        if (v !== versaoArquivos) return;
+        lidos = r; proximo.disabled = false;
+      } catch (e) { if (v === versaoArquivos) erroArq.textContent = e.message || 'Não foi possível ler o arquivo.'; }
+    }
+    function pintarArquivos() {
+      areaArq.querySelector('#imp-arquivos').hidden = !arquivos.length;
+      listaArq.innerHTML = arquivos.map((a, i) => `<li class="imp-arquivos__item">
+          <span class="imp-arquivos__icone">${Icones.arquivo}</span>
+          <span class="imp-arquivos__nome">${esc(a.name)}</span>
+          <span class="imp-arquivos__tamanho">${tamanho(a.size)}</span>
+          <button class="botao-icone" type="button" data-remover="${i}" title="Remover arquivo" aria-label="Remover ${esc(a.name)}">${Icones.fechar}</button></li>`).join('');
+    }
+
+    // Próximo: abre Associar talhões. Com os mesmos arquivos de antes, a associação feita continua; com arquivos
+    // trocados, a associação é refeita (nome igual já vem ligado)
+    proximo.addEventListener('click', () => {
+      if (!lidos) return;
+      mostrarEtapa(2);
+      if (versaoAssociada === versaoArquivos) { if (mapaImp) mapaImp.invalidateSize(); return; }
+      versaoAssociada = versaoArquivos;
+      feicoes = lidos.map((x) => ({ ...x }));
       const colunas = [...new Set(feicoes.flatMap((x) => Object.keys(x.atributos)))];
       coluna = ['talh', 'nome', 'name', 'gleba', 'field', 'descr'].map((p) => colunas.find((c) => c.toLowerCase().includes(p))).find(Boolean) || colunas[0] || '';
       feicoes.forEach((x) => { x.area = Geo.areaHa(x.coords); x.alvo = ''; });
       feicoes.forEach((x, i) => ligarPeloNome(x, i));
       // Talhão selecionado e arquivo com uma linha só: a linha já vem ligada ao talhão selecionado
       if (feicoes.length === 1 && alvoUm) { feicoes[0].alvo = alvoUm; feicoes[0].incluir = true; }
-      // trocar o arquivo pelo rodapé refaz a conferência
       fecharEscolha(); camadasImp = [];
       if (mapaImp) { mapaImp.remove(); mapaImp = null; }
-      caixa.classList.add('modal--tela'); // a conferência ocupa a janela
-      raiz.querySelector('#modal-titulo').textContent = `Importar geometria · ${f}`;
-      botao.hidden = false;
-      trocarRodape.hidden = false; // no rodapé
-      sub.textContent = `Cada talhão do ${ERP} recebe um ou mais polígonos do arquivo. Confira a correspondência antes de importar.`;
-      caixa.classList.add('modal--imp-lote'); // cabeçalho enxuto, para o mapa ganhar espaço
       passoConferir(colunas);
-    }
+    });
+    // Voltar: etapa 1 com os arquivos escolhidos (nada é importado)
+    raiz.querySelector('#imp-voltar').addEventListener('click', () => { fecharEscolha(); mostrarEtapa(1); proximo.focus(); });
 
     // Correspondência com o ERP Compass: cada polígono do arquivo é ligado a um talhão do cadastro. Nome igual
     // (sem diferença de maiúsculas e acentos) já vem ligado; nome diferente fica em "Selecionar talhão" para a pessoa escolher.
@@ -1130,17 +1236,18 @@ window.Telas.cadastros = (function () {
     // a nenhum talhão aparecem numa nota embaixo da tabela (ficam de fora da importação)
     function passoConferir(colunas) {
       corpo.innerHTML = `
-        <div class="cad-imp__resumo">
-          <div class="campo cad-imp__coluna"><span class="campo__rotulo" id="imp-coluna-rotulo">Coluna com nome dos talhões</span>
+        <div class="imp-faixa">
+          <span class="imp-faixa__item">${Icones.fazendaArvores}<span>Fazenda: <strong>${esc(f)}</strong></span></span>
+          <strong class="imp-faixa__item">${Icones.camadas}<span>${feicoes.length} ${feicoes.length === 1 ? 'polígono' : 'polígonos'} · ${n1(feicoes.reduce((s, x) => s + x.area, 0))} ha</span></strong>
+          <div class="imp-faixa__item imp-faixa__coluna"><span id="imp-coluna-rotulo">Nome dos talhões</span>
             <button class="cad-escolha" type="button" id="imp-coluna" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="imp-coluna-rotulo imp-coluna"></button></div>
-          <strong class="cad-imp__total">${feicoes.length} ${feicoes.length === 1 ? 'polígono encontrado' : 'polígonos encontrados'} · ${n1(feicoes.reduce((s, x) => s + x.area, 0))} ha</strong>
         </div>
         <div class="cad-imp">
           <div class="cad-imp__lado">
             <div class="cad-imp__tabela"><table class="tabela cad-imp__corresp">
               <thead><tr>
                 <th class="tabela__marcar"><input type="checkbox" id="imp-todos" aria-label="Marcar todos os talhões ligados a um polígono"></th>
-                <th>Talhão no Compass</th><th class="tabela__numero">Área (ha)</th>
+                <th>Talhão ERP</th><th class="tabela__numero">Área (ha)</th>
                 <th>Talhão no arquivo</th></tr></thead>
               <tbody id="imp-linhas"></tbody></table></div>
           </div>
@@ -1173,7 +1280,7 @@ window.Telas.cadastros = (function () {
         todos.indeterminate = n > 0 && !todos.checked;
         botao.disabled = !n; botao.textContent = 'Importar'; // sempre "Importar", sem a contagem (como em Um talhão)
         // Aviso amarelo no rodapé, à esquerda: alguma linha marcada substitui o polígono que o talhão já tem
-        avisoSubstitui.hidden = !ligados.some((x) => x.incluir && temPoligono(x.alvo));
+        avisoSubstitui.hidden = etapa !== 2 || !ligados.some((x) => x.incluir && temPoligono(x.alvo));
         ajustarImp(); pintarMapaImp();
       };
       pintar();
@@ -1433,13 +1540,13 @@ window.Telas.cadastros = (function () {
       const g = Geo.daFazenda(f);
       porTalhao.forEach((xs, nome) => { g[nome] = xs.length === 1 ? xs[0].coords : xs.flatMap((x) => Geo.partes(x.coords)); });
       if (mapaImp) mapaImp.remove();
-      fecharEscolha(); modal.fechar(); salvo(); redesenhar({ enquadrar: true });
+      fecharEscolha(); modal.fechar(); salvo(); redesenhar({ enquadrar: true }); // depois de importar, o mapa mostra a fazenda inteira
       const n = porTalhao.size;
       Aviso.mostrar(`Geometria importada em ${n} ${n === 1 ? 'talhão' : 'talhões'}`);
     }
 
 
-    passoArquivo();
+    mostrarEtapa(1);
   }
 
   // ===== Safras (só consulta) =====

@@ -932,6 +932,11 @@ select.campo--compacto { padding-right: 32px; background-position: right 8px cen
   box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
   transform: translateX(-50%);
 }
+/* Aviso dentro de um elemento (ex.: o mapa de talhões): embaixo à esquerda, por cima do mapa */
+.aviso.aviso--dentro { position: absolute; left: 12px; bottom: 12px; z-index: 1000; transform: none; }
+.aviso__fechar { display: grid; place-items: center; width: 24px; height: 24px; margin: -4px -8px -4px -6px; padding: 0; border: 0; border-radius: 6px; background: none; color: #fff; cursor: pointer; }
+.aviso__fechar:hover { background: rgba(255, 255, 255, .15); }
+.aviso__fechar .icone { width: 16px; height: 16px; }
 /* Com a barra fixa da tabela de talhões na tela, a mensagem sobe para não cobrir os botões dela */
 
 .aviso__acao {
@@ -4235,8 +4240,10 @@ html[data-tema="escuro"] .cad-edicao--ativa { border-color: #8a7400; background:
 .cad-unir__linha:hover { background: var(--verde-100); }
 .cad-unir__linha input { width: 16px; height: 16px; margin: 0; accent-color: var(--verde-600); }
 .cad-unir__ha { margin-left: auto; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
-.cad-unir__total { margin: 12px 0 0; font-size: 14px; color: var(--texto-suave); }
-.cad-unir__total strong { color: var(--texto); }
+.cad-unir__linha:has(input:checked) { background: var(--verde-100); }
+/* Área total em destaque, num quadro verde-claro (layout da usuária, 07/12/2026) */
+.cad-unir__total { display: inline-block; margin: 16px 0 0; padding: 8px 14px; border-radius: 8px; background: var(--verde-100); font-size: 15px; color: var(--texto); }
+.cad-unir__total strong { color: var(--verde-700); }
 .modal--cad-dividir { max-width: 1040px; }
 .cad-dividir { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; margin-top: 16px; align-items: stretch; }
 .cad-dividir__tabela { align-self: start; }
@@ -4292,3 +4299,72 @@ html[data-tema="escuro"] .cad-geo .cad-edicao--ativa { border-color: var(--borda
 .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #e6c200; background: #fffbe0; }
 html[data-tema="escuro"] .cad-geo .cad-edicao--ativa.cad-edicao--desenho { border-top-color: #8a7400; background: #2b2810; }
 
+
+/* Importar geometria em duas etapas (07/12/2026), no padrão do Criar Plano de Safra: 1 Escolher arquivo ── 2 Associar talhões.
+   Janela do tamanho da tela nas duas etapas, topo e rodapé fixos */
+.modal.modal--imp-tela { height: calc(100vh - 48px); }
+.imp-tela__fazenda { margin: 12px 0 0; font-weight: 700; font-size: 14px; }
+.imp-tela .modal__subtitulo { margin: 6px 0 0; }
+.imp-arquivos { margin-top: 16px; }
+.imp-arquivos .cp-secao { margin-top: 0; }
+.imp-arquivos__lista { margin: 8px 0 0; padding: 0; list-style: none; border: 1px solid var(--borda); border-radius: 8px; }
+.imp-arquivos__item { display: flex; align-items: center; gap: 12px; padding: 4px 8px 4px 14px; font-size: 14px; }
+.imp-arquivos__item + .imp-arquivos__item { border-top: 1px solid var(--borda); }
+.imp-arquivos__icone .icone { width: 18px; height: 18px; color: var(--verde-600); }
+.imp-arquivos__nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-arquivos__tamanho { color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.imp-arquivos__item .botao-icone .icone { width: 16px; height: 16px; }
+.imp-arquivos__erro:empty { display: none; }
+.imp-arquivos__erro { margin-top: 12px; }
+/* Etapa 2: sem rolagem do corpo; a tabela e o mapa ocupam o que sobra (a tabela rola em linhas inteiras) */
+.imp-tela .imp-tela__passo2 { overflow: hidden; display: flex; flex-direction: column; }
+.imp-tela .imp-tela__miolo2 { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 16px; }
+.imp-tela .cad-imp__resumo { align-items: center; gap: 8px 24px; margin-top: 16px; }
+.imp-tela .cad-imp__coluna { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; }
+.imp-tela .cad-imp__coluna .campo__rotulo { margin: 0; white-space: nowrap; }
+.imp-tela .cad-imp__coluna .cad-escolha { width: 200px; min-width: 0; }
+.imp-tela .cad-imp__resumo .cad-imp__total { padding-bottom: 0; font-size: 15px; }
+.imp-tela .cad-imp { margin-top: 12px; }
+.imp-tela .cad-imp__legenda { margin-top: 8px; }
+.imp-tela .cp-tela__rodape .cad-imp__substitui { margin: 0 auto 0 0; }
+.imp-tela .cp-tela__voltar:has(+ .cad-imp__substitui:not([hidden])) { margin-right: 0; } /* com o aviso, ele fica logo depois do Voltar */
+.imp-tela [data-imp-passo="1"] .cp-tela__miolo { padding-bottom: 12px; }
+/* cabeçalho enxuto nas duas etapas (título, subtítulo e fazenda mais próximos), para caber a lista de arquivos */
+.imp-tela .cp-tela__miolo { padding-top: 16px; }
+.imp-tela .modal__titulo { font-size: 22px; }
+.imp-tela .modal__subtitulo { margin-top: 2px; }
+.imp-tela .imp-tela__fazenda { margin-top: 6px; }
+.imp-tela .imp-arquivos { margin-top: 12px; }
+.imp-tela .imp-arquivos .cp-secao { margin-bottom: 0; }
+.imp-tela [data-imp-passo="1"] .cp-tela__miolo { padding-top: 12px; }
+/* Associar talhões (layout da usuária, 07/12/2026): faixa clara com Fazenda │ polígonos · área │ Nome dos talhões;
+   embaixo, a tabela e o mapa lado a lado, do mesmo tamanho */
+.imp-faixa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-top: 14px; padding: 10px 0; border-radius: 10px; background: var(--superficie-2); font-size: 15px; }
+/* três partes do mesmo tamanho, separadas por linhas finas: a fazenda à esquerda, os polígonos no meio e a coluna à direita */
+.imp-faixa__item { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; padding: 0 20px; }
+.imp-faixa__item:first-child { justify-content: flex-start; }
+.imp-faixa__item + .imp-faixa__item { border-left: 1px solid var(--borda-forte); }
+.imp-faixa__item > .icone { width: 22px; height: 22px; color: var(--verde-600); flex-shrink: 0; }
+.imp-faixa__coluna { justify-content: flex-end; }
+.imp-faixa__coluna #imp-coluna-rotulo { color: var(--texto); white-space: nowrap; }
+.imp-faixa__coluna .cad-escolha { flex: 1; max-width: 260px; min-width: 120px; background: var(--superficie); }
+.imp-tela .cad-imp { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); margin-top: 14px; }
+
+/* Importar geometria, etapa 1 (07/12/2026): caixa horizontal centralizada — ícone num quadrado verde-claro,
+   divisor, texto e botão à direita; embaixo, o selo "Formatos aceitos". A caixa e a lista ocupam a largura toda */
+.imp-tela .imp-arq { flex-direction: row; align-items: center; gap: 24px; margin: 40px 0 0;
+  padding: 24px 32px; border: 1px solid var(--borda-forte); border-radius: 12px; background: var(--superficie-2); cursor: pointer; }
+.imp-tela .imp-arq:hover { border-color: var(--verde-600); }
+.imp-tela .imp-arq .cad-arq__icone { flex: none; display: grid; place-items: center; width: 80px; height: 76px; border-radius: 10px; background: var(--verde-100); }
+.imp-tela .imp-arq .cad-arq__icone .icone { width: 36px; height: 36px; color: var(--verde-700); }
+.imp-arq__divisor { flex: none; align-self: stretch; width: 1px; margin: 6px 0; background: var(--borda); }
+.imp-tela .imp-arq .cad-arq__texto { gap: 4px; font-size: 16px; }
+.imp-tela .imp-arq .cad-arq__titulo { font-size: 20px; font-weight: 700; }
+.imp-tela .imp-arq .cad-arq__botao { padding: 12px 22px; font-size: 16px; }
+.imp-formatos { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 8px 18px; margin-top: 28px; font-size: 15px; }
+.imp-formatos p { margin: 0; color: var(--texto); }
+.imp-formatos__selo { padding: 6px 16px; border-radius: 999px; background: var(--verde-100); color: var(--verde-700); font-weight: 700; font-size: 14px; }
+.imp-tela .imp-arquivos { margin-top: 20px; }
+/* com arquivos escolhidos, a caixa sobe para a lista caber sem rolagem */
+.imp-tela #imp-arquivo:has(#imp-arquivos:not([hidden])) .imp-arq { margin-top: 16px; padding: 14px 28px; }
+.imp-tela #imp-arquivo:has(#imp-arquivos:not([hidden])) .imp-formatos { margin-top: 14px; }

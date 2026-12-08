@@ -167,6 +167,14 @@ window.Telas.painelPlanos = (function () {
   }
 
   // Eventos da guia. acoes: { abrirPlano(p), abrirMenuPlano(id, ancora, x, y, alinharDireita) }
+  // Criar Plano Safra pelo aviso sem plano (lista e Histórico de versões): o modal já com as safras do Ano Agrícola
+  // e a Empresa e a Fazenda do filtro (só a fazenda: a empresa dela)
+  function criarDosFiltros() {
+    const { empresa, fazenda } = ultimo.filtros;
+    const daFazenda = fazenda && Object.keys(DADOS.fazendasPorEmpresa || {}).find((x) => DADOS.fazendasPorEmpresa[x].includes(fazenda));
+    Telas.criarPlano({ ...safrasDoAno(ultimo.filtros), empresa: empresa || daFazenda || '', fazenda: fazenda || '' });
+  }
+
   function ligar(conteudo, acoes) {
     const raiz = conteudo.querySelector('[data-guia-painel="painel"]');
     raiz.addEventListener('click', (e) => {
@@ -181,9 +189,7 @@ window.Telas.painelPlanos = (function () {
       // Link do aviso sem plano: o modal já com as safras do Ano Agrícola e a Empresa e a Fazenda do filtro (só a
       // fazenda: a empresa dela)
       if (e.target.closest('[data-pn-criar]')) {
-        const { empresa, fazenda } = ultimo.filtros;
-        const daFazenda = fazenda && Object.keys(DADOS.fazendasPorEmpresa || {}).find((x) => DADOS.fazendasPorEmpresa[x].includes(fazenda));
-        Telas.criarPlano({ ...safrasDoAno(ultimo.filtros), empresa: empresa || daFazenda || '', fazenda: fazenda || '' });
+        criarDosFiltros();
         return;
       }
       const menuPlano = e.target.closest('[data-menu-plano]');
@@ -208,5 +214,5 @@ window.Telas.painelPlanos = (function () {
     });
   }
 
-  return { desenhar, atualizar, ligar, empresasEFazendas, cicloDe, anos };
+  return { desenhar, atualizar, ligar, criarDosFiltros, empresasEFazendas, cicloDe, anos };
 })();

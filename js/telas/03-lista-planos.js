@@ -152,11 +152,15 @@ window.Telas.listaPlanos = (function () {
           <div class="secao__topo lista-planos__topo">
             <h2 class="secao__titulo" id="titulo-historico">Histórico de versões</h2>
           </div>
-          <div class="tabela-rolagem">
+          <div class="tabela-rolagem" data-hist="tabela">
             <table class="tabela">
               <thead id="lp-historico-cab">${cabecalhoHistorico()}</thead>
               <tbody id="lp-historico"></tbody>
             </table>
+          </div>
+          <div class="painel-vazio" data-hist="vazio" hidden>
+            <p class="painel-vazio__titulo">Nenhum Plano de Safra cadastrado</p>
+            <p class="painel-vazio__texto">Clique em <button class="botao botao--primario painel-vazio__botao" type="button" data-hist-criar>${Icones.mais} Criar Plano Safra</button> para começar seu planejamento.</p>
           </div>
         </section>
       </div>
@@ -184,6 +188,10 @@ window.Telas.listaPlanos = (function () {
         ordemHist = { coluna: c, sentido: ordemHist && ordemHist.coluna === c && ordemHist.sentido === 'asc' ? 'desc' : 'asc' };
         atualizar(conteudo);
         historico.querySelector(`[data-hist-ordenar="${c}"]`).focus();
+        return;
+      }
+      if (e.target.closest('[data-hist-criar]')) {
+        Telas.painelPlanos.criarDosFiltros();
         return;
       }
       const tr = e.target.closest('tr[data-versao]');
@@ -351,9 +359,10 @@ window.Telas.listaPlanos = (function () {
   function atualizar(conteudo) {
     const versoes = versoesFiltradas();
     conteudo.querySelector('#lp-historico-cab').innerHTML = cabecalhoHistorico();
-    conteudo.querySelector('#lp-historico').innerHTML = versoes.length
-      ? versoes.map(linhaVersao).join('')
-      : `<tr><td class="tabela__vazia" colspan="${Util.comEmpresa() ? 8 : 7}">Nenhuma versão encontrada com esses filtros.</td></tr>`;
+    // Sem versão nos filtros: o mesmo aviso da guia Planos de Safra, no lugar da tabela
+    conteudo.querySelector('#lp-historico').innerHTML = versoes.map(linhaVersao).join('');
+    conteudo.querySelector('[data-hist="tabela"]').hidden = !versoes.length;
+    conteudo.querySelector('[data-hist="vazio"]').hidden = !!versoes.length;
     Telas.painelPlanos.atualizar(conteudo, paraPainel());
   }
 

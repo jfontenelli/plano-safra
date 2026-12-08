@@ -57,7 +57,9 @@ const TELAS = {
   mais_opcoes: 'icone_tabela_mais_acoes', pendente: 'icone_status_atrasada', executada: 'icone_status_executada',
   sincronizar: 'icone_operacoes_dados_atualizados', caixaOk: 'icone_estoque_suficiente', caixaX: 'icone_estoque_insuficiente',
   camadas: 'icone_estoque_quantidade_planejada', importar: 'icone_talhoes_importar_geometria',
-  poligono: 'icone_talhoes_desenhar_poligono', enquadrar: 'icone_talhoes_enquadrar_fazenda'
+  poligono: 'icone_talhoes_desenhar_poligono', enquadrar: 'icone_talhoes_enquadrar_fazenda',
+  unir: 'icone_talhoes_unir_poligonos', dividir: 'icone_talhoes_dividir_poligono',
+  fazendaArvores: 'icone_talhoes_importar_fazenda'
 };
 Object.entries(TELAS).forEach(([chave, nome]) => salvar(nome, miolo(window.Icones[chave])));
 

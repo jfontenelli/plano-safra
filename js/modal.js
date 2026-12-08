@@ -100,17 +100,22 @@ window.Aviso = {
     setTimeout(() => { regiao.textContent = texto; }, 50);
   },
 
-  mostrar(texto, { acao, aoAgir } = {}) {
+  // dentro: mostra o aviso dentro de um elemento (ex.: o mapa), embaixo à esquerda;
+  // fixo: não some sozinho; tem o X para fechar (quem chamou também pode tirar com o remove() do elemento devolvido)
+  mostrar(texto, { acao, aoAgir, dentro, fixo } = {}) {
     document.querySelector('.aviso')?.remove();
     const aviso = document.createElement('div');
-    aviso.className = 'aviso';
+    aviso.className = dentro ? 'aviso aviso--dentro' : 'aviso';
     aviso.setAttribute('role', 'status');
-    aviso.innerHTML = `<span>${texto}</span>${acao ? `<button class="aviso__acao" type="button">${acao}</button>` : ''}`;
-    document.body.appendChild(aviso);
+    aviso.innerHTML = `<span>${texto}</span>${acao ? `<button class="aviso__acao" type="button">${acao}</button>` : ''}`
+      + (fixo ? `<button class="aviso__fechar" type="button" aria-label="Fechar" title="Fechar">${Icones.fechar}</button>` : '');
+    (dentro || document.body).appendChild(aviso);
     const sumir = () => aviso.remove();
-    const tempo = setTimeout(sumir, acao ? 7000 : 4000);
+    const tempo = fixo ? null : setTimeout(sumir, acao ? 7000 : 4000);
     aviso.querySelector('.aviso__acao')?.addEventListener('click', () => {
       clearTimeout(tempo); sumir(); aoAgir();
     });
+    aviso.querySelector('.aviso__fechar')?.addEventListener('click', (e) => { e.stopPropagation(); sumir(); });
+    return aviso;
   }
 };
