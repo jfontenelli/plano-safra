@@ -21,7 +21,8 @@ window.Telas.cronogramaSafras = (function () {
   const est = { grupo: 'todos' };
 
   const comPublicada = (planos) => planos.filter((p) => Versoes.publicadaComPlanejamento(p));
-  const anos = () => Util.anosAgricolas(comPublicada(DADOS.planos));
+  // Sem plano atualizado: o Ano agrícola de hoje, para o filtro não ficar vazio
+  const anos = () => { const l = Util.anosAgricolas(comPublicada(DADOS.planos)); return l.length ? l : [anoDe(Cal().hojeIso())]; };
   const anoDe = (iso) => { const [a, m] = iso.split('-').map(Number); return String(m >= 9 ? a : a - 1); };
   // Ano agrícola de hoje (ou, sem plano publicado nele, o mais recente)
   const anoAtual = () => { const lista = anos(); const h = anoDe(Cal().hojeIso()); return lista.includes(h) ? h : Util.anoAgricolaMaisRecente(lista); };
@@ -179,6 +180,17 @@ window.Telas.cronogramaSafras = (function () {
   function atualizar(conteudo) {
     const caixa = conteudo.querySelector('[data-cs]');
     if (!caixa) return;
+    // Nenhum plano atualizado (nenhum plano, só planos em construção ou nenhum atualizado nos filtros): aviso no
+    // lugar do cronograma
+    if (!comPublicada(DADOS.planos.filter(passa)).length) {
+      caixa.innerHTML = `
+        <div class="painel-vazio cs__vazio">
+          <p class="painel-vazio__titulo">Nenhum Plano de Safra atualizado</p>
+          <p class="painel-vazio__texto">O cronograma mostra apenas planos de safra atualizados.</p>
+          <a class="botao botao--primario cs__ir-planos" href="#/plano-safra">Ir para Planos de Safra</a>
+        </div>`;
+      return;
+    }
     const ano = Array.isArray(filtros.ano) && filtros.ano.length === 1 ? filtros.ano[0] : anoAtual();
     const planos = comPublicada(DADOS.planos.filter(passa));
     const { html, temHoje } = Telas.calendarioAgricola.tabela({

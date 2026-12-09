@@ -7,10 +7,10 @@
   // Rotas. "menu" diz qual item do menu fica destacado.
   // "desenhar" devolve o HTML da tela; "aoMostrar" (opcional) roda depois que ele está na página.
   const ROTAS = {
-    // Planos (lista de planos). Sem planos: Tela 01. Com planos: Tela 03.
+    // Planos (lista de planos, Tela 03). Sem nenhum plano, a própria lista mostra "Nenhum Plano de Safra cadastrado"
     'plano-safra':    { titulo: 'Planos de Safra', menu: 'planos',
-                        desenhar: () => temPlanos() ? Telas.listaPlanos.desenhar() : Telas.primeiroUso(),
-                        aoMostrar: (conteudo) => { if (temPlanos()) Telas.listaPlanos.aoMostrar(conteudo); } },
+                        desenhar: () => Telas.listaPlanos.desenhar(),
+                        aoMostrar: (conteudo) => Telas.listaPlanos.aoMostrar(conteudo) },
     // Plano aberto: #/plano/<id>/<aba>, só pela lista de planos. Abre no Planejamento (Tela 04); Resumo = Tela 05
     // (aba calendario); Validação = Tela 04.0 (aba revisao). No menu, fica destacado o item Planos.
     'plano':          { titulo: 'Planejamento', menu: 'planos',
@@ -18,8 +18,9 @@
                         aoMostrar: (conteudo, id, etapa) => Telas.planoOperacoes.aoMostrar(conteudo, buscarPlano(id), etapa) },
     // Cronograma de Safras, com filtros próprios
     'cronograma-safras': { titulo: 'Cronograma de Safras', menu: 'cronograma',
-                        desenhar: () => temPlanos() ? Telas.cronogramaSafras.desenhar() : Telas.semPlanos('cronograma'),
-                        aoMostrar: (conteudo) => { if (temPlanos()) Telas.cronogramaSafras.aoMostrar(conteudo); } },
+                        // Sem plano atualizado (nenhum plano ou só em construção): o próprio Cronograma mostra o aviso
+                        desenhar: () => Telas.cronogramaSafras.desenhar(),
+                        aoMostrar: (conteudo) => Telas.cronogramaSafras.aoMostrar(conteudo) },
     // Gestão da Lavoura (vários planos somados), dois itens no menu: Operações (guias Acompanhamento,
     // Calendário, Desvios de data e Central OS; o nome do grupo leva a ele) e Estoque (guias Desvios de dose e Risco de
     // falta de produto). Calendário e Central OS são guias de Operações: no menu, fica destacado Operações

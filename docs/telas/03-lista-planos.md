@@ -34,11 +34,11 @@ Acompanhar o planejamento das fazendas no ano agrícola, filtrar e abrir ou cria
 - **Limpar filtros**: ano agrícola e safra atuais; os demais a "Todas"/"Todos" (também nas outras páginas, pelos filtros compartilhados).
 - Os filtros atualizam a guia; trocar de guia mantém os filtros. A guia escolhida se mantém ao navegar.
 - **Um clique na linha de plano abre** o plano, na versão em construção ou, se não houver, na última publicada (em consulta). **Plano não iniciado**: abre o modal "Como deseja iniciar o plano?" (Tela 02). Pelo teclado: Tab chega na linha e Enter abre.
-- **Menu do plano**: pelo **⋯** no fim da linha ou pelo **botão direito** na linha. Itens, nesta ordem: **Abrir · Criar nova versão · Histórico de versões · Exportar XLSX · (separador) · Excluir plano** (em vermelho).
+- **Menu do plano**: pelo **⋯** no fim da linha ou pelo **botão direito** na linha. Itens, nesta ordem: **Abrir · Criar nova versão · Histórico de versões · Exportar Excel · (separador) · Excluir plano** (em vermelho).
   - **Abrir**: o mesmo que clicar na linha.
   - **Criar nova versão**: cria a próxima versão a partir da **última publicada** e abre em edição (DECISOES 4.1.1). Com uma versão em construção no plano, aparece desabilitado com "A versão 0.3 já está em construção"; plano não iniciado, com "O plano ainda não foi iniciado". Sem versão em construção, mostra embaixo "A partir da versão 0.2, publicada".
   - **Histórico de versões**: abre a guia Histórico de versões com os filtros naquele plano. Comparação entre versões: a detalhar.
-  - **Exportar XLSX**: baixa o plano em planilha, com o nome plano_safra_<safra>_<fazenda>_<cultura>.xlsx (08/12/2026) (o mesmo arquivo do botão Exportar dentro do plano; ver docs/DECISOES.md, seção 1).
+  - **Exportar Excel** (09/12/2026; antes Exportar XLSX): baixa o plano em planilha, com o nome plano_safra_<safra>_<fazenda>_<cultura>.xlsx (08/12/2026) (o mesmo arquivo do botão Exportar dentro do plano; ver docs/DECISOES.md, seção 1).
   - **Excluir plano** (em vermelho): permitido enquanto **nenhuma OS** foi gerada a partir do plano; depois, desabilitado com "O plano já gerou Ordens de Serviço". Confirmação: título "Excluir plano?", "Soja · Safra 26/27 · Fazenda São José" e "As operações, recomendações e talhões planejados desse plano serão apagados. Essa ação não pode ser desfeita." · Cancelar · **Excluir plano** (vermelho). Depois, aviso "Plano excluído"; sem nenhum plano, volta à Tela 01.
   - "Copiar para outra fazenda" fica para quando o cliente pedir.
 - **Histórico de versões**:
@@ -57,5 +57,5 @@ Acompanhar o planejamento das fazendas no ano agrícola, filtrar e abrir ou cria
 - Linha do Histórico de versões → abre aquela versão do plano.
 
 ## Para testar
-- Ter um jeito simples de alternar entre "sem planos" (mostra Tela 01) e "com planos de exemplo" (mostra esta tela).
+- Sem planos (09/12/2026), esta tela mostra a lista vazia com "Nenhum Plano de Safra cadastrado" e o botão Criar Plano Safra; a Tela 01 não aparece mais.
 - Planos de exemplo coerentes entre si (safras, áreas e valores).

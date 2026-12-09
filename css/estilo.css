@@ -3696,6 +3696,8 @@ html[data-tema="escuro"] .fp-selo.fp-sit--falta { background: #4a2222; }
 /* A tira da legenda num cartão, como a do Calendário: a legenda dos grupos e, à direita, depois de um traço, o ano */
 .cs__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 20px; }
 .cs__barra .cal-nav { padding-left: 20px; border-left: 1px solid var(--borda); }
+/* Sem plano atualizado: título, frase e o botão Ir para Planos de Safra embaixo */
+.cs__ir-planos { display: inline-flex; margin-top: 20px; text-decoration: none; }
 .cs__ano .cag__rolagem { box-shadow: var(--sombra); border-radius: 12px; }
 
 /* Calendário › Ano: a rolagem para no começo de um mês (logo depois da coluna Talhão) */

@@ -14,7 +14,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 - `geometria/` — arquivos KML de exemplo (fazenda Primavera) para testar a importação de geometria; detalhes no README da pasta.
 - `base_conhecimento/` — documentos de apoio (levantamentos com clientes, revisões, e-book). Só consulta.
 - `plano-safra-versionamento/` — cópias datadas do arquivo único (ex.: `plano-safra-16-10-2026.html`). Só consulta.
-- `crm-docs/` — Word das chamadas do CRM (documentação funcional), nas pastas `revisar/`, `revisando/`, `revisados/` e `_crm/`. Ver a seção "Documentação do CRM" no fim deste arquivo.
+- `crm-docs/` — Word das chamadas do CRM (documentação funcional), nas pastas `revisar/`, `revisando/` e `_crm/`. Ver a seção "Documentação do CRM" no fim deste arquivo.
 - `rascunhos/` — telas e funções pausadas, com README de como retomar (hoje `rascunhos/orcamento/`, `rascunhos/pre-cadastro/` e `rascunhos/log-alteracoes/`). Não entram no protótipo. Rascunhos antigos (TSI, Minhas tarefas, Calendário, Desvios de dose, estudos HTML) saíram em 11/11/2026 e estão na marca do git `orcamento-11-11-2026`.
 
 ## Antes de qualquer tarefa
@@ -80,12 +80,12 @@ Imagens em referencias/ são só referência visual. Quando divergirem dos docum
 
 ## Documentação do CRM (crm-docs)
 Os Word das chamadas do CRM ficam em `crm-docs/`. O AutoDoc (Claudinho, Gepeto e orquestrador) foi desativado em 07/12/2026.
-- A usuária põe em `revisados/` o Word a trabalhar. O Claude Code lê os comentários dela e aplica as correções.
+- A usuária põe em `revisando/` o Word a trabalhar. O Claude Code lê os comentários dela e aplica as correções.
 - Nunca inventar: dúvida vira pergunta para a usuária, uma por vez.
 - Responder no próprio Word a cada comentário tratado, sem excluir comentários; marcar como resolvido quando o assunto estiver resolvido.
 - Todo trecho alterado ganha um comentário do Claude dizendo o que mudou.
 - Mudança que afeta o protótipo: mudar o protótipo e o Word juntos, com os prints atualizados.
-- Ao terminar, substituir o original em `revisados/`, acrescentando `_Claude` ao nome (sem o prefixo "CH 00000"). Depois de aprovado, a usuária move o Word para `_crm/`.
+- Ao terminar, substituir o original em `revisando/`, acrescentando `_Claude` ao nome (sem o prefixo "CH 00000"). Depois de aprovado, a usuária move o Word para `_crm/`.
 - Uma branch por documentação, a partir da `main`; commit só com a aprovação da usuária, e o push fica com ela.
 - Cada requisito uma única vez, na parte mais apropriada. Sem a seção Cenários de teste (decisão de 07/12/2026): não escrever nem acrescentar cenários.
 - Prints: ao abrir um tópico novo, primeiro o contexto (print da página com o botão destacado), depois o detalhe (print numerado da janela).

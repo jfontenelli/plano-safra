@@ -1,5 +1,5 @@
 /*
- * Páginas que dependem de plano (Cronograma, Calendário, Operações, Estoque, Central OS) sem nenhum plano cadastrado (docs/DECISOES.md, 4.0):
+ * Páginas que dependem de plano (Calendário, Operações, Estoque, Central OS) sem nenhum plano cadastrado (docs/DECISOES.md, 4.0):
  * convite para criar o primeiro plano.
  */
 window.Telas = window.Telas || {};
@@ -9,7 +9,6 @@ window.Telas.semPlanos = function (item) {
     + 'a partir da versão atualizada, cria automaticamente as Ordens de Serviço.';
   const ITENS = {
     calendario:   { titulo: 'Calendário', alvo: 'o Calendário', texto: TEXTO_PLANO, icone: Icones.calendario },
-    cronograma:   { titulo: 'Cronograma de Safras', alvo: 'o Cronograma de Safras', texto: TEXTO_PLANO, icone: Icones.calendario },
     'central-os': { titulo: 'Central OS', alvo: 'a Central OS', texto: TEXTO_PLANO, icone: Icones.documento },
     'planejado-executado': { titulo: 'Operações', alvo: 'as Operações', texto: TEXTO_PLANO, icone: Icones.prancheta },
     estoque:      { titulo: 'Estoque', alvo: 'o Estoque', texto: TEXTO_PLANO, icone: Icones.caixaOk },

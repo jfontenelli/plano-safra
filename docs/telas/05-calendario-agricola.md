@@ -97,7 +97,7 @@ Necessidade de consumo de insumos do plano aberto (a versão aberta, em constru�
 - **A Colheita aparece no fim, depois que houver plantio** (variedade, data e ciclo), com a previsão de colheita.
 - Talhões de cada operação: no Plantio, os talhões com variedade; nas outras, os talhões com recomendação.
 - Quando duas operações caem no mesmo DAP, a ordem segue a das guias (Plantio, Defensivo, Fertilidade).
-- O prazo de cada operação e o da colheita vão no arquivo exportado (aba operacoes, coluna previsao_cumprimento; aba plano, prazo_colheita) e voltam no importar.
+- O prazo de cada operação e o da colheita não vão mais no arquivo exportado (09/12/2026; antes, coluna previsao_cumprimento e prazo_colheita).
 
 ## 9. Para testar
 

@@ -231,7 +231,7 @@ window.Telas.listaPlanos = (function () {
         : construcao ? { motivo: `A versão ${construcao.num} já está em construção`, bloqueado: true }
         : { motivo: `A partir da versão ${publicada.num} (Atualizado)` }),
       item('historico', 'Histórico de versões'),
-      item('exportar', 'Exportar XLSX'),
+      item('exportar', 'Exportar Excel'),
       '<hr class="menu-contexto__separador">',
       item('excluir', 'Excluir plano', { perigo: true })
     ].join('');
@@ -333,7 +333,7 @@ window.Telas.listaPlanos = (function () {
     Aviso.mostrar(`Versão ${r.num} criada a partir da ${r.origem}`);
   }
 
-  // Excluir plano: confirmação; sem nenhum plano, volta ao primeiro uso (Tela 01)
+  // Excluir plano: confirmação; sem nenhum plano, a lista mostra "Nenhum Plano de Safra cadastrado"
   function excluirPlano(p) {
     Modal.confirmar({
       titulo: 'Excluir plano?',
@@ -341,7 +341,7 @@ window.Telas.listaPlanos = (function () {
               As tarefas, recomendações e talhões planejados desse plano serão apagados. Essa ação não pode ser desfeita.`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir plano', classe: 'perigo', acao: () => {
         DADOS.planos.splice(DADOS.planos.indexOf(p), 1);
-        window.dispatchEvent(new HashChangeEvent('hashchange')); // redesenha a tela (lista ou primeiro uso)
+        window.dispatchEvent(new HashChangeEvent('hashchange')); // redesenha a lista
         Aviso.mostrar('Plano excluído');
       } }]
     });

@@ -3708,6 +3708,8 @@ html[data-tema="escuro"] .fp-selo.fp-sit--falta { background: #4a2222; }
 /* A tira da legenda num cartão, como a do Calendário: a legenda dos grupos e, à direita, depois de um traço, o ano */
 .cs__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 14px 20px; }
 .cs__barra .cal-nav { padding-left: 20px; border-left: 1px solid var(--borda); }
+/* Sem plano atualizado: título, frase e o botão Ir para Planos de Safra embaixo */
+.cs__ir-planos { display: inline-flex; margin-top: 20px; text-decoration: none; }
 .cs__ano .cag__rolagem { box-shadow: var(--sombra); border-radius: 12px; }
 
 /* Calendário › Ano: a rolagem para no começo de um mês (logo depois da coluna Talhão) */
@@ -6065,13 +6067,12 @@ window.ArquivoPlano = (function () {
       ['exportado_em', Util.hojeISO()], ['exportado_por', DADOS.usuario.nome]
     ];
 
-    // previsao_cumprimento: prazo para encerramento da OS, em dias (vazio = padrão do grupo)
-    const abaOperacoes = [['grupo_operacao', 'tipo_grupo', 'operacao', 'dap', 'previsao_cumprimento']];
+    // Sem o prazo de conclusão das tarefas (nem o da colheita)
+    const abaOperacoes = [['grupo_operacao', 'tipo_grupo', 'operacao', 'dap']];
     plano.grupos.forEach((g) => {
-      if (!g.operacoes.length) abaOperacoes.push([g.nome, g.tipo || '', '', '', '', '']);
-      g.operacoes.forEach((op) => abaOperacoes.push([g.nome, g.tipo || '', op.nome, op.dap ?? '', op.prazo ?? '']));
+      if (!g.operacoes.length) abaOperacoes.push([g.nome, g.tipo || '', '', '']);
+      g.operacoes.forEach((op) => abaOperacoes.push([g.nome, g.tipo || '', op.nome, op.dap ?? '']));
     });
-    if (plantio && plantio.prazoColheita) abaPlano.push(['prazo_colheita', plantio.prazoColheita]);
 
     // Uma linha por variedade (o talhão pode ter várias, cada uma com a sua área de aplicação)
     const abaVariedade = [['fazenda', 'talhao', 'area_talhao', 'area_aplicacao', 'cultura', 'grupo_operacao', 'operacao', 'variedade',
@@ -6975,7 +6976,7 @@ function blocoEmConstrucao(subtitulo) {
 </script>
   <script>
 /*
- * Páginas que dependem de plano (Cronograma, Calendário, Operações, Estoque, Central OS) sem nenhum plano cadastrado (docs/DECISOES.md, 4.0):
+ * Páginas que dependem de plano (Calendário, Operações, Estoque, Central OS) sem nenhum plano cadastrado (docs/DECISOES.md, 4.0):
  * convite para criar o primeiro plano.
  */
 window.Telas = window.Telas || {};
@@ -6985,7 +6986,6 @@ window.Telas.semPlanos = function (item) {
     + 'a partir da versão atualizada, cria automaticamente as Ordens de Serviço.';
   const ITENS = {
     calendario:   { titulo: 'Calendário', alvo: 'o Calendário', texto: TEXTO_PLANO, icone: Icones.calendario },
-    cronograma:   { titulo: 'Cronograma de Safras', alvo: 'o Cronograma de Safras', texto: TEXTO_PLANO, icone: Icones.calendario },
     'central-os': { titulo: 'Central OS', alvo: 'a Central OS', texto: TEXTO_PLANO, icone: Icones.documento },
     'planejado-executado': { titulo: 'Operações', alvo: 'as Operações', texto: TEXTO_PLANO, icone: Icones.prancheta },
     estoque:      { titulo: 'Estoque', alvo: 'o Estoque', texto: TEXTO_PLANO, icone: Icones.caixaOk },
@@ -7865,7 +7865,7 @@ window.Telas.listaPlanos = (function () {
         : construcao ? { motivo: `A versão ${construcao.num} já está em construção`, bloqueado: true }
         : { motivo: `A partir da versão ${publicada.num} (Atualizado)` }),
       item('historico', 'Histórico de versões'),
-      item('exportar', 'Exportar XLSX'),
+      item('exportar', 'Exportar Excel'),
       '<hr class="menu-contexto__separador">',
       item('excluir', 'Excluir plano', { perigo: true })
     ].join('');
@@ -7967,7 +7967,7 @@ window.Telas.listaPlanos = (function () {
     Aviso.mostrar(`Versão ${r.num} criada a partir da ${r.origem}`);
   }
 
-  // Excluir plano: confirmação; sem nenhum plano, volta ao primeiro uso (Tela 01)
+  // Excluir plano: confirmação; sem nenhum plano, a lista mostra "Nenhum Plano de Safra cadastrado"
   function excluirPlano(p) {
     Modal.confirmar({
       titulo: 'Excluir plano?',
@@ -7975,7 +7975,7 @@ window.Telas.listaPlanos = (function () {
               As tarefas, recomendações e talhões planejados desse plano serão apagados. Essa ação não pode ser desfeita.`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir plano', classe: 'perigo', acao: () => {
         DADOS.planos.splice(DADOS.planos.indexOf(p), 1);
-        window.dispatchEvent(new HashChangeEvent('hashchange')); // redesenha a tela (lista ou primeiro uso)
+        window.dispatchEvent(new HashChangeEvent('hashchange')); // redesenha a lista
         Aviso.mostrar('Plano excluído');
       } }]
     });
@@ -9062,9 +9062,9 @@ window.Telas.calendarioAgricola = (function () {
   const mesIndice = (d) => d.getFullYear() * 12 + d.getMonth();
   const dataDoMes = (mi) => new Date(Math.floor(mi / 12), mi % 12, 1);
 
-  // Operações do plano (última versão publicada), uma por operação: começa no primeiro talhão (data de plantio + DAP;
-  // Plantio: a data de plantio; Colheita: plantio + ciclo da variedade) e vai até o fim da previsão de conclusão
-  // no último talhão. Entram os talhões incluídos com data de plantio e com a operação planejada.
+  // Operações do plano (última versão publicada), uma por operação: vai da menor à maior data de início entre os
+  // talhões (data de plantio + DAP; Plantio: a data de plantio; Colheita: plantio + ciclo da variedade), sem prazo de
+  // conclusão. Entram os talhões incluídos com data de plantio e com a operação planejada.
   // talhaoOk e opOk: os filtros Talhão, Operação e a legenda da tela.
   function operacoesDoPlano(p, talhaoOk, opOk) {
     const v = Versoes.publicadaComPlanejamento(p);
@@ -9078,7 +9078,6 @@ window.Telas.calendarioAgricola = (function () {
     grupos.forEach((g) => g.operacoes.forEach((op) => {
       let ini = null; let fim = null; let area = 0;
       const estender = (a, b) => { if (!ini || a < ini) ini = a; if (!fim || b > fim) fim = b; };
-      const prazo = op.prazo || (g.tipo === 'Colheita' ? 10 : g.tipo === 'Sementes' ? 3 : 2);
       talhoes.forEach((t) => {
         if (!talhaoOk(t.nome)) return;
         const linhas = Planos.linhasPlantio(opPlantio, t.nome);
@@ -9089,27 +9088,39 @@ window.Telas.calendarioAgricola = (function () {
             const va = DADOS.variedades.find((vv) => vv.nome === l.variedade);
             const ciclo = Util.cicloVariedade(va, p.fazenda, p.safra);
             if (!l.data || !ciclo) return;
-            estender(somaDias(l.data, ciclo), somaDias(l.data, ciclo + prazo - 1));
+            estender(somaDias(l.data, ciclo), somaDias(l.data, ciclo));
             area += Planos.areaLinhaPlantio(linhas, i, t.area) || 0;
           });
           return;
         }
         // Plantio: a data de cada variedade
         if (g.tipo === 'Sementes') {
-          linhas.filter((l) => l.data).forEach((l) => estender(somaDias(l.data, 0), somaDias(l.data, prazo - 1)));
+          linhas.filter((l) => l.data).forEach((l) => estender(somaDias(l.data, 0), somaDias(l.data, 0)));
           area += t.area;
           return;
         }
         const ajuste = op.talhoes && op.talhoes[t.nome];
         if (!ajuste || !Planos.linhasTalhao(op, ajuste).length) return;
         if (op.dap === null || op.dap === undefined) return;
-        estender(somaDias(data, op.dap), somaDias(data, op.dap + prazo - 1));
+        estender(somaDias(data, op.dap), somaDias(data, op.dap));
         area += t.area;
       });
       const o = { nome: op.nome, grupo: g.nome, tipo: g.tipo, cultura: p.cultura, ini, fim, area };
       if (ini && opOk(o)) lista.push(o);
     }));
     return lista.sort((a, b) => a.ini - b.ini);
+  }
+
+  // Área do plano: a soma das áreas de plantio das variedades de cada talhão (última versão atualizada)
+  function areaPlantio(p) {
+    const v = Versoes.ultimaPublicada(p);
+    if (!v) return 0;
+    const op = (Versoes.grupos(p, v).find((g) => g.tipo === 'Sementes') || { operacoes: [] }).operacoes[0];
+    if (!op) return 0;
+    return Util.talhoesPlano(p, v).reduce((soma, t) => {
+      const ls = Planos.linhasPlantio(op, t.nome);
+      return soma + ls.reduce((s, l, i) => s + (l.variedade ? Planos.areaLinhaPlantio(ls, i, t.area) || 0 : 0), 0);
+    }, 0);
   }
 
   // Janela: do mês da primeira operação ao da última
@@ -9161,7 +9172,7 @@ window.Telas.calendarioAgricola = (function () {
     // Hoje: só a linha vertical pontilhada, em todas as linhas (sem etiqueta; o nome fica na legenda)
     const marcaHoje = temHoje ? `<span class="cag__hoje" style="left: ${pct(hoje, j).toFixed(2)}%" aria-hidden="true"></span>` : '';
     const seta = (aberto) => `<span class="cag__seta ${aberto ? '' : 'cag__seta--fechada'}" aria-hidden="true">${Icones.abaixo}</span>`;
-    const areaDe = (lista) => lista.reduce((s, p) => s + (Util.areaCultivo(p, Versoes.ultimaPublicada(p)) || 0), 0);
+    const areaDe = (lista) => lista.reduce((s, p) => s + areaPlantio(p), 0);
 
     // Agrupado por empresa (na ordem do cadastro); dentro, por fazenda, e a safra antes da safrinha.
     // Sem o nível Empresa (Util.comEmpresa): sem a linha da empresa; começa pelas fazendas (fechadas)
@@ -9183,8 +9194,8 @@ window.Telas.calendarioAgricola = (function () {
         const daFazenda = daEmpresa.filter((p) => p.fazenda === f)
           .sort((a, b) => (cicloDe(a) === 'Safrinha') - (cicloDe(b) === 'Safrinha') || a.cultura.localeCompare(b.cultura));
         const cf = `f:${e}|${f}`; const abertaF = fazendasAbertas.has(cf);
-        // Área da fazenda: a dos talhões (uma vez só), a maior entre a safra e a safrinha
-        const areaF = Math.max(...daFazenda.map((p) => Util.areaCultivo(p, Versoes.ultimaPublicada(p)) || 0));
+        // Área da fazenda: a soma das áreas de plantio dos planos (safra e safrinha somadas)
+        const areaF = areaDe(daFazenda);
         linhas.push(`
           <div class="cag__linha cag__linha--fazenda" role="row">
             <span role="cell"><button class="cag__abrir" type="button" data-cag-recolher="${esc(cf)}" aria-expanded="${abertaF}">${seta(abertaF)}<strong>${esc(f)}</strong></button></span>
@@ -9196,13 +9207,13 @@ window.Telas.calendarioAgricola = (function () {
         if (!abertaF) return;
         daFazenda.forEach((p) => {
           const v = Versoes.publicadaComPlanejamento(p);
-          const area = Util.areaCultivo(p, Versoes.ultimaPublicada(p));
+          const area = areaPlantio(p);
           const lista = ops.get(p);
           linhas.push(`
             <div class="cag__linha cag__linha--safra" role="row">
               <span role="cell">${esc(p.safra)}</span>
               <span role="cell">${esc(p.cultura)}</span>
-              <span role="cell" class="cag__num">${area ? Util.area(area) : '<span class="cag__pendente">Pendente</span>'}</span>
+              <span role="cell" class="cag__num">${Util.area(area)}</span>
               <span role="cell" class="cag__tempo cag__tempo--faixas" style="${fundo}">${lista.length ? barras(lista, j)
                 : `<span class="cag__sem">${Versoes.aIniciar(p) ? 'Plano ainda não iniciado' : v ? 'Nenhuma tarefa com data na versão atualizada' : 'Plano ainda sem versão publicada'}</span>`}${marcaHoje}</span>
             </div>`);
@@ -9265,7 +9276,8 @@ window.Telas.cronogramaSafras = (function () {
   const est = { grupo: 'todos' };
 
   const comPublicada = (planos) => planos.filter((p) => Versoes.publicadaComPlanejamento(p));
-  const anos = () => Util.anosAgricolas(comPublicada(DADOS.planos));
+  // Sem plano atualizado: o Ano agrícola de hoje, para o filtro não ficar vazio
+  const anos = () => { const l = Util.anosAgricolas(comPublicada(DADOS.planos)); return l.length ? l : [anoDe(Cal().hojeIso())]; };
   const anoDe = (iso) => { const [a, m] = iso.split('-').map(Number); return String(m >= 9 ? a : a - 1); };
   // Ano agrícola de hoje (ou, sem plano publicado nele, o mais recente)
   const anoAtual = () => { const lista = anos(); const h = anoDe(Cal().hojeIso()); return lista.includes(h) ? h : Util.anoAgricolaMaisRecente(lista); };
@@ -9423,6 +9435,17 @@ window.Telas.cronogramaSafras = (function () {
   function atualizar(conteudo) {
     const caixa = conteudo.querySelector('[data-cs]');
     if (!caixa) return;
+    // Nenhum plano atualizado (nenhum plano, só planos em construção ou nenhum atualizado nos filtros): aviso no
+    // lugar do cronograma
+    if (!comPublicada(DADOS.planos.filter(passa)).length) {
+      caixa.innerHTML = `
+        <div class="painel-vazio cs__vazio">
+          <p class="painel-vazio__titulo">Nenhum Plano de Safra atualizado</p>
+          <p class="painel-vazio__texto">O cronograma mostra apenas planos de safra atualizados.</p>
+          <a class="botao botao--primario cs__ir-planos" href="#/plano-safra">Ir para Planos de Safra</a>
+        </div>`;
+      return;
+    }
     const ano = Array.isArray(filtros.ano) && filtros.ano.length === 1 ? filtros.ano[0] : anoAtual();
     const planos = comPublicada(DADOS.planos.filter(passa));
     const { html, temHoje } = Telas.calendarioAgricola.tabela({
@@ -14251,7 +14274,7 @@ window.Telas.planoOperacoes = (function () {
         ${ui.maisAcoes ? `
           <div class="mais-acoes__menu" role="menu" aria-label="Mais ações">
             ${somenteLeitura ? '' : `<button class="menu-contexto__item" type="button" role="menuitem" data-acao="editar-talhoes">${Icones.talhoes} Editar talhões</button>`}
-            <button class="menu-contexto__item" type="button" role="menuitem" data-acao="exportar-plano">${Icones.baixar} Exportar (.xlsx)</button>
+            <button class="menu-contexto__item" type="button" role="menuitem" data-acao="exportar-plano">${Icones.baixar} Exportar Excel</button>
             <button class="menu-contexto__item" type="button" role="menuitem" data-acao="ver-trocar">${Icones.relogio} Trocar versão</button>
           </div>` : ''}
         ${ui.versoes ? listaVersoes() : ''}
@@ -14282,23 +14305,25 @@ window.Telas.planoOperacoes = (function () {
     const t = e.target;
     if (t.closest('button, a, input, select, textarea, summary, label, [data-acao], [role="tab"], .plano__cabecalho, .mapa, .leaflet-container')) return;
     if (!t.closest('td, .op-cabecalho')) return;
-    // Plantio: o clique na linha abre o painel do talhão (para consultar), sem o aviso
-    if (t.closest('.tabela-variedade tbody tr[data-talhao]')) return;
+    // Plantio: o clique no Talhão ou na Área do talhão abre o painel do talhão (para consultar), sem o aviso; nas
+    // outras colunas, o aviso, como nos demais grupos
+    if (t.closest('.tabela-variedade [data-abre-painel]')) return;
     e.stopPropagation();
     avisoConsulta();
   }
 
-  // "Versão 0.2 · Atualizado" · Cancelar · Criar nova versão (com outra versão em construção: Abrir versão 0.3)
+  // "Versão 0.2 · Atualizado" · Cancelar · Criar nova versão. Com outra versão em construção: o mesmo título,
+  // "Somente consulta. As alterações são feitas na versão em construção." · Cancelar · Abrir versão em construção
+  // (sem o número da versão em construção no texto nem no botão)
   function avisoConsulta() {
     const v = Versoes.aberta(plano);
     const construcao = Versoes.emConstrucao(plano);
     Modal.confirmar({
       titulo: `Versão ${esc(v.num)} · ${Versoes.rotuloStatus(plano, v)}`,
-      texto: construcao
-        ? `Somente consulta. As alterações são feitas na versão ${esc(construcao.num)}, que já está em construção.`
+      texto: construcao ? 'Somente consulta. As alterações são feitas na versão em construção.'
         : 'Somente consulta. Para alterar, crie uma nova versão a partir desta.',
       botoes: [{ rotulo: 'Cancelar' }, construcao
-        ? { rotulo: `Abrir versão ${esc(construcao.num)}`, classe: 'primario', acao: () => abrirVersao(construcao.num) }
+        ? { rotulo: 'Abrir versão em construção', classe: 'primario', acao: () => abrirVersao(construcao.num) }
         : { rotulo: 'Criar nova versão', classe: 'primario', acao: () => acaoVersao('ver-nova') }]
     });
   }
@@ -20258,10 +20283,10 @@ window.Telas.cadastros = (function () {
   // Rotas. "menu" diz qual item do menu fica destacado.
   // "desenhar" devolve o HTML da tela; "aoMostrar" (opcional) roda depois que ele está na página.
   const ROTAS = {
-    // Planos (lista de planos). Sem planos: Tela 01. Com planos: Tela 03.
+    // Planos (lista de planos, Tela 03). Sem nenhum plano, a própria lista mostra "Nenhum Plano de Safra cadastrado"
     'plano-safra':    { titulo: 'Planos de Safra', menu: 'planos',
-                        desenhar: () => temPlanos() ? Telas.listaPlanos.desenhar() : Telas.primeiroUso(),
-                        aoMostrar: (conteudo) => { if (temPlanos()) Telas.listaPlanos.aoMostrar(conteudo); } },
+                        desenhar: () => Telas.listaPlanos.desenhar(),
+                        aoMostrar: (conteudo) => Telas.listaPlanos.aoMostrar(conteudo) },
     // Plano aberto: #/plano/<id>/<aba>, só pela lista de planos. Abre no Planejamento (Tela 04); Resumo = Tela 05
     // (aba calendario); Validação = Tela 04.0 (aba revisao). No menu, fica destacado o item Planos.
     'plano':          { titulo: 'Planejamento', menu: 'planos',
@@ -20269,8 +20294,9 @@ window.Telas.cadastros = (function () {
                         aoMostrar: (conteudo, id, etapa) => Telas.planoOperacoes.aoMostrar(conteudo, buscarPlano(id), etapa) },
     // Cronograma de Safras, com filtros próprios
     'cronograma-safras': { titulo: 'Cronograma de Safras', menu: 'cronograma',
-                        desenhar: () => temPlanos() ? Telas.cronogramaSafras.desenhar() : Telas.semPlanos('cronograma'),
-                        aoMostrar: (conteudo) => { if (temPlanos()) Telas.cronogramaSafras.aoMostrar(conteudo); } },
+                        // Sem plano atualizado (nenhum plano ou só em construção): o próprio Cronograma mostra o aviso
+                        desenhar: () => Telas.cronogramaSafras.desenhar(),
+                        aoMostrar: (conteudo) => Telas.cronogramaSafras.aoMostrar(conteudo) },
     // Gestão da Lavoura (vários planos somados), dois itens no menu: Operações (guias Acompanhamento,
     // Calendário, Desvios de data e Central OS; o nome do grupo leva a ele) e Estoque (guias Desvios de dose e Risco de
     // falta de produto). Calendário e Central OS são guias de Operações: no menu, fica destacado Operações

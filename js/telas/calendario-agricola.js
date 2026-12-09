@@ -36,9 +36,9 @@ window.Telas.calendarioAgricola = (function () {
   const mesIndice = (d) => d.getFullYear() * 12 + d.getMonth();
   const dataDoMes = (mi) => new Date(Math.floor(mi / 12), mi % 12, 1);
 
-  // Operações do plano (última versão publicada), uma por operação: começa no primeiro talhão (data de plantio + DAP;
-  // Plantio: a data de plantio; Colheita: plantio + ciclo da variedade) e vai até o fim da previsão de conclusão
-  // no último talhão. Entram os talhões incluídos com data de plantio e com a operação planejada.
+  // Operações do plano (última versão publicada), uma por operação: vai da menor à maior data de início entre os
+  // talhões (data de plantio + DAP; Plantio: a data de plantio; Colheita: plantio + ciclo da variedade), sem prazo de
+  // conclusão. Entram os talhões incluídos com data de plantio e com a operação planejada.
   // talhaoOk e opOk: os filtros Talhão, Operação e a legenda da tela.
   function operacoesDoPlano(p, talhaoOk, opOk) {
     const v = Versoes.publicadaComPlanejamento(p);
@@ -52,7 +52,6 @@ window.Telas.calendarioAgricola = (function () {
     grupos.forEach((g) => g.operacoes.forEach((op) => {
       let ini = null; let fim = null; let area = 0;
       const estender = (a, b) => { if (!ini || a < ini) ini = a; if (!fim || b > fim) fim = b; };
-      const prazo = op.prazo || (g.tipo === 'Colheita' ? 10 : g.tipo === 'Sementes' ? 3 : 2);
       talhoes.forEach((t) => {
         if (!talhaoOk(t.nome)) return;
         const linhas = Planos.linhasPlantio(opPlantio, t.nome);
@@ -63,27 +62,39 @@ window.Telas.calendarioAgricola = (function () {
             const va = DADOS.variedades.find((vv) => vv.nome === l.variedade);
             const ciclo = Util.cicloVariedade(va, p.fazenda, p.safra);
             if (!l.data || !ciclo) return;
-            estender(somaDias(l.data, ciclo), somaDias(l.data, ciclo + prazo - 1));
+            estender(somaDias(l.data, ciclo), somaDias(l.data, ciclo));
             area += Planos.areaLinhaPlantio(linhas, i, t.area) || 0;
           });
           return;
         }
         // Plantio: a data de cada variedade
         if (g.tipo === 'Sementes') {
-          linhas.filter((l) => l.data).forEach((l) => estender(somaDias(l.data, 0), somaDias(l.data, prazo - 1)));
+          linhas.filter((l) => l.data).forEach((l) => estender(somaDias(l.data, 0), somaDias(l.data, 0)));
           area += t.area;
           return;
         }
         const ajuste = op.talhoes && op.talhoes[t.nome];
         if (!ajuste || !Planos.linhasTalhao(op, ajuste).length) return;
         if (op.dap === null || op.dap === undefined) return;
-        estender(somaDias(data, op.dap), somaDias(data, op.dap + prazo - 1));
+        estender(somaDias(data, op.dap), somaDias(data, op.dap));
         area += t.area;
       });
       const o = { nome: op.nome, grupo: g.nome, tipo: g.tipo, cultura: p.cultura, ini, fim, area };
       if (ini && opOk(o)) lista.push(o);
     }));
     return lista.sort((a, b) => a.ini - b.ini);
+  }
+
+  // Área do plano: a soma das áreas de plantio das variedades de cada talhão (última versão atualizada)
+  function areaPlantio(p) {
+    const v = Versoes.ultimaPublicada(p);
+    if (!v) return 0;
+    const op = (Versoes.grupos(p, v).find((g) => g.tipo === 'Sementes') || { operacoes: [] }).operacoes[0];
+    if (!op) return 0;
+    return Util.talhoesPlano(p, v).reduce((soma, t) => {
+      const ls = Planos.linhasPlantio(op, t.nome);
+      return soma + ls.reduce((s, l, i) => s + (l.variedade ? Planos.areaLinhaPlantio(ls, i, t.area) || 0 : 0), 0);
+    }, 0);
   }
 
   // Janela: do mês da primeira operação ao da última
@@ -135,7 +146,7 @@ window.Telas.calendarioAgricola = (function () {
     // Hoje: só a linha vertical pontilhada, em todas as linhas (sem etiqueta; o nome fica na legenda)
     const marcaHoje = temHoje ? `<span class="cag__hoje" style="left: ${pct(hoje, j).toFixed(2)}%" aria-hidden="true"></span>` : '';
     const seta = (aberto) => `<span class="cag__seta ${aberto ? '' : 'cag__seta--fechada'}" aria-hidden="true">${Icones.abaixo}</span>`;
-    const areaDe = (lista) => lista.reduce((s, p) => s + (Util.areaCultivo(p, Versoes.ultimaPublicada(p)) || 0), 0);
+    const areaDe = (lista) => lista.reduce((s, p) => s + areaPlantio(p), 0);
 
     // Agrupado por empresa (na ordem do cadastro); dentro, por fazenda, e a safra antes da safrinha.
     // Sem o nível Empresa (Util.comEmpresa): sem a linha da empresa; começa pelas fazendas (fechadas)
@@ -157,8 +168,8 @@ window.Telas.calendarioAgricola = (function () {
         const daFazenda = daEmpresa.filter((p) => p.fazenda === f)
           .sort((a, b) => (cicloDe(a) === 'Safrinha') - (cicloDe(b) === 'Safrinha') || a.cultura.localeCompare(b.cultura));
         const cf = `f:${e}|${f}`; const abertaF = fazendasAbertas.has(cf);
-        // Área da fazenda: a dos talhões (uma vez só), a maior entre a safra e a safrinha
-        const areaF = Math.max(...daFazenda.map((p) => Util.areaCultivo(p, Versoes.ultimaPublicada(p)) || 0));
+        // Área da fazenda: a soma das áreas de plantio dos planos (safra e safrinha somadas)
+        const areaF = areaDe(daFazenda);
         linhas.push(`
           <div class="cag__linha cag__linha--fazenda" role="row">
             <span role="cell"><button class="cag__abrir" type="button" data-cag-recolher="${esc(cf)}" aria-expanded="${abertaF}">${seta(abertaF)}<strong>${esc(f)}</strong></button></span>
@@ -170,13 +181,13 @@ window.Telas.calendarioAgricola = (function () {
         if (!abertaF) return;
         daFazenda.forEach((p) => {
           const v = Versoes.publicadaComPlanejamento(p);
-          const area = Util.areaCultivo(p, Versoes.ultimaPublicada(p));
+          const area = areaPlantio(p);
           const lista = ops.get(p);
           linhas.push(`
             <div class="cag__linha cag__linha--safra" role="row">
               <span role="cell">${esc(p.safra)}</span>
               <span role="cell">${esc(p.cultura)}</span>
-              <span role="cell" class="cag__num">${area ? Util.area(area) : '<span class="cag__pendente">Pendente</span>'}</span>
+              <span role="cell" class="cag__num">${Util.area(area)}</span>
               <span role="cell" class="cag__tempo cag__tempo--faixas" style="${fundo}">${lista.length ? barras(lista, j)
                 : `<span class="cag__sem">${Versoes.aIniciar(p) ? 'Plano ainda não iniciado' : v ? 'Nenhuma tarefa com data na versão atualizada' : 'Plano ainda sem versão publicada'}</span>`}${marcaHoje}</span>
             </div>`);

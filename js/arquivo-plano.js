@@ -40,13 +40,12 @@ window.ArquivoPlano = (function () {
       ['exportado_em', Util.hojeISO()], ['exportado_por', DADOS.usuario.nome]
     ];
 
-    // previsao_cumprimento: prazo para encerramento da OS, em dias (vazio = padrão do grupo)
-    const abaOperacoes = [['grupo_operacao', 'tipo_grupo', 'operacao', 'dap', 'previsao_cumprimento']];
+    // Sem o prazo de conclusão das tarefas (nem o da colheita)
+    const abaOperacoes = [['grupo_operacao', 'tipo_grupo', 'operacao', 'dap']];
     plano.grupos.forEach((g) => {
-      if (!g.operacoes.length) abaOperacoes.push([g.nome, g.tipo || '', '', '', '', '']);
-      g.operacoes.forEach((op) => abaOperacoes.push([g.nome, g.tipo || '', op.nome, op.dap ?? '', op.prazo ?? '']));
+      if (!g.operacoes.length) abaOperacoes.push([g.nome, g.tipo || '', '', '']);
+      g.operacoes.forEach((op) => abaOperacoes.push([g.nome, g.tipo || '', op.nome, op.dap ?? '']));
     });
-    if (plantio && plantio.prazoColheita) abaPlano.push(['prazo_colheita', plantio.prazoColheita]);
 
     // Uma linha por variedade (o talhão pode ter várias, cada uma com a sua área de aplicação)
     const abaVariedade = [['fazenda', 'talhao', 'area_talhao', 'area_aplicacao', 'cultura', 'grupo_operacao', 'operacao', 'variedade',

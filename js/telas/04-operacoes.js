@@ -357,7 +357,7 @@ window.Telas.planoOperacoes = (function () {
         ${ui.maisAcoes ? `
           <div class="mais-acoes__menu" role="menu" aria-label="Mais ações">
             ${somenteLeitura ? '' : `<button class="menu-contexto__item" type="button" role="menuitem" data-acao="editar-talhoes">${Icones.talhoes} Editar talhões</button>`}
-            <button class="menu-contexto__item" type="button" role="menuitem" data-acao="exportar-plano">${Icones.baixar} Exportar (.xlsx)</button>
+            <button class="menu-contexto__item" type="button" role="menuitem" data-acao="exportar-plano">${Icones.baixar} Exportar Excel</button>
             <button class="menu-contexto__item" type="button" role="menuitem" data-acao="ver-trocar">${Icones.relogio} Trocar versão</button>
           </div>` : ''}
         ${ui.versoes ? listaVersoes() : ''}
@@ -388,23 +388,25 @@ window.Telas.planoOperacoes = (function () {
     const t = e.target;
     if (t.closest('button, a, input, select, textarea, summary, label, [data-acao], [role="tab"], .plano__cabecalho, .mapa, .leaflet-container')) return;
     if (!t.closest('td, .op-cabecalho')) return;
-    // Plantio: o clique na linha abre o painel do talhão (para consultar), sem o aviso
-    if (t.closest('.tabela-variedade tbody tr[data-talhao]')) return;
+    // Plantio: o clique no Talhão ou na Área do talhão abre o painel do talhão (para consultar), sem o aviso; nas
+    // outras colunas, o aviso, como nos demais grupos
+    if (t.closest('.tabela-variedade [data-abre-painel]')) return;
     e.stopPropagation();
     avisoConsulta();
   }
 
-  // "Versão 0.2 · Atualizado" · Cancelar · Criar nova versão (com outra versão em construção: Abrir versão 0.3)
+  // "Versão 0.2 · Atualizado" · Cancelar · Criar nova versão. Com outra versão em construção: o mesmo título,
+  // "Somente consulta. As alterações são feitas na versão em construção." · Cancelar · Abrir versão em construção
+  // (sem o número da versão em construção no texto nem no botão)
   function avisoConsulta() {
     const v = Versoes.aberta(plano);
     const construcao = Versoes.emConstrucao(plano);
     Modal.confirmar({
       titulo: `Versão ${esc(v.num)} · ${Versoes.rotuloStatus(plano, v)}`,
-      texto: construcao
-        ? `Somente consulta. As alterações são feitas na versão ${esc(construcao.num)}, que já está em construção.`
+      texto: construcao ? 'Somente consulta. As alterações são feitas na versão em construção.'
         : 'Somente consulta. Para alterar, crie uma nova versão a partir desta.',
       botoes: [{ rotulo: 'Cancelar' }, construcao
-        ? { rotulo: `Abrir versão ${esc(construcao.num)}`, classe: 'primario', acao: () => abrirVersao(construcao.num) }
+        ? { rotulo: 'Abrir versão em construção', classe: 'primario', acao: () => abrirVersao(construcao.num) }
         : { rotulo: 'Criar nova versão', classe: 'primario', acao: () => acaoVersao('ver-nova') }]
     });
   }
