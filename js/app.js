@@ -123,6 +123,7 @@
     const { nome, parametro, extra } = rotaAtual();
     const rota = ROTAS[nome];
 
+    window.hashAnterior = hashAtual; // a tela do plano usa para saber se veio de fora dele
     hashAtual = location.hash;
     // O plano aberto não muda o menu: fica como o usuário deixou
 

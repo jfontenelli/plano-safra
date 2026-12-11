@@ -166,7 +166,7 @@ window.Telas.indicadores = (function () {
           <span class="resumo-vazio__icone" aria-hidden="true">${Icones.broto}</span>
           <h3 class="resumo-vazio__titulo">Nenhum planejamento de plantio cadastrado</h3>
           <p class="resumo-vazio__texto">Defina as variedades e data de plantio para visualizar a previsão de plantio e colheita.</p>
-          ${ctx.irParaTabela ? `<button class="botao botao--primario" type="button" data-acao="ind-ir-tabela">Ir para o Planejamento ${Icones.seta}</button>` : ''}
+          ${ctx.irParaTabela ? `<button class="botao botao--primario" type="button" data-acao="ind-ir-tabela">Planejar Plantio ${Icones.seta}</button>` : ''}
         </div>`;
     }
     return `

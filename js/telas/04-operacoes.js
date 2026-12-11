@@ -55,6 +55,12 @@ window.Telas.planoOperacoes = (function () {
       jaExiste: false,         // cabeçalho: aviso "Já existe uma versão em construção" (Criar nova versão)
       maisAcoes: false,        // cabeçalho: menu "Mais ações" aberto
     };
+    // Ao abrir o plano ou voltar a ele (vindo de outra página), o Planejamento abre sempre no grupo Plantio (11/12/2026);
+    // dentro do plano (trocar de aba, Validação › Planejar), fica no grupo escolhido
+    if (!String(window.hashAnterior || '').startsWith(`#/plano/${plano.id}`)) {
+      const g = plano.grupos.find(ehSemente) || plano.grupos[0];
+      if (g && ui.grupoId !== g.id) { ui.grupoId = g.id; ui.filtroTalhoes = 'todos'; ui.marcados = new Set(); }
+    }
     ui.versoes = null;
     ui.jaExiste = false;
     ui.maisAcoes = false;
@@ -388,9 +394,6 @@ window.Telas.planoOperacoes = (function () {
     const t = e.target;
     if (t.closest('button, a, input, select, textarea, summary, label, [data-acao], [role="tab"], .plano__cabecalho, .mapa, .leaflet-container')) return;
     if (!t.closest('td, .op-cabecalho')) return;
-    // Plantio: o clique no Talhão ou na Área do talhão abre o painel do talhão (para consultar), sem o aviso; nas
-    // outras colunas, o aviso, como nos demais grupos
-    if (t.closest('.tabela-variedade [data-abre-painel]')) return;
     e.stopPropagation();
     avisoConsulta();
   }
@@ -1203,7 +1206,7 @@ window.Telas.planoOperacoes = (function () {
     const colunas = Planos.colunasDose(op);
     const vazio = !talhoesFazenda.length ? `Nenhum talhão cadastrado na fazenda ${esc(plano.fazenda)}.`
       : !visiveis.length ? `Todos os talhões já têm ${T().nome}.` : '';
-    const nColunas = colunas.length + (marcar ? 3 : 2) + 2; // + Produtividade histórica e Variedade planejada
+    const nColunas = colunas.length + (marcar ? 3 : 2) + 3; // + Área de plantio, Produtividade histórica e Variedade planejada
     return `
       ${filtrosTalhoes([
         { valor: 'todos', rotulo: `Todos os talhões: ${talhoesFazenda.length}` },
@@ -1214,7 +1217,7 @@ window.Telas.planoOperacoes = (function () {
           <thead><tr>
             ${marcar ? `<th class="tabela__marcar"><input type="checkbox" data-acao="marcar-todos" aria-label="Marcar todos"
                  ${todos ? 'checked' : ''} ${visiveis.length ? '' : 'disabled'}></th>` : ''}
-            <th>Talhão</th><th class="tabela__numero">Área (ha)</th><th class="tabela__numero tabela__th-quebra" title="${esc(textoSafrasMedia())}">Produtividade histórica (${unidadeProdutividade()})</th><th>Variedade planejada</th>
+            <th>Talhão</th><th class="tabela__numero">Área do talhão (ha)</th><th class="tabela__numero" title="Soma das áreas das variedades do talhão no Plantio">Área de plantio (ha)</th><th class="tabela__numero tabela__th-quebra" title="${esc(textoSafrasMedia())}">Produtividade histórica (${unidadeProdutividade()})</th><th>Variedade planejada</th>
             ${colunas.map((l) => `<th class="tabela__numero">${rotuloProduto(l)} ${seloTipo(l)}</th>`).join('')}
           </tr></thead>
           <tbody>
@@ -1242,6 +1245,7 @@ window.Telas.planoOperacoes = (function () {
                   ${marcar ? `<td class="tabela__marcar"><input type="checkbox" data-acao="marcar" data-talhao="${esc(t.nome)}" aria-label="Marcar ${esc(t.nome)}" ${ui.marcados.has(t.nome) ? 'checked' : ''}></td>` : ''}
                   <th scope="row" class="tabela__talhao">${esc(t.nome)}</th>
                   <td class="tabela__numero${editar ? ' tabela__calculada' : ''}">${Util.area(t.area).replace(' ha', '')}</td>
+                  <td class="tabela__numero${editar ? ' tabela__calculada' : ''}">${areaPlantioTexto(t)}</td>
                   <td class="tabela__numero${editar ? ' tabela__calculada' : ''}">${historicoLeitura(t.nome)}</td>
                   <td${cinza}>${temVariedade(t.nome) ? esc(variedadesTexto(opPlantio(), t.nome)) : '<span class="tabela__nao-recebe">Não planejado</span>'}</td>
                   ${doses}
@@ -1251,6 +1255,14 @@ window.Telas.planoOperacoes = (function () {
         </table>
       </div>
       ${marcar ? barraDefinir(op) : ''}`;
+  }
+
+  // 11/12/2026: Área de plantio do talhão (Defensivo e Fertilidade): a soma das áreas das variedades no Plantio; sem variedade, "—"
+  function areaPlantioTexto(t) {
+    const op = opPlantio();
+    const ls = op ? Planos.linhasPlantio(op, t.nome) : [];
+    const soma = ls.reduce((s_, l, i) => s_ + (l.variedade ? Planos.areaLinhaPlantio(ls, i, areaTalhaoDe(t.nome)) || 0 : 0), 0);
+    return soma > 0 ? Util.area(soma).replace(' ha', '') : '<span class="tabela__nao-recebe">—</span>';
   }
 
   // Dose do talhão na célula. Ao passar o mouse: dose própria ou a padrão da recomendação
@@ -1353,7 +1365,7 @@ window.Telas.planoOperacoes = (function () {
             <button class="botao botao--perigo-leve barra-definir__excluir" type="button" data-acao="excluir-marcados">${Icones.lixeira} Excluir ${T().nome}</button>` : ''}
           <button class="botao botao--secundario barra-definir__limpar" type="button" data-acao="limpar-selecao"
                   title="Desmarcar todos os talhões" aria-label="Cancelar seleção: desmarcar todos os talhões">Cancelar</button>`
-        : `<span class="barra-definir__texto">${Icones.info} Selecione vários talhões para planejar em lote</span>`}
+        : `<span class="barra-definir__texto">${Icones.info} Selecione um ou mais talhões para planejar a recomendação</span>`}
         <button class="botao botao--primario" type="button" data-acao="definir-recomendacao" ${n ? '' : 'disabled'}>Planejar</button>
       </div>`;
   }
@@ -1721,7 +1733,7 @@ window.Telas.planoOperacoes = (function () {
   const COLUNAS_PLANTIO = [
     { id: 'talhao', rotulo: 'Talhão', valor: (op, r) => r.t.nome },
     { id: 'area', rotulo: 'Área do talhão', sub: '(ha)', numero: true, valor: (op, r) => r.t.area },
-    { id: 'aplicacao', rotulo: 'Área de aplicação', sub: '(ha)', numero: true, valor: (op, r) => r.area },
+    { id: 'aplicacao', rotulo: 'Área de plantio', sub: '(ha)', numero: true, valor: (op, r) => r.area },
     { id: 'produtividade', rotulo: 'Produtividade histórica', sub: '(sc/ha)', dica: 'Média das últimas 3 safras', centro: true, valor: (op, r) => mediaHistorica(historicoTalhao(r.t.nome)) },
     { id: 'variedade', rotulo: 'Variedade', valor: (op, r) => r.l.variedade || null },
     { id: 'ciclo', rotulo: 'Ciclo', sub: '(dias)', numero: true, valor: (op, r) => { const v = r.l.variedade ? variedadeDoCadastro(r.l.variedade) : null; return v && cicloV(v) ? cicloV(v) : null; } },
@@ -1821,8 +1833,8 @@ window.Telas.planoOperacoes = (function () {
   // ----- Cartão da operação de plantio -----
   function detalheSemente(op) {
     if (!op.plantio) op.plantio = {};
-    const comPainel = ['talhoes', 'mapa'].includes(ui.visaoSemente || 'talhoes') &&
-      ui.painelTalhao && talhoesFazenda.some((t) => t.nome === ui.painelTalhao);
+    // Painel do talhão em rascunho desde 09/12/2026 (rascunhos/painel-talhao/README.md): não abre mais
+    const comPainel = false;
     // Painel expandido: ocupa a área da tabela (o cartão da operação fica escondido até reduzir ou fechar)
     return `
       <div class="semente-layout ${comPainel && ui.painelExpandido ? 'semente-layout--painel-cheio' : ''}">
@@ -1830,7 +1842,6 @@ window.Telas.planoOperacoes = (function () {
           <div class="semente-cabecalho">
             <div class="semente-cabecalho__titulos">
               ${cabecalhoPaginaInteira(op)}
-              ${ui.visaoSemente === 'indicadores' ? '' : '<p class="semente-cabecalho__sub">Selecione um talhão para definir a variedade de plantio.</p>'}
             </div>
             ${visoesVariedade()}
           </div>
@@ -1870,7 +1881,7 @@ window.Telas.planoOperacoes = (function () {
                 <th>Talhão</th>
                 <th class="tabela__centro" title="Média das últimas 3 safras">Produtividade histórica (${u})</th>
                 <th class="tabela__numero">Área do talhão (ha)</th>
-                ${ops.map((op) => `<th class="tabela__numero" title="${esc(op.nome)} · DAP ${op.dap ?? '—'}">Área de aplicação (ha)</th>`).join('')}
+                ${ops.map((op) => `<th class="tabela__numero" title="${esc(op.nome)} · DAP ${op.dap ?? '—'}">Área da operação (ha)</th>`).join('')}
               </tr></thead>
               <tbody>
                 ${talhoesFazenda.length ? talhoesFazenda.map((t) => `
@@ -1913,7 +1924,7 @@ window.Telas.planoOperacoes = (function () {
           ${comOperacao ? `<button class="botao botao--perigo-leve barra-definir__excluir" type="button" data-acao="campo-excluir">${Icones.lixeira} Excluir tarefa</button>` : ''}
           <button class="botao botao--secundario barra-definir__limpar" type="button" data-acao="limpar-selecao"
                   title="Desmarcar todos os talhões" aria-label="Cancelar seleção: desmarcar todos os talhões">Cancelar</button>`
-        : `<span class="barra-definir__texto">${Icones.info} Selecione vários talhões para planejar em lote</span>`}
+        : `<span class="barra-definir__texto">${Icones.info} Selecione um ou mais talhões para planejar a tarefa</span>`}
         <button class="botao botao--primario" type="button" data-acao="campo-definir" ${n ? '' : 'disabled'}>Planejar</button>
       </div>`;
   }
@@ -1947,7 +1958,7 @@ window.Telas.planoOperacoes = (function () {
     const ops = operacoesOrdenadas(grupo);
     const linhas = dc.linhas.map((l, vi) => `
         <div class="composicao__linha" data-var="${vi}">
-          <div class="campo"><input class="campo__controle ${classeErro(`nome${vi}`)}" data-campo="dc-nome" data-var="${vi}" list="dc-ops"
+          <div class="campo"><input class="campo__controle ${classeErro(`nome${vi}`)}" data-campo="dc-nome" data-var="${vi}" ${dc.opId ? 'readonly title="O nome da tarefa vem do ERP Compass"' : 'list="dc-ops"'}
                  autocomplete="off" placeholder="Nome da tarefa" value="${esc(l.nome)}" aria-label="Nome da tarefa ${vi + 1}"></div>
           <div class="campo"><input class="campo__controle ${classeErro(`dap${vi}`)}" data-campo="dc-dap" data-var="${vi}" inputmode="numeric"
                  autocomplete="off" placeholder="Ex.: -30" value="${esc(String(l.dap))}" aria-label="DAP da tarefa ${vi + 1}"></div>
@@ -1969,7 +1980,7 @@ window.Telas.planoOperacoes = (function () {
             <button class="botao-icone" type="button" data-acao="dc-fechar" aria-label="Fechar">${Icones.fechar}</button>
           </div>
           <div class="definir__corpo">
-            <p class="campo__ajuda plantio__orientacao">Informe as tarefas, o DAP e a área de cada uma em cada talhão marcado. Ao salvar, substitui as tarefas desses talhões.</p>
+            <p class="campo__ajuda plantio__orientacao">${dc.opId ? 'Informe o DAP e a área da tarefa em cada talhão marcado. Ao salvar, substitui a área desses talhões.' : 'Informe as tarefas, o DAP e a área de cada uma em cada talhão marcado. Ao salvar, substitui as tarefas desses talhões.'}</p>
             <datalist id="dc-ops">${ops.map((o) => `<option value="${esc(o.nome)}">`).join('')}</datalist>
             <div class="composicao composicao--campo">
               <div class="composicao__linha composicao__cab" aria-hidden="true">
@@ -1994,7 +2005,7 @@ window.Telas.planoOperacoes = (function () {
     dc.erros = {};
     const vistos = new Set();
     const ops = grupo.operacoes;
-    // Modal da operação da página: grava nela (mudar o nome no modal renomeia a operação)
+    // Modal da tarefa da página: grava nela (o nome vem do ERP Compass e não se edita)
     const daPagina = dc.opId ? ops.find((o) => o.id === dc.opId) : null;
     const achar = (nome) => daPagina || ops.find((o) => Util.normalizar(o.nome) === Util.normalizar(nome));
     const linhas = dc.linhas.filter((l) => String(l.nome).trim() || String(l.dap).trim() || (String(l.pct).trim() && String(l.pct).trim() !== '100'));
@@ -2090,7 +2101,7 @@ window.Telas.planoOperacoes = (function () {
   // onde fica o gráfico safra a safra
   function linkHistorico(talhao) {
     const h = historicoTalhao(talhao);
-    return h.length ? umaCasa(mediaHistorica(h)) : 'Sem histórico';
+    return h.length ? umaCasa(mediaHistorica(h)) : '—'; // 11/12/2026: sem histórico, "—" (como nos outros grupos)
   }
 
   // Linha de uma variedade na tabela do Plantio (r = linhaInfo). Em construção, Área de aplicação, Variedade, Plantio e
@@ -2128,9 +2139,10 @@ window.Telas.planoOperacoes = (function () {
       ? campo('tb-germinacao', r.germ ? numeroTexto(r.germ) : '', 'celula--numero', 'Germinação', 'inputmode="decimal"', String(Planos.GERMINACAO_PADRAO))
       : r.germ ? numeroTexto(r.germ) : vazio;
     // Área de aplicação: falta informar quando o talhão tem mais de uma variedade e esta está sem área
-    const faltaArea = r.linhas.length > 1 && !(r.area > 0);
+    // linha limpa pelo Limpar conteúdo (sem variedade e sem área): exibe "—", sem vermelho
+    const faltaArea = r.linhas.length > 1 && !(r.area > 0) && !(r.l.limpa && !r.l.variedade);
     const aplicacao = editar
-      ? campo('tb-area', r.area !== null && r.area !== undefined ? numeroTexto(r.area) : '', `celula--numero ${faltaArea ? 'celula--erro' : ''}`, 'Área de aplicação', 'inputmode="decimal"', faltaArea ? 'Informe' : '—')
+      ? campo('tb-area', r.area !== null && r.area !== undefined ? numeroTexto(r.area) : '', `celula--numero ${faltaArea ? 'celula--erro' : ''}`, 'Área de plantio', 'inputmode="decimal"', faltaArea ? 'Informe' : '—')
       : r.area !== null && r.area !== undefined ? numeroTexto(r.area) : vazio;
     // Inserir, excluir e limpar a linha: botão direito na linha (menu, como na aba Revisão)
     const acoes = '';
@@ -2143,8 +2155,8 @@ window.Telas.planoOperacoes = (function () {
             ${ui.marcados.size ? `title="${tituloLinha(nome, chaveLinha(t.nome, i), 'abrir')}"` : ''}>
           ${marcar ? `<td class="tabela__marcar"><input type="checkbox" data-acao="marcar" data-talhao="${nome}" data-chave="${esc(chaveLinha(t.nome, i))}"
               aria-label="Marcar ${nome}${l.variedade ? ` · ${esc(l.variedade)}` : ''}" ${ui.marcados.has(chaveLinha(t.nome, i)) ? 'checked' : ''}></td>` : ''}
-          <th scope="row" class="tabela__talhao" data-abre-painel ${ui.marcados.size ? '' : `title="Clique para abrir o painel do ${nome}"`}><span class="tabela__talhao-nome">${nome}${acoes}</span></th>
-          <td class="tabela__numero${calc}" data-abre-painel ${ui.marcados.size ? dicaCalc : `title="Clique para abrir o painel do ${nome}"`}>${Util.area(t.area).replace(' ha', '')}</td>
+          <th scope="row" class="tabela__talhao" data-abre-painel ${ui.marcados.size ? '' : `title="Clique para planejar o plantio do ${nome}"`}><span class="tabela__talhao-nome">${nome}${acoes}</span></th>
+          <td class="tabela__numero${calc}" data-abre-painel ${ui.marcados.size ? dicaCalc : `title="Clique para planejar o plantio do ${nome}"`}>${Util.area(t.area).replace(' ha', '')}</td>
           <td class="tabela__numero${ed}">${aplicacao}</td>
           <td class="tabela__centro">${linkHistorico(t.nome)}</td>
           <td class="tabela__expandir${ed}">${variedade}</td>
@@ -2194,7 +2206,7 @@ window.Telas.planoOperacoes = (function () {
     if (!n) {
       return `
       <div class="barra-acao barra-acao--vazia" role="region" aria-label="Planejar plantio">
-        <p class="barra-acao__selecao">${Icones.info} Selecione vários talhões para planejar em lote</p>
+        <p class="barra-acao__selecao">${Icones.info} Selecione um ou mais talhões para planejar o plantio</p>
         <button class="botao botao--primario barra-acao__definir" type="button" disabled>Planejar</button>
       </div>`;
     }
@@ -2651,7 +2663,7 @@ window.Telas.planoOperacoes = (function () {
       <div class="mapa-area">
         ${semGeometria ? `<p class="mapa__sem">${Icones.info} A Fazenda ${esc(plano.fazenda)} ainda não tem o desenho dos talhões.</p>`
           : `<div id="mapa-variedades" class="mapa" role="region" aria-label="Mapa de variedades por talhão"></div>
-             <p class="mapa__dica">${Icones.info} Selecione um talhão para definir a variedade.</p>`}
+             <p class="mapa__dica">${Icones.info} Clique em um talhão para planejar o plantio.</p>`}
       </div>`;
   }
 
@@ -2713,7 +2725,7 @@ window.Telas.planoOperacoes = (function () {
         // Nome fixo no meio do talhão, pequeno
         L.marker(pg.centro, { interactive: false, keyboard: false,
           icon: L.divIcon({ className: 'mapa-rotulo', html: esc(pg.talhao), iconSize: null }) }).addTo(mapa);
-        if (propria) poligono.on('click', () => abrirPainel(pg.talhao));
+        if (propria && !somenteLeitura) poligono.on('click', () => planejarTalhao(pg.talhao));
         pontos.push(...Geo.pontos(pg.coords));
         soma += pg.area; sLat += pg.centro[0] * pg.area; sLng += pg.centro[1] * pg.area;
       });
@@ -2882,13 +2894,20 @@ window.Telas.planoOperacoes = (function () {
     desenharTudo();
   }
 
-  // Limpar conteúdo da linha: variedade, data e população em branco (a área fica); com Desfazer
+  // Limpar conteúdo da linha: variedade, data, população e área em branco; com Desfazer
   function limparLinhaPlantio(op, talhao, vi) {
     const antes = Planos.linhasPlantio(op, talhao).map((l) => ({ ...l }));
     if (!antes[vi]) return;
-    const ls = antes.map((l) => ({ ...l }));
-    ls[vi] = { ...ls[vi], variedade: '', data: '', populacao: null, novo: true };
-    op.plantio[talhao] = ls;
+    // 11/12/2026: também apaga a área. Com uma variedade, o talhão volta a "Não planejado"; com mais de uma, a linha
+    // fica em branco (área "—") e a área dela passa para as outras variedades, na proporção de cada uma
+    const outras = antes.filter((x, i) => i !== vi).map((l) => ({ ...l }));
+    if (!outras.length) delete op.plantio[talhao];
+    else {
+      areasAoTirar(outras, areaTalhaoDe(talhao));
+      if (outras.length === 1) outras[0].area = areaTalhaoDe(talhao); // a que sobra fica com o talhão inteiro, em número (a linha limpa não conta)
+      outras.splice(vi, 0, { ...antes[vi], variedade: '', data: '', populacao: null, area: null, areaDigitada: false, novo: true, limpa: true });
+      op.plantio[talhao] = outras;
+    }
     alterou(); desenharTudo();
     Aviso.mostrar(`Linha do ${esc(talhao)} limpa`, { acao: 'Desfazer', aoAgir: () => { op.plantio[talhao] = antes; alterou(); desenharTudo(); } });
   }
@@ -2936,7 +2955,19 @@ window.Telas.planoOperacoes = (function () {
     desenharMantendoFoco('.definir');
   }
 
+  // Clique num talhão (Talhão ou Área do talhão na tabela, ou o talhão no mapa): o Planejar plantio só com ele, com as
+  // variedades que ele já tem; ao fechar sem salvar, a marcação some
+  function planejarTalhao(talhao) {
+    const op = opAtual();
+    const n = Math.max(1, Planos.linhasPlantio(op, talhao).length);
+    ui.marcados = new Set(Array.from({ length: n }, (_, i) => chaveLinha(talhao, i)));
+    abrirPlantio(op);
+    if (ui.plantando) ui.plantando.sozinho = true;
+  }
+
   function fecharPlantio() {
+    // 11/12/2026: Cancelar e Fechar desmarcam os talhões, aberto pelo clique no talhão ou pelo botão Planejar
+    if (ui.plantando) ui.marcados = new Set();
     ui.plantando = null;
     desenharMantendoFoco('[data-acao="definir-plantio"]');
   }
@@ -3010,8 +3041,8 @@ window.Telas.planoOperacoes = (function () {
             <button class="botao-icone" type="button" data-acao="pl-fechar" aria-label="Fechar">${Icones.fechar}</button>
           </div>
           <div class="definir__corpo">
-            <p class="campo__ajuda plantio__orientacao">${pl.emHa ? 'Informe as variedades e a área de cada uma no talhão. Ao aplicar, substitui as variedades do talhão.'
-              : 'Informe as variedades e a participação de cada uma na área de cada talhão marcado. Ao aplicar, substitui as variedades desses talhões.'}</p>
+            <p class="campo__ajuda plantio__orientacao">${pl.emHa ? 'Defina as variedades e suas respectivas áreas no talhão. Ao salvar, o planejamento anterior será substituído.'
+              : 'Defina as variedades e suas respectivas áreas nos talhões. Ao salvar, o planejamento anterior será substituído.'}</p>
             <div class="composicao">
               <div class="composicao__linha composicao__cab" aria-hidden="true">
                 <span>Variedade</span><span>${pl.emHa ? 'Área (ha)' : 'Área (%)'}</span><span>Data de plantio</span><span title="População de plantas (mil plantas/ha)">Pop. mil/ha</span><span>Germinação (%)</span><span></span>
@@ -3056,10 +3087,15 @@ window.Telas.planoOperacoes = (function () {
       const pct = Util.numero(l.pct);
       if (!(pct > 0)) pl.erros[`pct${vi}`] = pl.emHa ? `Variedade ${vi + 1}: informe a área em ha (maior que zero).`
         : `Variedade ${vi + 1}: informe a participação em % (maior que zero).`;
+      // 11/12/2026: data de plantio, população e germinação obrigatórias; a data dentro da safra do plano
       if (pl.datasTexto[vi]) pl.erros[`data${vi}`] = 'Data inválida. Use dd/mm/aaaa.';
-      if ((l.populacao || '').trim() && !(Util.numero(l.populacao) > 0)) pl.erros[`populacao${vi}`] = `Variedade ${vi + 1}: população maior que zero.`;
+      else if (!l.data) pl.erros[`data${vi}`] = `Variedade ${vi + 1}: informe a data de plantio.`;
+      else if (erroDataSafra(l.data)) pl.erros[`data${vi}`] = erroDataSafra(l.data);
+      if (!(l.populacao || '').trim()) pl.erros[`populacao${vi}`] = `Variedade ${vi + 1}: informe a população.`;
+      else if (!(Util.numero(l.populacao) > 0)) pl.erros[`populacao${vi}`] = `Variedade ${vi + 1}: população maior que zero.`;
       const g = Util.numero(l.germinacao || '');
-      if ((l.germinacao || '').trim() && !(g > 0 && g <= 100)) pl.erros[`germinacao${vi}`] = `Variedade ${vi + 1}: germinação de 1 a 100.`;
+      if (!(l.germinacao || '').trim()) pl.erros[`germinacao${vi}`] = `Variedade ${vi + 1}: informe a germinação.`;
+      else if (!(g > 0 && g <= 100)) pl.erros[`germinacao${vi}`] = `Variedade ${vi + 1}: germinação de 1 a 100.`;
     });
     const nomes = pl.linhas.map((l) => l.variedade).filter(Boolean);
     if (new Set(nomes).size !== nomes.length) pl.erros.composicao = 'A mesma variedade aparece duas vezes.';
@@ -3086,9 +3122,17 @@ window.Telas.planoOperacoes = (function () {
     if (!comPlantio.length) { aplicar(); return; }
     Modal.confirmar({
       titulo: `Substituir o plantio de ${comPlantio.length} ${comPlantio.length === 1 ? 'talhão' : 'talhões'}?`,
-      texto: `${comPlantio.length <= 4 ? comPlantio.map(esc).join(', ') : `${comPlantio.length} talhões`} já ${comPlantio.length === 1 ? 'tem' : 'têm'} variedades planejadas. Elas serão trocadas pela composição deste modal.`,
+      // 11/12/2026: texto da usuária, com os nomes dos talhões
+      texto: `${comPlantio.length === 1 ? `O talhão ${esc(comPlantio[0])} já possui` : `Os talhões ${comPlantio.slice(0, -1).map(esc).join(', ')} e ${esc(comPlantio[comPlantio.length - 1])} já possuem`} plantio planejado. Ao confirmar, o planejamento anterior será substituído pelo novo.`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Substituir plantio', classe: 'primario', acao: aplicar }]
     });
+  }
+
+  // Data de plantio fora da safra do plano (início e fim do cadastro da safra): a mensagem; dentro, ''
+  function erroDataSafra(iso) {
+    const c = Util.cadastroSafra(plano.safra) || {};
+    if (!iso || !c.inicio || !c.fim || (iso >= c.inicio && iso <= c.fim)) return '';
+    return `Data fora da safra ${esc(plano.safra)} (${dataCompleta(c.inicio)} a ${dataCompleta(c.fim)}).`;
   }
 
   function temPlantio(op, talhao) {
@@ -3104,7 +3148,7 @@ window.Telas.planoOperacoes = (function () {
     marcadas.forEach((m) => { (porTalhao[m.talhao] = porTalhao[m.talhao] || []).push(m.vi); });
     Modal.confirmar({
       titulo: `Excluir ${n === 1 ? 'o plantio da linha marcada' : `o plantio de ${n} linhas`}?`,
-      texto: `Variedade, área de aplicação, data de plantio e população ${n === 1 ? 'dessa linha serão apagadas' : 'dessas linhas serão apagadas'}. Essa ação não pode ser desfeita.`,
+      texto: `Variedade, área de plantio, data de plantio e população ${n === 1 ? 'dessa linha serão apagadas' : 'dessas linhas serão apagadas'}. Essa ação não pode ser desfeita.`,
       botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir plantio', classe: 'perigo', acao: () => {
         Object.entries(porTalhao).forEach(([t, vis]) => {
           const ficam = Planos.linhasPlantio(op, t).filter((l, vi) => !vis.includes(vi)).map((l) => ({ ...l }));
@@ -3132,6 +3176,7 @@ window.Telas.planoOperacoes = (function () {
     if (campo === 'tb-data') {
       const iso = texto ? dataDeTexto(texto) : ''; // só a data completa, dd/mm/aaaa
       if (iso === null) return { erro: 'Data inválida. Use dd/mm/aaaa.' };
+      if (erroDataSafra(iso)) return { erro: erroDataSafra(iso) };
       mudarLinha(op, t, vi, { data: iso });
       return { mostrar: iso ? dataCompleta(iso) : '' };
     }
@@ -3154,10 +3199,29 @@ window.Telas.planoOperacoes = (function () {
     // Área de aplicação: com mais de uma variedade, as outras se ajustam na proporção (o talhão fecha sempre a área toda)
     if (campo === 'tb-area') {
       const n = texto ? Util.numero(texto) : null;
-      const erro = texto && n === null ? 'Área de aplicação: informe um número.' : erroArea(op, t, vi, n, true);
+      const erro = texto && n === null ? 'Área de plantio: informe um número.' : erroArea(op, t, vi, n, true);
       if (erro) return { erro };
       const ls = linhasDe(op, t);
-      if (ls.length > 1 && n !== null) {
+      // Área apagada (11/12/2026): nunca fica vazia nem apaga a linha. Com mais de uma variedade, volta a ser a área
+      // do talhão menos a soma das outras; com uma, a área do talhão inteira
+      if (n === null) {
+        if (ls[vi] && ls[vi].limpa && !ls[vi].variedade && !temArea(ls[vi].area)) return { mostrar: '' }; // linha limpa continua "—"
+        if (ls.length > 1) {
+          const outras = ls.reduce((s_, l, i) => s_ + (i === vi ? 0 : (Number(l.area) || 0)), 0);
+          const resto = Math.round((areaTalhaoDe(t) - outras) * 10) / 10;
+          if (!(resto > 0)) return { erro: 'Área de plantio: informe um número maior que zero.' };
+          ls[vi] = { ...ls[vi], area: resto, areaDigitada: true };
+          op.plantio[t] = ls;
+          return { mostrar: numeroTexto(resto) };
+        }
+        if (ls[vi]) {
+          ls[vi] = { ...ls[vi], area: null, areaDigitada: false };
+          const l = ls[vi];
+          if (l.variedade || l.data || l.populacao) op.plantio[t] = ls; else delete op.plantio[t];
+        }
+        return { mostrar: numeroTexto(areaTalhaoDe(t)) };
+      }
+      if (ls.length > 1) {
         areasAoMudar(ls, vi, n, areaTalhaoDe(t));
         op.plantio[t] = ls;
         avisarSemArea(ls.filter((l) => !(Number(l.area) > 0)).map((l) => l.variedade));
@@ -3240,7 +3304,8 @@ window.Telas.planoOperacoes = (function () {
     ls[vi] = { ...base, ...mudanca };
     delete ls[vi].novo;
     if (!ls[vi].populacao) ls[vi].populacao = null;
-    const ficam = ls.filter((l) => l && (l.novo || l.variedade || l.data || l.populacao || (ls.length > 1 && temArea(l.area))));
+    // a área digitada também fica (11/12/2026: no talhão sem plantio, a área informada antes da variedade se perdia)
+    const ficam = ls.filter((l) => l && (l.novo || l.variedade || l.data || l.populacao || (ls.length > 1 && temArea(l.area)) || (l.areaDigitada && temArea(l.area))));
     if (ficam.length) op.plantio[talhao] = ficam; else delete op.plantio[talhao];
   }
 
@@ -3248,7 +3313,7 @@ window.Telas.planoOperacoes = (function () {
   // soEla: só confere a área da própria variedade (as outras se ajustam a ela)
   function erroArea(op, talhao, vi, area, soEla = false) {
     if (area === null) return '';
-    if (!(area > 0)) return 'Área de aplicação: informe um número maior que zero.';
+    if (!(area > 0)) return 'Área de plantio: informe um número maior que zero.';
     if (soEla && Planos.linhasPlantio(op, talhao).length > 1) {
       const total = areaTalhaoDe(talhao);
       return area > total + 0.001 ? `A área passa da área do ${talhao} (${numeroTexto(total)} ha).` : '';
@@ -3427,15 +3492,14 @@ window.Telas.planoOperacoes = (function () {
     if (etapa === 'calendario' && Telas.calendario.aoClicar(e, ctxCalendario(), acoesCalendario)) return;
     if (etapa !== 'calendario' && ui.visaoSemente === 'indicadores' && Telas.indicadores.aoClicar(e, ctxIndicadores(), acoesCalendario)) return;
     // Tabelas de talhões: sem seleção, o clique na linha (fora da caixa de marcar e das células editáveis) abre o
-    // Planejar só com o talhão clicado ou, no Plantio, o painel do talhão. Com talhões (ou linhas) marcados, o clique
+    // Planejar só com o talhão clicado (no Plantio, o Planejar plantio). Com talhões (ou linhas) marcados, o clique
     // na linha marca ou desmarca, sem abrir nada (alternarPelaLinha).
     const linhaPlantio = e.target.closest('.tabela-variedade tbody tr[data-talhao]');
     if (linhaPlantio && !e.target.closest('input, button, select, label, a, .combo')) {
       if (alternarPelaLinha(linhaPlantio)) return;
-      // o painel do talhão só abre pelas colunas Talhão e Área do talhão (para não confundir com a edição da tabela)
+      // o Planejar plantio do talhão só abre pelas colunas Talhão e Área do talhão (para não confundir com a edição da tabela)
       if (!e.target.closest('[data-abre-painel]')) return;
-      const t = linhaPlantio.dataset.talhao;
-      if (ui.painelTalhao !== t) confirmarDescartePainel(() => abrirPainel(t));
+      planejarTalhao(linhaPlantio.dataset.talhao);
       return;
     }
     const linhaCampo = e.target.closest('.tabela-campo tbody tr.linha--clicavel[data-talhao]');

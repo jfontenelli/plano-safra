@@ -15,7 +15,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 - `base_conhecimento/` — documentos de apoio (levantamentos com clientes, revisões, e-book). Só consulta.
 - `plano-safra-versionamento/` — cópias datadas do arquivo único (ex.: `plano-safra-16-10-2026.html`). Só consulta.
 - `crm-docs/` — Word das chamadas do CRM (documentação funcional), nas pastas `revisar/`, `revisando/` e `_crm/`. Ver a seção "Documentação do CRM" no fim deste arquivo.
-- `rascunhos/` — telas e funções pausadas, com README de como retomar (hoje `rascunhos/orcamento/`, `rascunhos/pre-cadastro/` e `rascunhos/log-alteracoes/`). Não entram no protótipo. Rascunhos antigos (TSI, Minhas tarefas, Calendário, Desvios de dose, estudos HTML) saíram em 11/11/2026 e estão na marca do git `orcamento-11-11-2026`.
+- `rascunhos/` — telas e funções pausadas, com README de como retomar (hoje `rascunhos/orcamento/`, `rascunhos/pre-cadastro/`, `rascunhos/log-alteracoes/` e `rascunhos/painel-talhao/`). Não entram no protótipo. Rascunhos antigos (TSI, Minhas tarefas, Calendário, Desvios de dose, estudos HTML) saíram em 11/11/2026 e estão na marca do git `orcamento-11-11-2026`.
 
 ## Antes de qualquer tarefa
 1. Leia `docs/DECISOES.md` e `docs/TELAS.md`.
@@ -90,3 +90,4 @@ Os Word das chamadas do CRM ficam em `crm-docs/`. O AutoDoc (Claudinho, Gepeto e
 - Cada requisito uma única vez, na parte mais apropriada. Sem a seção Cenários de teste (decisão de 07/12/2026): não escrever nem acrescentar cenários.
 - Prints: ao abrir um tópico novo, primeiro o contexto (print da página com o botão destacado), depois o detalhe (print numerado da janela).
 - Guia de redação: `docs/desenvolvimento/ESTILO.md`.
+- Antes de gravar o Word, revisar os textos alterados com a skill `humanizer` (`.claude/skills/humanizer/`), sem tirar o negrito dos nomes de botões nem o formato dos quadros numerados; texto técnico, neutro e completo, sem perder nenhuma regra, número ou mensagem.

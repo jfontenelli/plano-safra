@@ -29,7 +29,7 @@
   --cor-colheita:    #d4a017;
 
   --menu-largura: 248px;
-  --menu-largura-recolhido: 60px; /* barra estreita */
+  --menu-largura-recolhido: 48px; /* barra estreita (11/12/2026: antes 60 px, para sobrar espaço ao conteúdo) */
   --raio: 10px;
   --sombra: 0 1px 2px rgba(16, 24, 20, .06), 0 2px 8px rgba(16, 24, 20, .04);
 
@@ -231,9 +231,9 @@ svg { flex-shrink: 0; }
 .menu--recolhido .menu__item,
 .menu--recolhido .menu__usuario { justify-content: center; }
 
-.menu--recolhido { padding: 16px 8px 14px; }
-.menu--recolhido .menu__topo { justify-content: center; padding: 0; margin-bottom: 20px; }
-.menu--recolhido .menu__logo { width: 30px; }
+.menu--recolhido { padding: 14px 6px 12px; }
+.menu--recolhido .menu__topo { justify-content: center; height: 40px; padding: 0; margin-bottom: 16px; }
+.menu--recolhido .menu__logo { width: 28px; }
 /* Recolhido: cada menu é só um quadrado em volta do ícone (só ele abre o painel ao passar o mouse; 01/12/2026) */
 .menu--recolhido .menu__item { padding: 0; width: 36px; height: 36px; margin: 2px auto; border-radius: 8px; }
 .menu--recolhido .menu__icone { width: 18px; height: 18px; }
@@ -510,6 +510,9 @@ select.campo__controle option { color: var(--texto); }
 .campo__controle:hover { border-color: var(--borda-forte); }
 .campo__controle:disabled,
 .campo__controle:disabled:hover { background-color: var(--superficie-2); border-color: var(--borda); color: var(--texto-fraco); cursor: not-allowed; }
+/* Campo só para leitura (ex.: nome da tarefa, que vem do ERP Compass) */
+.campo__controle[readonly],
+.campo__controle[readonly]:hover { background-color: var(--superficie-2); border-color: var(--borda); cursor: default; }
 
 .campo__controle:focus {
   outline: none;
@@ -1341,7 +1344,7 @@ select.campo--compacto { padding-right: 32px; background-position: right 8px cen
   display: flex;
   flex-shrink: 0;
   align-items: stretch;
-  min-height: 52px;
+  min-height: 38px; /* 11/12/2026: antes 52 px, para sobrar altura ao planejamento */
   padding: 0 40px 0 0;
   border-top: 1px solid var(--borda);
   background: var(--superficie);
@@ -1769,7 +1772,8 @@ th.tabela__numero .titulo-coluna { flex-direction: row-reverse; }
 
 /* ===== Edição direto na tabela (plano em construção) ===== */
 /* Célula editável: fundo branco; o campo só mostra a borda ao passar o mouse e ao editar. Calculada: fundo cinza */
-.tabela .tabela__calculada { background: var(--superficie-2); color: var(--texto-suave); }
+/* Células calculadas e de consulta: sem fundo cinza (11/12/2026), só o texto em tom mais suave */
+.tabela .tabela__calculada { color: var(--texto-suave); }
 .tabela .tabela__editavel { background: var(--superficie); padding-top: 3px; padding-bottom: 3px; }
 .celula {
   width: 100%; min-width: 0; height: 32px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px;
