@@ -25,10 +25,16 @@ window.Telas.calendario = (function () {
   let fazendaCtx = null; let safraCtx = null;
   const cicloV = (v) => Util.cicloVariedade(v, fazendaCtx, safraCtx); // ciclo da safra do plano
 
-  // Dose: duas casas nos defensivos e no TSI; sem casas fixas na Fertilidade
+  // Dose: duas casas decimais em todos os grupos (17/12/2026, comentário 23 do Word 7)
   function textoDose(valor, grupo) {
     if (valor === null || valor === undefined) return '—';
-    return grupo.tipo === 'Fertilidade' ? valor.toLocaleString('pt-BR', { maximumFractionDigits: 3 }) : Util.dose(valor);
+    return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // Operação de campo: área da operação no talhão, em hectares (guardada em % do talhão)
+  function areaOperacaoCampo(op, t) {
+    const a = op.talhoes && op.talhoes[t.nome];
+    return a && a.pct ? t.area * a.pct / 100 : 0;
   }
 
   // ----- Itens do calendário: uma operação de qualquer grupo, ou a colheita (prevista pelo plantio) -----
@@ -37,16 +43,23 @@ window.Telas.calendario = (function () {
     fazendaCtx = (plano && plano.fazenda) || null; safraCtx = (plano && plano.safra) || null;
     const filtro = (nome) => talhaoMarcado(estado, nome);
     const daFazenda = talhoes.filter((t) => filtro(t.nome));
-    const area = (nomes) => daFazenda.filter((t) => nomes.includes(t.nome)).reduce((s, t) => s + t.area, 0);
     const lista = [];
-    let plantio = null;
+    let plantio = plano.grupos.filter((g) => g.tipo === 'Sementes').map((g) => g.operacoes[0]).find(Boolean) || null;
+    // Área (ha) da tarefa (16/12/2026): a área de plantio dos talhões que a recebem (soma das variedades; filtro: quais
+    // linhas do plantio contam, na Colheita só as com previsão); na Operação de campo, a área da operação
+    const areaPlantioTalhao = (t, filtro = () => true) => {
+      const ls = plantio ? Planos.linhasPlantio(plantio, t.nome) : [];
+      return ls.reduce((s_, l, i) => s_ + (l.variedade && filtro(l) ? Planos.areaLinhaPlantio(ls, i, t.area) || 0 : 0), 0);
+    };
+    const area = (nomes, filtro) => daFazenda.filter((t) => nomes.includes(t.nome)).reduce((s_, t) => s_ + areaPlantioTalhao(t, filtro), 0);
+    const areaCampo = (op, nomes) => daFazenda.filter((t) => nomes.includes(t.nome)).reduce((s_, t) => s_ + areaOperacaoCampo(op, t), 0);
     // Grupo Colheita: não entra como operação; a colheita vem do plantio (abaixo) e usa o nome e a previsão de conclusão dele
     const gColheita = plano.grupos.find((g) => g.tipo === 'Colheita');
     const opColheita = gColheita ? gColheita.operacoes[0] : null;
     plano.grupos.filter((g) => g.tipo !== 'Colheita').forEach((grupo) => {
       grupo.operacoes.forEach((op) => {
         const semente = grupo.tipo === 'Sementes';
-        if (semente && !plantio) plantio = op;
+        const campo = grupo.tipo === 'Operação de campo';
         const recebem = daFazenda.map((t) => t.nome).filter((t) =>
           semente ? Planos.temVariedadePlantio(op, t) : !!op.talhoes[t]);
         // Produtos: um por produto comercial, com a dose de cada talhão (receitas da operação; no grupo Tratamento de semente, as TSI)
@@ -62,7 +75,7 @@ window.Telas.calendario = (function () {
         });
         const variedades = semente ? areasVariedades(op, recebem, daFazenda) : null;
         lista.push({ grupo, op, dap: op.dap, prazo: prazoDe(op, grupo),
-          talhoes: recebem, area: area(recebem), produtos: [...produtos.entries()], variedades });
+          talhoes: recebem, area: campo ? areaCampo(op, recebem) : area(recebem), produtos: [...produtos.entries()], variedades });
       });
     });
     // Colheita: talhões com variedade, data de plantio e ciclo; o DAP é o ciclo da variedade
@@ -73,7 +86,10 @@ window.Telas.calendario = (function () {
       .map((t) => t.nome) : [];
     const prazoColheita = opColheita ? prazoDe(opColheita, gColheita) : (plantio && plantio.prazoColheita) ?? PRAZO_COLHEITA;
     if (!comPrevisao.length) {
-      lista.push({ colheita: true, aguardando: true, grupo: gColheita || { nome: 'Colheita', tipo: 'Colheita' }, op: opColheita || plantio,
+      // 17/12/2026 (comentários 24 e 25 do Word 7): a Colheita aparece sempre que o plantio tem variedade planejada,
+      // mesmo sem data de plantio; sem previsão, as células exibem "—"
+      const temPlantio = !!plantio && daFazenda.some((t) => Planos.linhasPlantio(plantio, t.nome).some((l) => l.variedade));
+      lista.push({ colheita: true, aguardando: true, temPlantio, grupo: gColheita || { nome: 'Colheita', tipo: 'Colheita' }, op: opColheita || plantio,
         dap: null, prazo: prazoColheita, talhoes: [], area: 0, produtos: [], variedades: null });
     }
     {
@@ -82,7 +98,7 @@ window.Telas.calendario = (function () {
         const ciclos = linhasCom.map((l) => cicloV(variedade(l.variedade)));
         lista.push({ colheita: true, grupo: gColheita || { nome: 'Colheita', tipo: 'Colheita' }, op: opColheita || plantio,
           dap: Math.min(...ciclos), dapMax: Math.max(...ciclos),
-          prazo: prazoColheita, talhoes: comPrevisao, area: area(comPrevisao), produtos: [],
+          prazo: prazoColheita, talhoes: comPrevisao, area: area(comPrevisao, (l) => previsaoColheita(l)), produtos: [],
           variedades: areasVariedades(plantio, comPrevisao, daFazenda, (l) => previsaoColheita(l)) });
       }
     }
@@ -161,7 +177,7 @@ window.Telas.calendario = (function () {
   }
 
   // Só o que já foi planejado (produto e dose, ou plantio; Colheita depois do plantio)
-  const foiPlanejado = (it) => (it.colheita ? !it.aguardando : it.talhoes.length > 0);
+  const foiPlanejado = (it) => (it.colheita ? !it.aguardando || it.temPlantio : it.talhoes.length > 0);
   // Operação de um item: o id da operação; a colheita, "colheita"
   function chaveOperacao(it) { return it.colheita ? 'colheita' : it.op.id; }
   // Opções do filtro Operação: as operações planejadas dos grupos marcados, na ordem da Programação (DAP)
@@ -207,7 +223,8 @@ window.Telas.calendario = (function () {
       const linhas = Planos.linhasPlantio(op, t);
       r[t] = { data: Planos.dataPlantioTalhao(op, t), linhas,
         variedade: linhas.map((l) => l.variedade).filter(Boolean).join(' + '),
-        populacoes: [...new Set(linhas.map((l) => l.populacao).filter(Boolean))] };
+        // Uma população por variedade, na ordem das variedades do cabeçalho; sem população, "—" (16/12/2026)
+        populacoes: linhas.filter((l) => l.variedade).map((l) => l.populacao || null) };
     });
     return r;
   }
@@ -233,14 +250,31 @@ window.Telas.calendario = (function () {
       }]];
     }
     if (it.grupo.tipo === 'Sementes') {
-      // Data: a primeira do talhão; população: a de cada variedade
+      // Data e população: uma por variedade (a Data prevista das outras tarefas usa a primeira data)
+      // 16/12/2026: talhão com uma variedade, só o valor; com mais de uma, uma linha por variedade na célula,
+      // "variedade: valor", na ordem do cabeçalho ("—" sem valor). O DAP das outras tarefas parte só da primeira data.
+      const pop = (n) => Util.dose(n).replace(/,00$/, '');
+      const celula = (t, valor) => {
+        const ls = pl[t.nome] ? pl[t.nome].linhas.filter((l) => l.variedade) : [];
+        if (!ls.length || ls.every((l) => valor(l) === null)) return { texto: '—', classe: 'cal-piv__nao' };
+        if (ls.length === 1) return { texto: valor(ls[0]) };
+        // Uma mini tabela: nome da variedade discreto à esquerda, valor à direita, alinhado (16/12/2026)
+        return { classe: 'cal-piv__variedades', texto: ls.map((l) => `${l.variedade}: ${valor(l) ?? '—'}`).join(' · '),
+          html: `<span class="cal-piv__vars">${ls.map((l) => `<span class="cal-piv__var-nome">${esc(l.variedade)}</span><span class="cal-piv__var-valor">${esc(valor(l) ?? '—')}</span>`).join('')}</span>` };
+      };
       return [
-        ['Data de plantio', 'data', (t) => (pl[t.nome] && pl[t.nome].data ? { texto: diaMes(pl[t.nome].data) } : { texto: '—', classe: 'cal-piv__nao' })],
-        ['População', 'mil pl/ha', (t) => (pl[t.nome] && pl[t.nome].populacoes.length
-          ? { texto: pl[t.nome].populacoes.map((n) => Util.dose(n).replace(/,00$/, '')).join(' · ') } : { texto: '—', classe: 'cal-piv__nao' })]
+        ['Data de plantio', 'data', (t) => celula(t, (l) => (l.data ? diaMes(l.data) : null))],
+        ['População', 'mil pl/ha', (t) => celula(t, (l) => (l.populacao ? pop(l.populacao) : null))]
       ];
     }
     const op = it.op;
+    // Operação de campo (16/12/2026): uma linha com a área da operação de cada talhão
+    if (it.grupo.tipo === 'Operação de campo') {
+      return [['Área da operação', 'ha', (t) => {
+        const ha = areaOperacaoCampo(op, t);
+        return ha ? { texto: Util.area(ha).replace(' ha', '') } : { texto: '—', classe: 'cal-piv__nao' };
+      }]];
+    }
     // Produto: a dose do talhão
     const doseNo = (col, t) => {
       const ajuste = op.talhoes[t.nome];
@@ -250,8 +284,7 @@ window.Telas.calendario = (function () {
     return Planos.colunasDose(op).map((col) => [Planos.nomeLinha(col), Planos.unidadeDose(col), (t) => {
       const x = doseNo(col, t);
       if (!x) return { texto: '—', classe: 'cal-piv__nao' };
-      const ajustada = x.l.id in x.ajuste.doses && x.d !== x.l.dose;
-      return { texto: textoDose(x.d, it.grupo), titulo: ajustada ? `Dose do talhão; padrão da receita: ${textoDose(x.l.dose, it.grupo)}` : '' };
+      return { texto: textoDose(x.d, it.grupo) };
     }]);
   }
 
@@ -312,7 +345,7 @@ window.Telas.calendario = (function () {
       const subs = vazia ? [] : subLinhas(it, ctx);
       const n = Math.max(1, subs.length);
       const nome = it.colheita ? 'Colheita' : it.op.nome || 'Sem tarefa';
-      const dap = it.aguardando ? 'pelo ciclo' : it.colheita && it.dapMax !== it.dap ? `${it.dap} a ${it.dapMax}` : it.dap ?? '—';
+      const dap = it.aguardando ? '—' : it.colheita && it.dapMax !== it.dap ? `${it.dap} a ${it.dapMax}` : it.dap ?? '—';
       const conteudoOp = {
         dap: () => dap,
         data: () => dataPrevista(it, visiveis, pl),
@@ -343,7 +376,7 @@ window.Telas.calendario = (function () {
             ${visiveis.map((t) => {
               if (talhaoOculto(t)) return celTalhaoOculto;
               const v = valor(t);
-              return `<td class="cal-piv__num ${v.classe || ''}" ${v.titulo ? `title="${esc(v.titulo)}"` : ''}>${esc(v.texto)}</td>`;
+              return `<td class="cal-piv__num ${v.classe || ''}" ${v.titulo ? `title="${esc(v.titulo)}"` : ''}>${v.html || esc(v.texto)}</td>`;
             }).join('')}
           </tr>`);
       });
@@ -351,6 +384,7 @@ window.Telas.calendario = (function () {
     // Cabeçalho: clicar (ou botão direito) em qualquer lugar dele abre o menu "Ocultar coluna"; coluna oculta: faixa
     // estreita que exibe de novo. atributos(extra) devolve style e class da célula (congelada ou de talhão)
     const algumaOculta = COLUNAS.some((c) => ocultas.has(c.id)) || visiveis.some(talhaoOculto);
+    // 16/12/2026: nas colunas dos talhões, sem a dica do botão direito (a área tem a dica "Área de plantio planejada")
     const celCabecalho = (id, rotulo, conteudo, atributos) => {
       const col = esc(id);
       if (ocultas.has(id)) {
@@ -361,7 +395,7 @@ window.Telas.calendario = (function () {
       return `
             <th ${atributos(`cal-piv__th-menu ${aberto ? 'cal-piv__th-menu--aberto' : ''}`)} data-acao="cal-col-menu" data-col="${col}">
               <button class="cal-piv__cab" type="button" data-acao="cal-col-menu" data-col="${col}" aria-haspopup="menu" aria-expanded="${aberto}"
-                      title="Botão direito: ocultar a coluna ${esc(rotulo)}">${conteudo}</button>
+                      ${COLUNAS.some((c) => c.id === id) ? `title="Botão direito: ocultar a coluna ${esc(rotulo)}"` : ''}>${conteudo}</button>
               ${aberto ? `
               <div class="cal-piv__menu" role="menu">
                 <button type="button" role="menuitem" data-acao="cal-col-ocultar" data-col="${col}">Ocultar coluna</button>
@@ -375,8 +409,11 @@ window.Telas.calendario = (function () {
       (extra) => fixa(c, `${extra} ${c.id === 'dap' && !ocultas.has(c.id) ? 'cal-piv__num' : ''}`))).join('');
     const colunasTalhao = visiveis.map((t) => {
       const v = pl[t.nome] && pl[t.nome].variedade;
+      // 16/12/2026: a área do cabeçalho é a área de plantio do talhão (soma das variedades); sem variedade, "—"
+      const ls = pl[t.nome] ? pl[t.nome].linhas : [];
+      const areaPl = ls.reduce((s_, l, i) => s_ + (l.variedade ? Planos.areaLinhaPlantio(ls, i, t.area) || 0 : 0), 0);
       return celCabecalho(idTalhao(t), t.nome,
-        `<strong>${esc(t.nome)}</strong><span>${esc(v || 'Sem variedade')}</span><span>${Util.area(t.area)}</span>`,
+        `<strong>${esc(t.nome)}</strong><span>${esc(v || 'Sem variedade')}</span><span title="Área de plantio planejada">${areaPl ? Util.area(areaPl) : '—'}</span>`,
         (extra) => (talhaoOculto(t) ? `${LARGURA_TALHAO_OCULTO} class="${extra}"` : `class="cal-piv__talhao ${extra}"`));
     }).join('');
     return `
@@ -875,8 +912,9 @@ window.Telas.calendario = (function () {
   }
 
   // Previsão de conclusão: editada na etapa Operações (aqui não se edita)
-  function aoMudar(e, ctx, { redesenhar }) {
-    if (ctx.estado.visao === 'produtos' && Telas.indicadores.aoMudar(e, ctx, { redesenhar })) return true;
+  function aoMudar(e, ctx, acoes) {
+    const { redesenhar } = acoes;
+    if (ctx.estado.visao === 'produtos' && Telas.indicadores.aoMudar(e, ctx, acoes)) return true;
     const est = ctx.estado;
     // Escala (Mês, Semana, Dia): vai para o dia aberto no painel ou, se hoje estiver no período mostrado, para hoje
     if (e.target.dataset.campo === 'cal-escala') {

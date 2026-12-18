@@ -24,8 +24,11 @@ window.Telas.inicioPlano = (function () {
   // Estado da escolha, por plano (só enquanto a página está aberta)
   const estados = {};
   function estadoDe(plano) {
-    return estados[plano.id] = estados[plano.id] || { opcao: 'modelo', copiarDe: '', tentou: false };
+    return estados[plano.id] = estados[plano.id] || { opcao: semTarefa(plano) ? 'copiar' : 'modelo', copiarDe: '', tentou: false };
   }
+
+  // 17/12/2026: cultura sem tarefa cadastrada no ERP Compass: "Usar tarefas" indisponível (só a cópia)
+  const semTarefa = (plano) => !Planos.temTarefas(plano.cultura);
 
   // Planos que podem ser copiados: mesma cultura, qualquer fazenda e safra, só os que têm versão publicada
   // com operações. Usa sempre a última versão publicada.
@@ -42,15 +45,15 @@ window.Telas.inicioPlano = (function () {
         <fieldset class="inicios">
           <legend class="so-leitor">Como deseja iniciar o plano?</legend>
           <div class="inicios__grade inicios__grade--lista">
-            ${OPCOES.map((o) => `
-              <label class="card-inicio">
-                <input class="card-inicio__radio" type="radio" name="ini-opcao" value="${o.valor}" ${o.valor === e.opcao ? 'checked' : ''}>
+            ${OPCOES.map((o) => { const off = o.valor === 'modelo' && semTarefa(plano); return `
+              <label class="card-inicio${off ? ' card-inicio--off' : ''}">
+                <input class="card-inicio__radio" type="radio" name="ini-opcao" value="${o.valor}" ${o.valor === e.opcao ? 'checked' : ''}${off ? ' disabled' : ''}>
                 <span class="card-inicio__icone">${o.icone}</span>
                 <span class="card-inicio__textos">
                   <span class="card-inicio__titulo">${o.titulo}</span>
-                  <span class="card-inicio__texto">${o.texto}</span>
+                  <span class="card-inicio__texto">${off ? `Nenhuma tarefa cadastrada no ERP Compass para a cultura ${esc(plano.cultura)}.` : o.texto}</span>
                 </span>
-              </label>`).join('')}
+              </label>`; }).join('')}
           </div>
         </fieldset>
         ${e.opcao === 'copiar' ? detalheCopiar(plano, e) : ''}`;
@@ -120,7 +123,7 @@ window.Telas.inicioPlano = (function () {
   function comecar(plano, e, el, { aoComecar, redesenhar }) {
     e.tentou = true;
     // Usar modelo: pelo modelo da cultura do plano (milho tem o seu)
-    if (e.opcao === 'modelo') return fim(Planos.gruposModelo(Planos.modeloDaCultura(plano.cultura)), '');
+    if (e.opcao === 'modelo' && !semTarefa(plano)) return fim(Planos.gruposModelo(Planos.modeloDaCultura(plano.cultura)), '');
     // Copiar plano existente
     const origem = DADOS.planos.find((p) => String(p.id) === e.copiarDe);
     if (!origem) { redesenhar(); el.querySelector('#ini-copiar')?.focus(); return; }
@@ -142,5 +145,5 @@ window.Telas.inicioPlano = (function () {
     return redesenhar;
   }
 
-  return { abrir, embutir };
+  return { abrir, embutir, copiaveis };
 })();

@@ -22,6 +22,16 @@ window.Planos = (function () {
     return DADOS.defensivos.find((d) => d.produto === nome);
   }
 
+  // Faixa da dose do produto na cultura (16/12/2026): a Dosagem Fornecedor e os limites da empresa com a
+  // tolerância aplicada em cada ponta (mínima − tolerância %, máxima + tolerância %). Sem dosagem cadastrada: null.
+  function faixaDose(produto, cultura) {
+    const d = DADOS.dosagens && DADOS.dosagens[produto] && DADOS.dosagens[produto][cultura];
+    if (!d) return null;
+    const [fornecedor, minima, maxima, tolerancia] = d;
+    const r = (n) => Math.round(n * 1000) / 1000;
+    return { fornecedor, minima: r(minima * (1 - tolerancia / 100)), maxima: r(maxima * (1 + tolerancia / 100)) };
+  }
+
   function novaLinha(dados = {}) {
     return { id: novoId('l'), principioAtivo: '', produto: '', unidade: '', dose: null,
              ...dados };
@@ -71,6 +81,12 @@ window.Planos = (function () {
   // Modelo de operações da cultura do plano (o de milho, em DADOS.modelosCultura); sem modelo próprio, o da soja
   function modeloDaCultura(cultura) {
     return (DADOS.modelosCultura || {})[cultura] || DADOS.modeloOperacoes;
+  }
+
+  // 17/12/2026: a cultura tem tarefa cadastrada no ERP Compass (Cadastros › Tarefas)? Sem tarefa, o plano não é criado
+  function temTarefas(cultura) {
+    const m = cultura === 'Soja' ? DADOS.modeloOperacoes : (DADOS.modelosCultura || {})[cultura];
+    return !!m && m.some((g) => g.operacoes.length);
   }
 
   // Só os grupos fixos do modelo (Plantio e Colheita): o "Começar do zero" do início do plano
@@ -231,7 +247,7 @@ window.Planos = (function () {
   function germinacaoLinha(op, talhao, linha) {
     return (linha && linha.germinacao) || ((op && op.germinacoes) || {})[talhao] || (op && op.germinacao) || GERMINACAO_PADRAO;
   }
-  // Primeira data de plantio do talhão: dela partem as outras operações do talhão (DAP), na área inteira
+  // Primeira data de plantio do talhão (a mais antiga entre as variedades; 15/12/2026): dela partem as outras tarefas (DAP)
   function dataPlantioTalhao(op, talhao) {
     return linhasPlantio(op, talhao).map((l) => l.data).filter(Boolean).sort()[0] || null;
   }
@@ -242,7 +258,7 @@ window.Planos = (function () {
 
   return {
     novoId, novaLinha, linhaDoProduto, novaOperacao, novaReceita, novoAjuste, novoGrupo,
-    gruposModelo, modeloDaCultura, gruposFixos, copiarSemTalhoes, montarExemplo, produtoDoCadastro,
+    gruposModelo, modeloDaCultura, temTarefas, gruposFixos, copiarSemTalhoes, montarExemplo, produtoDoCadastro, faixaDose,
     linhaPreenchida, chaveLinha, composicao, receitaDoTalhao, talhoesDaReceita,
     linhasTalhao, doseTalhao, temAjuste, statusTalhao, resumo,
     colunasDose, linhaNoTalhao, unidadeDose, nomeLinha,

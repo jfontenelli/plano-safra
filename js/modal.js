@@ -62,8 +62,8 @@ window.Modal = {
     const modal = Modal.abrir(`
       <div class="modal__corpo">
         <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
-        <h2 class="modal__titulo" id="modal-titulo">${titulo}</h2>
-        ${texto ? `<p class="modal__texto">${texto}</p>` : ''}
+        ${titulo ? `<h2 class="modal__titulo" id="modal-titulo">${titulo}</h2>` : ''}
+        ${texto ? `<p class="modal__texto${titulo ? '' : ' modal__texto--so'}">${texto}</p>` : ''}
       </div>
       <div class="modal__rodape">
         ${botoes.map((b, i) => `<button class="botao botao--${b.classe || 'secundario'}" type="button" data-botao="${i}">${b.rotulo}</button>`).join('')}

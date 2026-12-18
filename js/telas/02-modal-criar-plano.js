@@ -69,6 +69,8 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
               <p class="erro-campo" id="cp-erro-fazenda" hidden></p>
             </div>
           </div>
+          <!-- 17/12/2026: cultura sem tarefa cadastrada no ERP Compass: alerta na largura das Informações gerais -->
+          <div class="cp-alerta" data-cp-alerta role="status" hidden></div>
 
           <div data-cp-secao-talhoes>
             <h3 class="cp-secao cp-secao--linha cp-secao--com-dica">Talhões
@@ -184,8 +186,9 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
     const acao = e.target.closest('[data-acao]')?.dataset.acao;
     if (acao === 'cp-proximo') {
       tentou = true;
-      const { faltando, fazendaErro, semTalhao } = atualizar();
+      const { faltando, fazendaErro, semTalhao, culturaErro } = atualizar();
       if (faltando.length) { form.elements[faltando[0]].focus(); return; }
+      if (culturaErro) { form.elements.cultura.focus(); return; }
       if (fazendaErro) { selectFazenda.focus(); return; }
       if (semTalhao) { caixaTalhoes.querySelector('input[type="checkbox"]')?.focus(); return; }
       if (tabela.editando) return; // a área em edição está com erro
@@ -271,14 +274,19 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   function problemas() {
     const f = form.elements;
     const faltando = GERAIS.filter((nome) => !f[nome].value);
+    // 17/12/2026: cultura sem tarefa cadastrada no ERP Compass: o alerta aparece na hora, antes da fazenda e dos talhões.
+    // Só bloqueia quando também não há plano da mesma cultura para copiar (aí a etapa 2 começa pela cópia)
+    const semTarefa = !!f.cultura.value && !Planos.temTarefas(f.cultura.value);
+    const culturaErro = semTarefa && !Telas.inicioPlano.copiaveis({ cultura: f.cultura.value }).length;
     let fazendaErro = '';
-    if (!fazenda) fazendaErro = 'Preenchimento obrigatório';
+    if (culturaErro) fazendaErro = ''; // a fazenda fica desabilitada até trocar a cultura
+    else if (!fazenda) fazendaErro = 'Preenchimento obrigatório';
     else if (f.safra.value && f.cultura.value && DADOS.planos.some((p) => p.safra === f.safra.value && p.fazenda === fazenda
       && p.cultura === f.cultura.value)) {
       fazendaErro = `Já existe um plano de ${f.cultura.value} da safra ${f.safra.value} para a Fazenda ${fazenda}.`;
     }
     const semTalhao = !!fazenda && !fazendaErro && tabela.marcados.size === 0;
-    return { faltando, fazendaErro, semTalhao };
+    return { faltando, fazendaErro, semTalhao, culturaErro, semTarefa };
   }
 
   // Um campo de cada vez: todos à vista, mas cada um só pode ser escolhido depois do anterior (sem safra, a cultura e
@@ -286,7 +294,7 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
   function mostrarCampos() {
     const f = form.elements;
     const comSafra = !!f.safra.value;
-    const comCultura = comSafra && !!f.cultura.value;
+    const comCultura = comSafra && !!f.cultura.value && !problemas().culturaErro;
     f.cultura.disabled = !comSafra;
     if (Util.comEmpresa()) f.empresa.disabled = !comSafra;
     selectFazenda.disabled = !comCultura || !comEmpresaEscolhida();
@@ -297,8 +305,8 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
 
   function atualizar() {
     mostrarCampos();
-    const { faltando, fazendaErro, semTalhao } = problemas();
-    const bloqueado = faltando.length || fazendaErro || semTalhao;
+    const { faltando, fazendaErro, semTalhao, culturaErro, semTarefa } = problemas();
+    const bloqueado = faltando.length || culturaErro || fazendaErro || semTalhao;
     // O botão parece desabilitado, mas continua clicável para explicar o que falta
     botaoProximo.setAttribute('aria-disabled', bloqueado ? 'true' : 'false');
     GERAIS.forEach((nome) => {
@@ -306,6 +314,12 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
       form.querySelector(`#cp-erro-${nome}`).hidden = !vazio;
       form.elements[nome].toggleAttribute('aria-invalid', vazio);
     });
+    // Cultura sem tarefa: alerta (não é erro de preenchimento; o campo Cultura não fica vermelho)
+    const alerta = form.querySelector('[data-cp-alerta]');
+    alerta.hidden = !semTarefa;
+    alerta.innerHTML = semTarefa ? `${Icones.alerta}<div><strong>Nenhuma tarefa cadastrada para a cultura ${Util.escapar(form.elements.cultura.value)}</strong>
+      <p>${culturaErro ? 'Cadastre pelo menos uma tarefa no ERP Compass para iniciar o planejamento desta cultura.'
+        : 'Você pode continuar o planejamento copiando outro plano de safra da mesma cultura.'}</p></div>` : '';
     // Fazenda vazia só é cobrada depois de tentar seguir; plano existente, na hora
     const mostrar = fazendaErro && (tentou || fazendaErro !== 'Preenchimento obrigatório');
     const erro = form.querySelector('#cp-erro-fazenda');
@@ -314,10 +328,10 @@ window.Telas.abrirModalCriarPlano = function ({ aoCriar, inicial = {} }) {
     selectFazenda.classList.toggle('campo__controle--erro', !!mostrar && fazendaErro !== 'Preenchimento obrigatório');
     // Nenhum talhão marcado: avisa na hora (como o plano já existente)
     form.querySelector('#cp-erro-talhoes').hidden = !(semTalhao && tabela.todos.length);
-    erroCriar.hidden = !(tentou && bloqueado) || etapa !== 1;
+    erroCriar.hidden = !(tentou && bloqueado) || etapa !== 1 || (culturaErro && !faltando.length);
     erroCriar.textContent = faltando.length || fazendaErro === 'Preenchimento obrigatório' || semTalhao
       ? 'Preencha os campos obrigatórios.' : 'Confira a fazenda.';
-    return { faltando, fazendaErro, semTalhao };
+    return { faltando, fazendaErro, semTalhao, culturaErro };
   }
 
   // ----- Pedaços de HTML -----

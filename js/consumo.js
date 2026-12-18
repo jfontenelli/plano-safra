@@ -34,8 +34,9 @@ window.Consumo = (function () {
       if (!ajuste) return;
       Planos.linhasTalhao(op, ajuste).forEach((linha) => {
         const cad = cadastroDe(linha.produto);
+        const dose = Planos.doseTalhao(op, ajuste, linha);
         itens.push({ ...base, produto: linha.produto, grupo: grupoDe(cad), unidade: linha.unidade || cad.unidade || '', areaAplicada: areaPlantio(t),
-          quantidade: Planos.doseTalhao(op, ajuste, linha) * areaPlantio(t) });
+          dose, quantidade: dose * areaPlantio(t) });
       });
     })));
     return itens;

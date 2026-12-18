@@ -174,6 +174,51 @@ window.DADOS = {
                      linhas: [['T01', 'T02', 'T03'], ['T04', 'T05', 'T06']] }
   },
 
+  // Dosagens do cadastro de produtos do ERP (Cadastro de Produtos › Cultura), por produto e cultura (16/12/2026):
+  // [Dosagem Fornecedor, Dosagem Empresa (Mínima), Dosagem Empresa (Máxima), % Tolerância], por hectare.
+  // Valores de exemplo (a dose dos planos de exemplo, mínima 80% dela e máxima 150%), A CONFERIR com o cliente.
+  // Ao escolher o produto, a dose vem com a Dosagem Fornecedor; a dose aceita vai da mínima − tolerância à máxima + tolerância.
+  // Produto sem dosagem para a cultura: dose em branco e sem faixa.
+  dosagens: {
+    "Agral": { Milho: [0.05, 0.04, 0.075, 10] },
+    "Ampligo": { Soja: [0.15, 0.12, 0.225, 10] },
+    "Assist": { Soja: [0.5, 0.4, 0.75, 10], Milho: [0.5, 0.4, 0.75, 10] },
+    "Áureo": { Soja: [0.25, 0.2, 0.375, 10] },
+    "Calcário calcítico PRNT 85%": { Soja: [1.5, 1.2, 2.25, 10] },
+    "Calcário dolomítico PRNT 85%": { Soja: [2, 1.6, 3, 10] },
+    "Callisto": { Milho: [0.3, 0.24, 0.45, 10] },
+    "Compat Copper": { Soja: [0.3, 0.24, 0.45, 10] },
+    "Connect": { Soja: [1, 0.8, 1.5, 10] },
+    "Cypress": { Soja: [0.3, 0.24, 0.45, 10] },
+    "Dipel WG": { Milho: [0.5, 0.4, 0.75, 10] },
+    "DMA 806 BR": { Soja: [1, 0.8, 1.5, 10] },
+    "Dual Gold": { Soja: [1.5, 1.2, 2.25, 10] },
+    "Elatus": { Soja: [0.1, 0.08, 0.3, 10] },
+    "Engeo Pleno": { Soja: [0.2, 0.16, 0.3, 10], Milho: [0.25, 0.2, 0.375, 10] },
+    "Finale": { Soja: [2, 1.6, 3, 10] },
+    "Formulado 02-20-18": { Soja: [350, 280, 525, 10], Milho: [250, 200, 375, 10] },
+    "Fox Xpro": { Soja: [0.4, 0.32, 0.75, 10] },
+    "Gesso agrícola": { Soja: [1.5, 1.2, 2.25, 10] },
+    "Heat": { Soja: [35, 28, 52.5, 10] },
+    "KCl 00-00-60": { Soja: [80, 64, 240, 10], Milho: [70, 56, 120, 10] },
+    "LI 700": { Soja: [0.15, 0.12, 0.225, 10] },
+    "MAP 11-52-00": { Soja: [180, 144, 270, 10], Milho: [120, 96, 180, 10] },
+    "Masterfix L Soja": { Soja: [0.3, 0.24, 0.45, 10] },
+    "Nutre Boro": { Soja: [1, 0.8, 1.5, 10] },
+    "Premio": { Soja: [0.05, 0.04, 0.075, 10], Milho: [0.1, 0.08, 0.15, 10] },
+    "Primóleo": { Milho: [3, 2.4, 4.5, 10] },
+    "Priori Xtra": { Soja: [0.3, 0.24, 0.45, 10], Milho: [0.3, 0.24, 0.45, 10] },
+    "Roundup Original DI": { Soja: [2, 1.6, 3.75, 10] },
+    "Roundup WG": { Soja: [1.5, 1.2, 2.25, 10] },
+    "Select 240 EC": { Soja: [0.45, 0.36, 0.675, 10] },
+    "Spider": { Soja: [30, 24, 45, 10] },
+    "Standak Top": { Soja: [0.12, 0.096, 0.18, 10] },
+    "Trichodermil SC": { Soja: [0.5, 0.4, 0.75, 10] },
+    "Unizeb Gold": { Soja: [1.5, 1.2, 2.25, 10] },
+    "Ureia 45%": { Milho: [150, 120, 270, 10] },
+    "Zapp QI 620": { Soja: [2.5, 2, 3.75, 10] }
+  },
+
   // Cadastro de defensivos (exemplo). Pré-cadastros feitos na tela de Operações entram aqui.
   // unidade: L, mL, kg, g ou t (a dose é sempre por hectare)
   defensivos: [
@@ -262,7 +307,7 @@ window.DADOS = {
   // coluna Embalagem do Plantio.
   embalagemSemente: {
     'Soja': { nome: 'bag', sementes: 5000000, texto: 'bag (5 milhões de sementes)', descricao: 'Bag de 5 milhões de sementes' },
-    'Milho': { nome: 'saco', sementes: 60000, texto: 'saco de 20 kg (60 mil sementes)', descricao: 'Saco de 20 kg' }
+    'Milho': { nome: 'saco', sementes: 60000, texto: 'saco de 20 kg', descricao: 'Saco de 20 kg' }
   },
 
   // Estádios fenológicos da soja (exemplo; depois virão do menu Cadastros)

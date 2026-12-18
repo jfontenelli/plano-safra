@@ -68,9 +68,8 @@ const pegar = (arquivo, re) => miolo(ler(arquivo).match(re)[0].match(/<svg[\s\S]
 salvar('icone_configuracoes_aparencia_claro', pegar('js/configuracoes.js', /const SOL = '[^']*'/));
 salvar('icone_configuracoes_aparencia_escuro', pegar('js/configuracoes.js', /const LUA = '[^']*'/));
 salvar('icone_plano_grupo_operacao_campo', pegar('js/telas/04.0-operacoes-plano.js', /const TRATOR = '[^']*'/));
-salvar('icone_plano_grupo_plantio', pegar('js/telas/04.0-operacoes-plano.js', /'Sementes': \['sementes', '[^']*'/));
-salvar('icone_plano_grupo_defensivo', pegar('js/telas/04.0-operacoes-plano.js', /'Defensivos': \['defensivos', '[^']*'/));
 salvar('icone_plano_grupo_aplicacao_insumos', pegar('js/telas/04.0-operacoes-plano.js', /'Aplicação de insumos': \['insumos', '[^']*'/));
+salvar('icone_plano_grupo_plantio', pegar('js/telas/04.0-operacoes-plano.js', /'Sementes': \['sementes', '[^']*'/));
 
 // 4. Logo: só existe em PNG (não redesenhar); vai copiado como está
 fs.copyFileSync(path.join(raiz, 'img/icone-unisystem.png'), path.join(destino, 'logo_unisystem.png'));

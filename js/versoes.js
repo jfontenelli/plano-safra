@@ -6,12 +6,15 @@
  *                   talhoes (nomes dos talhões incluídos na versão; null = todos os da fazenda),
  *                   areas (área planejada dos talhões, só as diferentes da cadastrada: { T02: 60 }; null = todas
  *                   as cadastradas),
+ *                   reservas (volume a reservar de cada produto, no Resumo › Produtos: { produto: quantidade }),
  *                   criadaEm, criadaPor, origem ('0.1' | null),
  *                   salvaEm, salvaPor (em construção), publicadaEm, publicadaPor }
  * plano.versaoAberta = número da versão na tela.
  * plano.grupos       = área de trabalho: o planejamento da versão aberta, que as telas leem e alteram.
  * plano.talhoes      = área de trabalho: os talhões da versão aberta (Editar talhões, só na versão em construção).
  * plano.areas        = área de trabalho: as áreas planejadas da versão aberta (Criar Plano; Editar talhões).
+ * plano.reservas     = área de trabalho: o volume a reservar da versão aberta (16/12/2026: de cada versão; a nova
+ *                      versão começa com o da origem; na versão Atualizado, só consulta).
  *                      Na versão em construção, cada alteração é salva na hora (salvamento automático).
  *
  * Versão publicada é imutável. Só pode haver uma versão em construção por plano.
@@ -28,6 +31,7 @@ window.Versoes = (function () {
     lista(plano).forEach((v) => {
       if (!('talhoes' in v)) v.talhoes = copiarTalhoes(plano.talhoes);
       if (!('areas' in v)) v.areas = copiarAreas(plano.areas);
+      if (!('reservas' in v)) v.reservas = copiarAreas(plano.reservas);
     });
   }
 
@@ -70,7 +74,7 @@ window.Versoes = (function () {
     plano.versaoAberta = '0.1';
     plano.grupos = [];
     if (grupos && grupos.length) {
-      plano.versoes.push({ num: '0.2', status: 'construcao', grupos: copiar(grupos), talhoes: copiarTalhoes(talhoes), areas: copiarAreas(areas), criadaEm: quando, criadaPor: por,
+      plano.versoes.push({ num: '0.2', status: 'construcao', grupos: copiar(grupos), talhoes: copiarTalhoes(talhoes), areas: copiarAreas(areas), reservas: null, criadaEm: quando, criadaPor: por,
                            origem: '0.1', salvaEm: quando, salvaPor: por });
       abrir(plano, '0.2');
     }
@@ -96,7 +100,7 @@ window.Versoes = (function () {
     const num = proximoNumero(plano);
     garantirTalhoes(plano);
     plano.versoes.push({ num, status: 'construcao', grupos: copiar(grupos), talhoes: copiarTalhoes(buscar(plano, '0.1').talhoes),
-                         areas: copiarAreas(buscar(plano, '0.1').areas), criadaEm: agora(), criadaPor: usuario(), origem: '0.1', salvaEm: agora(), salvaPor: usuario() });
+                         areas: copiarAreas(buscar(plano, '0.1').areas), reservas: copiarAreas(buscar(plano, '0.1').reservas), criadaEm: agora(), criadaPor: usuario(), origem: '0.1', salvaEm: agora(), salvaPor: usuario() });
     abrir(plano, num);
     return num;
   }
@@ -112,6 +116,7 @@ window.Versoes = (function () {
     plano.grupos = copiar(v.grupos);
     plano.talhoes = copiarTalhoes(v.talhoes);
     plano.areas = copiarAreas(v.areas);
+    plano.reservas = copiarAreas(v.reservas);
   }
 
   function salvar(plano) {
@@ -120,6 +125,7 @@ window.Versoes = (function () {
     v.grupos = copiar(plano.grupos);
     v.talhoes = copiarTalhoes(plano.talhoes);
     v.areas = copiarAreas(plano.areas);
+    v.reservas = copiarAreas(plano.reservas);
     v.salvaEm = agora();
     v.salvaPor = usuario();
   }
@@ -140,7 +146,7 @@ window.Versoes = (function () {
     garantirTalhoes(plano);
     const origem = buscar(plano, origemNum) || ultimaPublicada(plano);
     const num = proximoNumero(plano);
-    plano.versoes.push({ num, status: 'construcao', grupos: copiar(origem.grupos), talhoes: copiarTalhoes(origem.talhoes), areas: copiarAreas(origem.areas),
+    plano.versoes.push({ num, status: 'construcao', grupos: copiar(origem.grupos), talhoes: copiarTalhoes(origem.talhoes), areas: copiarAreas(origem.areas), reservas: copiarAreas(origem.reservas),
                          criadaEm: agora(), criadaPor: usuario(),
                          origem: origem.num, salvaEm: agora(), salvaPor: usuario() });
     abrir(plano, num);

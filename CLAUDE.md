@@ -68,7 +68,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
   - `img/icone-unisystem.png` — o ícone, no topo do menu (expandido e minimizado; é o botão que expande e minimiza) e no favicon. Não há logo completo por enquanto.
 - Itens do menu (detalhe em DECISOES 4.0): Plano de Safra (Planos · Cronograma; o plano abre pela lista, com as abas Planejamento · Resumo · Validação), Gestão (Operações: Acompanhamento · Calendário · Desvios de data · Central OS; Estoque: Desvio de produto · Risco de falta de produto) e Cadastros (Safras · Talhões · Culturas · Tarefas). Usuário no rodapé do menu.
 - Modo claro e escuro em todas as telas (Configurações › Aparência; cores em DECISOES 4.0).
-- Menu lateral começa minimizado em todas as telas: barra estreita só com os ícones dos menus principais; ao passar o mouse num ícone, abre ao lado o painel da altura da página com os itens dele. Clicar no ícone da UniSystem expande (ícone + nome) e minimiza de novo; não há botão de seta. O estado escolhido se mantém ao navegar entre telas (detalhe em DECISOES 4.0).
+- Menu lateral começa expandido em todas as telas (ícone + nome, com os itens). Clicar no ícone da UniSystem minimiza: barra estreita só com os ícones dos menus principais; ao passar o mouse num ícone, abre ao lado o painel da altura da página com os itens dele. Clicar de novo expande; não há botão de seta. O estado escolhido se mantém ao navegar entre telas (detalhe em DECISOES 4.0).
 - Não usar o nome UniGestor.
 - Pensar na escala real: muitos talhões, operações e insumos (tabelas legíveis, filtros).
 
@@ -89,5 +89,4 @@ Os Word das chamadas do CRM ficam em `crm-docs/`. O AutoDoc (Claudinho, Gepeto e
 - Uma branch por documentação, a partir da `main`; commit só com a aprovação da usuária, e o push fica com ela.
 - Cada requisito uma única vez, na parte mais apropriada. Sem a seção Cenários de teste (decisão de 07/12/2026): não escrever nem acrescentar cenários.
 - Prints: ao abrir um tópico novo, primeiro o contexto (print da página com o botão destacado), depois o detalhe (print numerado da janela).
-- Guia de redação: `docs/desenvolvimento/ESTILO.md`.
-- Antes de gravar o Word, revisar os textos alterados com a skill `humanizer` (`.claude/skills/humanizer/`), sem tirar o negrito dos nomes de botões nem o formato dos quadros numerados; texto técnico, neutro e completo, sem perder nenhuma regra, número ou mensagem.
+- Guia de redação: a skill `redacao-documentacao-funcional` (`.claude/skills/redacao-documentacao-funcional/SKILL.md`), que já inclui os padrões da humanizer. Usar sempre que escrever ou revisar um Word de `crm-docs/`.

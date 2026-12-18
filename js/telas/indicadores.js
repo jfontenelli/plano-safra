@@ -100,7 +100,9 @@ window.Telas.indicadores = (function () {
   function produtos(ctx) {
     const mapa = new Map();
     Consumo.doPlano(ctx.plano, ctx.plano.grupos, ctx.talhoes).forEach((i) => {
-      if (!i.quantidade) return;
+      // 17/12/2026 (comentários 22 e 23 do Word 7): o produto com dose só em talhões sem área de plantio também entra,
+      // com "—" na Necessidade de consumo e na Necessidade de compra e "Sem área de plantio" na Área de aplicação
+      if (!i.quantidade && !(i.dose > 0 && !i.areaAplicada)) return;
       const x = mapa.get(i.produto) || { grupo: i.grupo, produto: i.produto, unidade: i.unidade, necessidade: 0, area: 0,
         unidadeDose: i.unidadeDose || (String(i.unidade).includes('/') ? i.unidade : `${i.unidade}/ha`) };
       x.necessidade += i.quantidade;
@@ -108,18 +110,26 @@ window.Telas.indicadores = (function () {
       mapa.set(i.produto, x);
     });
     // Dose média: a necessidade de consumo ÷ a área planejada do produto (a soma das áreas de cada aplicação)
-    // Volume em estoque e a ser comprado: o estoque da fazenda do plano (o mesmo do Risco de falta de
-    // produto, DADOS.estoques); sem estoque, "—"
-    // Volume a reservar: digitado pela pessoa em cada produto, até o menor entre o volume em
-    // estoque e a necessidade de consumo (guardado no plano, em plano.reservas); a ser comprado = necessidade de consumo − volume a reservar, nunca negativo
+    // Quantidade em estoque: o estoque da fazenda do plano (o mesmo do Risco de falta de produto, DADOS.estoques); sem estoque, "—".
+    // Quantidade a reservar: digitada só no produto com estoque, até a quantidade em estoque; sem estoque, "—"
+    // (17/12/2026, comentários 20 e 21 do Word 7). Guardada na versão, em plano.reservas.
+    // Redução definitiva (16/12/2026): se o estoque cai abaixo do volume a reservar, o volume passa a ser o estoque
+    // (só na versão em construção; a Atualizado é só consulta)
     const estoques = (DADOS.estoques || {})[ctx.plano.fazenda] || {};
     const reservas = ctx.plano.reservas || {};
     return [...mapa.values()].map((x) => {
       const estoque = estoques[x.produto] ?? null;
-      const limiteReserva = Math.min(estoque || 0, x.necessidade);
-      const reservar = Math.min(reservas[x.produto] || 0, limiteReserva);
-      return { ...x, doseMedia: x.area ? x.necessidade / x.area : null, estoque, limiteReserva, reservar,
-        comprar: Math.max(0, x.necessidade - reservar) };
+      const limiteReserva = estoque === null ? null : estoque;
+      const reservar = limiteReserva === null ? null : Math.min(reservas[x.produto] || 0, limiteReserva);
+      if (!ctx.somenteLeitura && reservar !== null && (reservas[x.produto] || 0) > reservar) ctx.plano.reservas = { ...reservas, [x.produto]: reservar };
+      // quantidade disponível = em estoque − a reservar (sem estoque, "—"; nunca negativa);
+      // 17/12/2026 (comentários 20 e 21 do Word 7): necessidade de compra = necessidade de consumo − quantidade disponível,
+      // nunca negativa; sem estoque, a necessidade de compra é a necessidade de consumo
+      const disponivel = estoque === null ? null : Math.max(0, estoque - reservar);
+      const semArea = !x.necessidade;
+      const comprar = semArea ? null
+        : estoque === null ? x.necessidade : Math.max(0, x.necessidade - disponivel);
+      return { ...x, semArea, doseMedia: x.area ? x.necessidade / x.area : null, estoque, limiteReserva, reservar, disponivel, comprar };
     });
   }
   // Colunas: [id, título, valor para ordenar, número?]. Sem escolha: na ordem dos grupos de insumo e do produto
@@ -127,13 +137,15 @@ window.Telas.indicadores = (function () {
     ['grupo', 'Grupo de insumo', (l) => l.grupo],
     ['produto', 'Produto', (l) => l.produto],
     ['necessidade', 'Necessidade de consumo', (l) => l.necessidade, true],
-    ['estoque', 'Volume em estoque', (l) => l.estoque ?? -1, true],
-    ['reservar', 'Volume a reservar', (l) => l.reservar, true],
-    ['comprar', 'Volume a ser comprado', (l) => l.comprar, true],
+    // 16/12/2026: Quantidade em estoque · a reservar · disponível (nova) · Necessidade de compra; o 5º item é a dica do título
+    ['estoque', 'Quantidade em estoque', (l) => l.estoque ?? -1, true],
+    ['reservar', 'Quantidade a reservar', (l) => l.reservar ?? -1, true, 'Produto que será reservado para a safra atual.'],
+    ['disponivel', 'Quantidade disponível', (l) => l.disponivel ?? -1, true, 'Quantidade em estoque - Quantidade a reservar'],
+    ['comprar', 'Necessidade de compra', (l) => l.comprar ?? -1, true, 'Necessidade de consumo - Quantidade disponível'],
     ['unidade', 'Unidade do produto', (l) => l.unidade],
     // Área de aplicação: a área planejada do produto (a soma das áreas de cada aplicação), a base da dose média
     ['area', 'Área de aplicação (ha)', (l) => l.area, true],
-    ['doseMedia', 'Dose média', (l) => l.doseMedia ?? -1, true],
+    ['doseMedia', 'Dose média', (l) => l.doseMedia ?? -1, true, 'Necessidade de consumo / Área de aplicação'],
     ['unidadeDose', 'Unidade da dose', (l) => l.unidadeDose]
   ];
   // Dose: duas casas ("0,40"); de 100 para cima, sem casas
@@ -147,6 +159,9 @@ window.Telas.indicadores = (function () {
   }
   // Quantidade: sem casas a partir de 100; com uma casa abaixo
   const quantidade = (n) => fmt(n, n >= 100 ? 0 : 1);
+  // Limite do volume a reservar: até duas casas decimais (16/12/2026), o mesmo valor que o campo aceita
+  const limite2 = (n) => Math.round(n * 100) / 100;
+  const textoLimite = (n) => limite2(n).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 
   function estadoPadrao(ctx) {
     ctx.estado.ind = ctx.estado.ind || { serie: 'plantio', gran: 'mes', insumo: 'todos', produto: 'todos', ordem: null, pagina: 1, porPagina: 10 };
@@ -329,11 +344,11 @@ window.Telas.indicadores = (function () {
     const dd = (n) => String(n).padStart(2, '0');
     const hora = `${dd(carregadoEm.getHours())}:${dd(carregadoEm.getMinutes())}`;
     const data = `${dd(carregadoEm.getDate())}/${dd(carregadoEm.getMonth() + 1)}/${carregadoEm.getFullYear()}`;
-    return `Dados atualizados em ${data} às ${hora}`;
+    return `Estoque atualizado em ${data} às ${hora}`; // 17/12/2026, comentário 26 do Word 7
   }
   function seloAtualizacao() {
     const t = textoAtualizacao();
-    return `<span class="cag-etiqueta ma-atualizado" title="${t.replace('Dados', 'Estoques')}">${Icones.sincronizar} ${t}</span>`;
+    return `<span class="cag-etiqueta ma-atualizado">${Icones.sincronizar} ${t}</span>`;
   }
   function tabelaProdutos(ctx, est) {
     const todos = produtos(ctx);
@@ -360,22 +375,25 @@ window.Telas.indicadores = (function () {
         </div>
         ${!ls.length ? `<p class="ind-vazio">${todos.length ? 'Nenhum produto com esses filtros.' : 'Nenhum insumo planejado (produto com dose ou variedade com população).'}</p>` : `
         <div class="tabela-rolagem"><table class="tabela orc-tabela ind-tabela">
-          <thead><tr>${COLUNAS.map(([id, rot, , numero]) => `
-            <th class="${numero ? 'tabela__numero' : ''}"><span class="titulo-coluna"><span>${rot}</span>${seta(id)}</span></th>`).join('')}</tr></thead>
+          <thead><tr>${COLUNAS.map(([id, rot, , numero, dica]) => `
+            <th class="${numero ? 'tabela__numero' : ''}"><span class="titulo-coluna"><span${dica ? ` title="${esc(dica)}"` : ''}>${rot}</span>${seta(id)}</span></th>`).join('')}</tr></thead>
           <tbody>${pagina.map((l) => `<tr>
             <td>${esc(l.grupo)}</td><td>${esc(l.produto)}</td>
-            <td class="tabela__numero">${quantidade(l.necessidade)}</td>
+            <td class="tabela__numero">${l.semArea ? '—' : quantidade(l.necessidade)}</td>
             <td class="tabela__numero">${l.estoque === null ? '—' : quantidade(l.estoque)}</td>
-            ${l.estoque ? `<td class="tabela__numero tabela__editavel"><input class="celula celula--numero" type="text" inputmode="decimal"
+            ${l.reservar === null ? '<td class="tabela__numero">—</td>' : ctx.somenteLeitura ? `<td class="tabela__numero">${l.reservar ? textoLimite(l.reservar) : '0'}</td>`
+              : `<td class="tabela__numero tabela__editavel"><input class="celula celula--numero" type="text" inputmode="decimal"
               autocomplete="off" data-campo="ind-reservar" data-produto="${esc(l.produto)}" placeholder="0"
-              value="${l.reservar ? String(+l.reservar.toFixed(2)).replace('.', ',') : ''}" title="Até ${esc(quantidade(l.limiteReserva))} ${esc(l.unidade)} (${l.estoque <= l.necessidade ? 'o volume em estoque' : 'a necessidade de consumo'})"
-              aria-label="Volume a reservar de ${esc(l.produto)} (${esc(l.unidade)})"></td>`
-              : '<td class="tabela__numero" title="Sem estoque para reservar">—</td>'}
-            <td class="tabela__numero">${quantidade(l.comprar)}</td><td>${esc(l.unidade)}</td>
-            <td class="tabela__numero">${l.area ? fmt(l.area, l.area >= 100 ? 0 : 1) : '—'}</td>
-            <td class="tabela__numero" title="${l.area ? `${esc(quantidade(l.necessidade))} ${esc(l.unidade)} ÷ ${esc(fmt(l.area, l.area >= 100 ? 0 : 1))} ha planejados` : ''}">${textoDose(l.doseMedia)}</td>
+              value="${l.reservar ? String(+l.reservar.toFixed(2)).replace('.', ',') : ''}" title="Até ${esc(textoLimite(l.limiteReserva))} ${esc(l.unidade)} (a quantidade em estoque)"
+              aria-label="Quantidade a reservar de ${esc(l.produto)} (${esc(l.unidade)})"></td>`}
+            <td class="tabela__numero">${l.disponivel === null ? '—' : quantidade(l.disponivel)}</td>
+            <td class="tabela__numero">${l.comprar === null ? '—' : quantidade(l.comprar)}</td><td>${esc(l.unidade)}</td>
+            <td class="tabela__numero">${l.semArea ? 'Sem área de plantio' : fmt(l.area, l.area >= 100 ? 0 : 1)}</td>
+            <td class="tabela__numero">${textoDose(l.doseMedia)}</td>
             <td>${esc(l.unidadeDose)}</td></tr>`).join('')}</tbody>
         </table></div>
+        ${ls.length > 10 ? `
+        <!-- 17/12/2026: a paginação só aparece com mais de 10 produtos -->
         <div class="orc-paginacao">
           <label class="orc-paginacao__por">Itens por página
             <select class="campo__controle" data-campo="ind-por-pagina">
@@ -385,7 +403,7 @@ window.Telas.indicadores = (function () {
           <button class="botao-icone" type="button" data-acao="ind-pagina" data-pagina="${est.pagina - 1}" ${est.pagina <= 1 ? 'disabled' : ''} aria-label="Página anterior">${Icones.anterior}</button>
           <span class="orc-paginacao__texto">Página ${est.pagina} de ${paginas}</span>
           <button class="botao-icone" type="button" data-acao="ind-pagina" data-pagina="${est.pagina + 1}" ${est.pagina >= paginas ? 'disabled' : ''} aria-label="Próxima página">${Icones.proxima}</button>
-        </div>`}
+        </div>` : ''}`}
       </section>`;
   }
 
@@ -394,8 +412,8 @@ window.Telas.indicadores = (function () {
     const est = estadoPadrao(ctx);
     const p = ctx.plano;
     // a primeira linha repete a etiqueta "Dados atualizados em…"; depois, uma linha em branco e a tabela
-    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Volume em estoque', 'Volume a reservar', 'Volume a ser comprado', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
-      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), +l.reservar.toFixed(2), +l.comprar.toFixed(2), l.unidade, +l.area.toFixed(2),
+    const linhas = [[textoAtualizacao()], [], ['Grupo de insumo', 'Produto', 'Necessidade de consumo', 'Quantidade em estoque', 'Quantidade a reservar', 'Quantidade disponível', 'Necessidade de compra', 'Unidade do produto', 'Área de aplicação (ha)', 'Dose média', 'Unidade da dose'],
+      ...ordenados(produtos(ctx).filter(passaProduto(est)), est.ordem).map((l) => [l.grupo, l.produto, l.semArea ? '' : +l.necessidade.toFixed(2), l.estoque === null ? '' : +l.estoque.toFixed(2), l.reservar === null ? '' : +l.reservar.toFixed(2), l.disponivel === null ? '' : +l.disponivel.toFixed(2), l.comprar === null ? '' : +l.comprar.toFixed(2), l.unidade, l.semArea ? 'Sem área de plantio' : +l.area.toFixed(2),
         l.doseMedia === null ? '' : +l.doseMedia.toFixed(3), l.unidadeDose])];
     const limpo = (t) => Util.normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const livro = XLSX.utils.book_new();
@@ -430,7 +448,7 @@ window.Telas.indicadores = (function () {
     return true;
   }
 
-  function aoMudar(e, ctx, { redesenhar }) {
+  function aoMudar(e, ctx, { redesenhar, alterou }) {
     const est = estadoPadrao(ctx);
     // Filtros Insumos e Produto: "Todos" marca ou desmarca tudo; cada caixa liga ou desliga a opção. Trocar os insumos
     // tira do Produto os que não são mais opção (sem nenhum, Todos)
@@ -458,20 +476,20 @@ window.Telas.indicadores = (function () {
       redesenhar('[data-campo="ind-gran"]');
       return true;
     }
-    // Volume a reservar: vazio é zero; não aceita negativo nem mais que o volume em estoque ou a necessidade de consumo
-    // (volta ao valor anterior)
+    // Quantidade a reservar (só produto com estoque): vazio é zero; não aceita negativo, letras nem mais que a
+    // quantidade em estoque (volta ao valor anterior)
     if (e.target.dataset.campo === 'ind-reservar') {
       const l = produtos(ctx).find((x) => x.produto === e.target.dataset.produto);
-      if (!l) return true;
+      if (!l || l.limiteReserva === null) return true;
       const texto = e.target.value.trim();
       const n = texto ? Util.numero(texto) : 0;
-      if (n === null || n < 0 || n > l.limiteReserva + 0.001) {
+      if (n === null || n < 0 || n > limite2(l.limiteReserva) + 1e-9) {
         e.target.value = e.target.defaultValue;
-        Aviso.mostrar(`Volume a reservar: informe até ${quantidade(l.limiteReserva)} ${l.unidade}, ${(l.estoque || 0) <= l.necessidade
-          ? 'o volume em estoque' : 'a necessidade de consumo'} de ${l.produto}.`);
+        Aviso.mostrar(`Quantidade a reservar: informe até ${textoLimite(l.limiteReserva)} ${l.unidade}, a quantidade em estoque de ${l.produto}.`);
         return true;
       }
-      ctx.plano.reservas = { ...(ctx.plano.reservas || {}), [l.produto]: Math.min(n, l.limiteReserva) };
+      ctx.plano.reservas = { ...(ctx.plano.reservas || {}), [l.produto]: Math.min(limite2(n), l.limiteReserva) };
+      if (alterou) alterou();
       redesenhar(`[data-campo="ind-reservar"][data-produto="${CSS.escape(l.produto)}"]`);
       return true;
     }

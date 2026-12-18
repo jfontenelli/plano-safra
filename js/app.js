@@ -46,7 +46,7 @@
 
   // Estado da sessão (só em memória)
   const estado = {
-    menuRecolhido: true, // menu começa minimizado; o ícone da UniSystem expande
+    menuRecolhido: false, // menu começa expandido; o ícone da UniSystem minimiza e expande
     gruposFechados: new Set(), // grupos do menu (Plano de Safra, Gestão da Lavoura) começam abertos; a setinha minimiza
     proximoIdPlano: 1
   };
@@ -283,10 +283,10 @@
   });
 
   // ----- Eventos gerais -----
-  // ----- Menu minimizado: começa assim; barra estreita só com os menus principais -----
+  // ----- Menu minimizado (pelo ícone da UniSystem): barra estreita só com os menus principais -----
   // Ao passar o mouse (ou focar pelo teclado) num menu principal, abre ao lado o painel da altura da página, com o nome
   // do menu e os itens dele (o da página aberta destacado). Fecha ao tirar o mouse do ícone e do painel, ao escolher um
-  // item, ao clicar fora ou com Esc. Clicar no ícone da UniSystem expande o menu; clicar de novo, minimiza.
+  // item, ao clicar fora ou com Esc. Clicar no ícone da UniSystem minimiza o menu; clicar de novo, expande.
   function abrirPainelMenu(pai) {
     clearTimeout(fecharDepois);
     if (!estado.menuRecolhido || paiAberto === pai) return;

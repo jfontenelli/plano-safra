@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document id="root_doc">
+<Schema name="primaveranomes" id="primaveranomes">
+	<SimpleField name="fazenda" type="string"></SimpleField>
+	<SimpleField name="area_ha" type="string"></SimpleField>
+</Schema>
+<Folder><name>primaveranomes</name>
+  <Placemark id="primaveranomes.1">
+	<name>T02</name>
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+	<ExtendedData><SchemaData schemaUrl="#primaveranomes">
+		<SimpleData name="fazenda">Primavera</SimpleData>
+		<SimpleData name="area_ha">114,3</SimpleData>
+	</SchemaData></ExtendedData>
+      <MultiGeometry><Polygon><outerBoundaryIs><LinearRing><coordinates>-55.7998252,-12.7162482 -55.7906667,-12.7171872 -55.7912471,-12.7275152 -55.8004055,-12.7265762 -55.7998252,-12.7162482</coordinates></LinearRing></outerBoundaryIs></Polygon></MultiGeometry>
+  </Placemark>
+  <Placemark id="primaveranomes.2">
+	<name>t03</name>
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+	<ExtendedData><SchemaData schemaUrl="#primaveranomes">
+		<SimpleData name="fazenda">Primavera</SimpleData>
+		<SimpleData name="area_ha">81,5</SimpleData>
+	</SchemaData></ExtendedData>
+      <MultiGeometry><Polygon><outerBoundaryIs><LinearRing><coordinates>-55.7904377,-12.7172107 -55.7839073,-12.7178803 -55.7844877,-12.7282082 -55.7910181,-12.7275387 -55.7904377,-12.7172107</coordinates></LinearRing></outerBoundaryIs></Polygon></MultiGeometry>
+  </Placemark>
+  <Placemark id="primaveranomes.3">
+	<name>T04</name>
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+	<ExtendedData><SchemaData schemaUrl="#primaveranomes">
+		<SimpleData name="fazenda">Primavera</SimpleData>
+		<SimpleData name="area_ha">127,2</SimpleData>
+	</SchemaData></ExtendedData>
+      <MultiGeometry><Polygon><outerBoundaryIs><LinearRing><coordinates>-55.8131311,-12.7254973 -55.8029372,-12.7265425 -55.8035176,-12.7368705 -55.8137114,-12.7358253 -55.8131311,-12.7254973</coordinates></LinearRing></outerBoundaryIs></Polygon></MultiGeometry>
+  </Placemark>
+  <Placemark id="primaveranomes.4">
+	<name>TH05</name>
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+	<ExtendedData><SchemaData schemaUrl="#primaveranomes">
+		<SimpleData name="fazenda">Primavera</SimpleData>
+		<SimpleData name="area_ha">68,6</SimpleData>
+	</SchemaData></ExtendedData>
+      <MultiGeometry><Polygon><outerBoundaryIs><LinearRing><coordinates>-55.8027083,-12.7265659 -55.7972132,-12.7271293 -55.7977936,-12.7374573 -55.8032887,-12.7368939 -55.8027083,-12.7265659</coordinates></LinearRing></outerBoundaryIs></Polygon></MultiGeometry>
+  </Placemark>
+  <Placemark id="primaveranomes.5">
+	<name>TH06</name>
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+	<ExtendedData><SchemaData schemaUrl="#primaveranomes">
+		<SimpleData name="fazenda">Primavera</SimpleData>
+		<SimpleData name="area_ha">103,4</SimpleData>
+	</SchemaData></ExtendedData>
+      <MultiGeometry><Polygon><outerBoundaryIs><LinearRing><coordinates>-55.7969842,-12.7271528 -55.7887018,-12.728002 -55.7892821,-12.73833 -55.7975646,-12.7374808 -55.7969842,-12.7271528</coordinates></LinearRing></outerBoundaryIs></Polygon></MultiGeometry>
+  </Placemark>
+</Folder>
+</Document></kml>
