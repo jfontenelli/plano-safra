@@ -57,25 +57,12 @@
   const conteudo = document.getElementById('conteudo');
   const botaoUsuario = document.getElementById('menu-usuario');
   const opcoesUsuario = document.getElementById('usuario-opcoes');
-  // Menu minimizado: o painel lateral com os itens do menu principal (ver mais abaixo)
-  const painelMenu = Object.assign(document.createElement('div'), { className: 'menu-painel', hidden: true });
-  document.body.append(painelMenu);
-  let paiAberto = null;
-  let fecharDepois = null;
-  // O nome do item vai para o leitor de tela, sem a dica do navegador (no menu minimizado, o painel já mostra o nome)
+  // O nome do item vai para o leitor de tela, sem a dica do navegador
   menu.querySelectorAll('.menu__item[title]').forEach((item) => {
     item.dataset.nome = item.title;
     item.setAttribute('aria-label', item.title);
     item.removeAttribute('title');
   });
-  function fecharPainelMenu() {
-    clearTimeout(fecharDepois);
-    if (!paiAberto) return;
-    painelMenu.hidden = true;
-    paiAberto.classList.remove('menu__pai--aberto');
-    paiAberto.removeAttribute('aria-expanded');
-    paiAberto = null;
-  }
 
   function temPlanos() {
     return DADOS.planos.length > 0;
@@ -144,14 +131,13 @@
     // Menu recolhido: o menu principal da página aberta fica destacado
     document.querySelectorAll('.menu__grupo').forEach((grupo) => grupo.querySelector('.menu__pai')
       .classList.toggle('menu__pai--atual', !!grupo.querySelector('.menu__sub.menu__item--ativo')));
-    fecharPainelMenu();
   }
 
   function aplicarEstadoMenu() {
     menu.classList.toggle('menu--recolhido', estado.menuRecolhido);
     botaoAlternar.setAttribute('aria-expanded', String(!estado.menuRecolhido));
     botaoAlternar.title = estado.menuRecolhido ? 'Expandir menu' : 'Recolher menu';
-    fecharPainelMenu();
+    esconderEtiqueta();
     botoesGrupo.forEach((botao) => {
       const fechado = estado.gruposFechados.has(botao.dataset.grupo);
       botao.closest('.menu__grupo').classList.toggle('menu__grupo--fechado', fechado);
@@ -283,59 +269,34 @@
   });
 
   // ----- Eventos gerais -----
-  // ----- Menu minimizado (pelo ícone da UniSystem): barra estreita só com os menus principais -----
-  // Ao passar o mouse (ou focar pelo teclado) num menu principal, abre ao lado o painel da altura da página, com o nome
-  // do menu e os itens dele (o da página aberta destacado). Fecha ao tirar o mouse do ícone e do painel, ao escolher um
-  // item, ao clicar fora ou com Esc. Clicar no ícone da UniSystem minimiza o menu; clicar de novo, expande.
-  function abrirPainelMenu(pai) {
-    clearTimeout(fecharDepois);
-    if (!estado.menuRecolhido || paiAberto === pai) return;
-    fecharPainelMenu();
-    const itens = [...pai.closest('.menu__grupo').querySelectorAll('.menu__sub')];
-    painelMenu.innerHTML = `<p class="menu-painel__titulo">${pai.dataset.nome}</p>
-      <nav class="menu-painel__itens menu__subitens" aria-label="${pai.dataset.nome}">${itens.map((item) => {
-        const ativo = item.classList.contains('menu__item--ativo');
-        return `<a class="menu__item menu__sub${ativo ? ' menu__item--ativo' : ''}" href="${item.getAttribute('href')}"${ativo ? ' aria-current="page"' : ''}>
-          ${item.querySelector('.menu__icone').outerHTML}<span class="menu__texto">${item.dataset.nome}</span></a>`;
-      }).join('')}</nav>`;
-    painelMenu.style.left = `${menu.getBoundingClientRect().right}px`;
-    painelMenu.hidden = false;
-    paiAberto = pai;
-    pai.classList.add('menu__pai--aberto');
-    pai.setAttribute('aria-expanded', 'true');
+  // ----- Menu minimizado (pelo ícone da UniSystem): barra estreita só com os ícones dos menus principais -----
+  // Passar o mouse (ou focar pelo teclado) num ícone mostra só uma etiqueta pequena com o nome dele, ao lado.
+  // Clicar num ícone vai para a página dele, como no menu expandido.
+  // Clicar no ícone da UniSystem minimiza o menu; clicar de novo, expande.
+  const etiquetaMenu = Object.assign(document.createElement('div'), { className: 'menu-etiqueta', hidden: true });
+  etiquetaMenu.setAttribute('aria-hidden', 'true'); // o nome já vai para o leitor de tela pelo próprio ícone
+  document.body.append(etiquetaMenu);
+  function mostrarEtiqueta(pai) {
+    if (!estado.menuRecolhido) return;
+    const caixa = pai.getBoundingClientRect();
+    etiquetaMenu.textContent = pai.dataset.nome;
+    etiquetaMenu.style.left = `${menu.getBoundingClientRect().right + 8}px`;
+    etiquetaMenu.style.top = `${caixa.top + caixa.height / 2}px`;
+    etiquetaMenu.hidden = false;
   }
-  // Um instante antes de fechar, para o mouse passar do ícone para o painel
-  function fecharPainelEmSeguida() { clearTimeout(fecharDepois); fecharDepois = setTimeout(fecharPainelMenu, 200); }
-
+  function esconderEtiqueta() { etiquetaMenu.hidden = true; }
   menu.addEventListener('mouseover', (e) => {
     const pai = e.target.closest('.menu__pai');
-    if (pai) abrirPainelMenu(pai); else if (paiAberto) fecharPainelEmSeguida();
+    if (pai) mostrarEtiqueta(pai); else esconderEtiqueta();
   });
-  menu.addEventListener('mouseleave', () => { if (paiAberto) fecharPainelEmSeguida(); });
-  painelMenu.addEventListener('mouseenter', () => clearTimeout(fecharDepois));
-  painelMenu.addEventListener('mouseleave', fecharPainelEmSeguida);
+  menu.addEventListener('mouseleave', esconderEtiqueta);
   menu.addEventListener('focusin', (e) => {
     const pai = e.target.closest('.menu__pai');
-    if (pai) abrirPainelMenu(pai); else fecharPainelMenu();
+    if (pai && pai.matches(':focus-visible')) mostrarEtiqueta(pai); else esconderEtiqueta();
   });
-  menu.addEventListener('click', (e) => {
-    const pai = e.target.closest('.menu__pai');
-    if (!pai || !estado.menuRecolhido) return;
-    e.preventDefault();
-    abrirPainelMenu(pai);
-    if (e.detail === 0) painelMenu.querySelector('.menu__item')?.focus(); // Enter pelo teclado: vai para os itens
-  });
-  painelMenu.addEventListener('click', (e) => { if (e.target.closest('.menu__item')) fecharPainelMenu(); });
-  painelMenu.addEventListener('focusout', (e) => {
-    if (!painelMenu.contains(e.relatedTarget) && e.relatedTarget !== paiAberto) fecharPainelMenu();
-  });
-  document.addEventListener('click', (e) => {
-    if (paiAberto && !painelMenu.contains(e.target) && !menu.contains(e.target)) fecharPainelMenu();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && paiAberto) fecharPainelMenu();
-  });
-  addEventListener('resize', fecharPainelMenu);
+  menu.addEventListener('focusout', esconderEtiqueta);
+  menu.addEventListener('click', esconderEtiqueta);
+  addEventListener('resize', esconderEtiqueta);
 
   botaoAlternar.addEventListener('click', () => {
     estado.menuRecolhido = !estado.menuRecolhido;

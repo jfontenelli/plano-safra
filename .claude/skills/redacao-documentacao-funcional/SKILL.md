@@ -1,10 +1,10 @@
 ---
 name: redacao-documentacao-funcional
 description: |
-  Escrever e revisar a documentação funcional do Plano de Safra (os Word de crm-docs/),
+  Escrever e revisar a documentação funcional do Plano de Safra (os Word de crm/),
   transformando anotações, comentários, requisitos e o protótipo em texto claro, objetivo
   e tecnicamente preciso, sem marcas de texto gerado por IA. Usar sempre que escrever,
-  revisar ou corrigir um Word de crm-docs/, ou quando a usuária pedir para "documentar",
+  revisar ou corrigir um Word de crm/, ou quando a usuária pedir para "documentar",
   "revisar a doc" ou "tratar os comentários".
 metadata:
   version: "1.0.0"
@@ -62,6 +62,7 @@ Evitar descrições nominais ou fragmentadas que só enumeram informações sem 
 - **Sem a forma abreviada "Condição: texto".** Errado: Sem histórico: "Sem histórico". Certo: Quando não há dados de histórico de produtividade, exibe a mensagem "Sem histórico". O mesmo vale para avisos, dicas e textos de lista vazia: "Quando nenhuma variedade é encontrada, a lista exibe a mensagem ...". Um rótulo seguido de frase completa é aceito: "Talhão sem variedade definida: a célula volta a exibir "—"."
 - **Diga a regra no lugar.** Não escreva "Ver regra X" nem "ver regras": escreva ali o que o dev precisa saber.
 - **Não mencione o que não existe.** Se não há a opção "Todas", não escreva "sem Todas".
+- **Só o que o botão faz.** Diga o que o botão, o campo ou a ação faz, e não o que deixa de fazer. Nada de "sem exibir os itens", "sem alterar a página aberta", "não muda a página".
 - **Só o estado que a regra permite.** Não descreva tela vazia ou situação que uma regra já impede. Ex.: o plano não é criado nem salvo sem talhão, então não há "Plano sem talhões" no Sem dados.
 - **Só o estado atual.** Sem datas, "antes", "saiu", "passou a", "mudou". O que saiu é removido sem deixar vestígio.
 - **Sem tecnologia.** Comportamento, não implementação.
@@ -250,6 +251,18 @@ O que este par ensina:
 - Os números do print ficam ao fim da frase que descreve o item, na ordem em que o texto os cita.
 - A mensagem de confirmação ganha item próprio, com o texto exato entre aspas.
 
+**Etiqueta do menu recolhido.**
+
+Não assim:
+> Passar o mouse sobre os ícones dos grupos: exibe a etiqueta com o nome do grupo, sem exibir os itens, sem deslocar o conteúdo e sem alterar a página aberta.
+
+Assim:
+> Passar o mouse sobre os ícones dos grupos: exibe a etiqueta com o nome do grupo.
+
+O que este par ensina:
+- Só falar o que o botão faz, e não o que deixa de fazer. Não enfileirar o que não acontece ("sem exibir os itens, sem deslocar o conteúdo, sem alterar a página aberta"): se a ação não faz algo, não é preciso escrever.
+- A lista de negações costuma ser vestígio do comportamento antigo (aqui, o painel com os itens). Quando um comportamento sai, ele sai do texto sem deixar "sem ..." no lugar.
+
 A cada correção nova da usuária, acrescente aqui um par Assim · Não assim e o que ele ensina.
 
 ## 8. Estrutura de cada documento
@@ -288,13 +301,14 @@ Objetivo · Acesso · Descrição da tela · Origem dos dados.
 - A usuária edita os Word à mão: editar no lugar, nunca gerar de novo.
 - **Listas com marcador simples** (o ponto). Nunca usar marcador de imagem, como o ícone de exclamação amarelo: ao clonar uma lista do modelo, conferir no Word que o marcador é o ponto.
 
-## 11. Fluxo dos Word em crm-docs
+## 11. Fluxo dos Word em crm
 
-- A usuária põe em `crm-docs/revisando/` o Word a trabalhar. Ler os comentários dela e aplicar as correções.
+- Os Word ficam em `crm/`, uma pasta por entrega (`entrega-1-plano-safra/`, `entrega-2-ordens-servico/`). A pasta do Word em trabalho será definida com a usuária na próxima documentação.
+- A usuária indica o Word a trabalhar. Ler os comentários dela e aplicar as correções.
 - Responder no próprio Word a cada comentário tratado, sem excluir comentários; marcar como resolvido quando o assunto estiver resolvido.
 - Todo trecho alterado ganha um comentário do Claude dizendo o que mudou.
 - Mudança que afeta o protótipo: mudar o protótipo e o Word juntos, com os prints atualizados.
-- Ao terminar, substituir o original em `revisando/`, acrescentando `_Claude` ao nome (sem o prefixo "CH 00000"). Depois de aprovado, a usuária move o Word para `_crm/`.
+- Ao terminar, entregar o Word com `_Claude` no nome. Depois de aprovado, a usuária o coloca na pasta da entrega.
 - Nunca inventar. Dúvida vira pergunta para a usuária, uma por vez, curta, com opções numeradas (a recomendada primeiro). Antes de perguntar, conferir se a resposta já está no Word, em `docs/DECISOES.md` ou em `docs/telas/`.
 
 ## 12. Marcas de texto gerado por IA

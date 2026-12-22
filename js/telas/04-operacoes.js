@@ -885,9 +885,13 @@ window.Telas.planoOperacoes = (function () {
     return erros;
   }
 
-  // Erros só aparecem depois que o usuário clicou em "Definir recomendação" ou "Aplicar em N talhões"
+  // Erros só aparecem depois que o usuário clicou em "Definir recomendação" ou "Aplicar em N talhões".
+  // A dose fora da faixa aparece logo ao sair do campo Dose (22/12/2026, pedido da usuária)
   function errosVisiveis(op) {
-    return ui.validarOp === op.id ? errosRecomendacao(op) : { linhas: {} };
+    if (ui.validarOp === op.id) return errosRecomendacao(op);
+    const linhas = {};
+    Object.entries(errosRecomendacao(op).linhas).forEach(([id, e]) => { if (e.foraFaixa) linhas[id] = { foraFaixa: true }; });
+    return { linhas };
   }
 
   // ----- Receitas da operação -----
@@ -1021,7 +1025,7 @@ window.Telas.planoOperacoes = (function () {
                  ${semProduto ? 'disabled aria-describedby="dica-dose-produto"' : ''} ${erro.dose && !semProduto ? 'aria-invalid="true"' : ''}>
           ${erro.dose && !semProduto ? '<p class="erro-campo">Informação obrigatória</p>' : ''}
           ${erro.doseZero && !semProduto ? '<p class="erro-campo">Informe um número maior que zero.</p>' : ''}
-          ${erro.foraFaixa && !semProduto ? `<p class="erro-campo erro-campo--largo"><span>${esc(msgFaixa(l.produto))}</span></p>` : ''}
+          ${erro.foraFaixa && !semProduto ? `<p class="erro-campo erro-campo--largo erro-campo--faixa"><span>${esc(msgFaixa(l.produto))}</span></p>` : ''}
         </td>
         <td><span class="tabela-rec__unidade">${Planos.unidadeDose(l) || '—'}</span></td>
         <td class="tabela__acao">
@@ -3826,6 +3830,15 @@ window.Telas.planoOperacoes = (function () {
     } else if (campo === 'linha-dose') {
       // Já registrada ao digitar; sem redesenhar, para o clique em "Aplicar" valer de primeira
       e.target.value = formatarDose(Util.numero(e.target.value));
+      // Dose fora da faixa: o erro aparece logo, embaixo do campo, sem esperar o Salvar
+      const linha = linhaDoElemento(e.target);
+      const td = e.target.closest('td');
+      td.querySelectorAll('.erro-campo--faixa').forEach((x) => x.remove());
+      const fora = !!linha && linha.dose !== null && foraDaFaixa(linha.produto, linha.dose);
+      if (fora) td.insertAdjacentHTML('beforeend', `<p class="erro-campo erro-campo--largo erro-campo--faixa"><span>${esc(msgFaixa(linha.produto))}</span></p>`);
+      const outroErro = td.querySelector('.erro-campo:not(.erro-campo--faixa)');
+      if (fora) e.target.classList.add('campo__controle--erro');
+      else if (!outroErro) e.target.classList.remove('campo__controle--erro');
     }
   }
 

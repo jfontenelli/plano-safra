@@ -14,7 +14,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 - `geometria/` — arquivos KML de exemplo (fazenda Primavera) para testar a importação de geometria; detalhes no README da pasta.
 - `base_conhecimento/` — documentos de apoio (levantamentos com clientes, revisões, e-book). Só consulta.
 - `plano-safra-versionamento/` — cópias datadas do arquivo único (ex.: `plano-safra-16-10-2026.html`). Só consulta.
-- `crm-docs/` — Word das chamadas do CRM (documentação funcional), nas pastas `revisar/`, `revisando/` e `_crm/`. Ver a seção "Documentação do CRM" no fim deste arquivo.
+- `crm/` — Word das chamadas do CRM (documentação funcional), uma pasta por entrega: `entrega-1-plano-safra/` (aprovados) e `entrega-2-ordens-servico/`. Ver a seção "Documentação do CRM" no fim deste arquivo.
 - `rascunhos/` — telas e funções pausadas, com README de como retomar (hoje `rascunhos/orcamento/`, `rascunhos/pre-cadastro/`, `rascunhos/log-alteracoes/` e `rascunhos/painel-talhao/`). Não entram no protótipo. Rascunhos antigos (TSI, Minhas tarefas, Calendário, Desvios de dose, estudos HTML) saíram em 11/11/2026 e estão na marca do git `orcamento-11-11-2026`.
 
 ## Antes de qualquer tarefa
@@ -68,7 +68,7 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
   - `img/icone-unisystem.png` — o ícone, no topo do menu (expandido e minimizado; é o botão que expande e minimiza) e no favicon. Não há logo completo por enquanto.
 - Itens do menu (detalhe em DECISOES 4.0): Plano de Safra (Planos · Cronograma; o plano abre pela lista, com as abas Planejamento · Resumo · Validação), Gestão (Operações: Acompanhamento · Calendário · Desvios de data · Central OS; Estoque: Desvio de produto · Risco de falta de produto) e Cadastros (Safras · Talhões · Culturas · Tarefas). Usuário no rodapé do menu.
 - Modo claro e escuro em todas as telas (Configurações › Aparência; cores em DECISOES 4.0).
-- Menu lateral começa expandido em todas as telas (ícone + nome, com os itens). Clicar no ícone da UniSystem minimiza: barra estreita só com os ícones dos menus principais; ao passar o mouse num ícone, abre ao lado o painel da altura da página com os itens dele. Clicar de novo expande; não há botão de seta. O estado escolhido se mantém ao navegar entre telas (detalhe em DECISOES 4.0).
+- Menu lateral começa expandido em todas as telas (ícone + nome, com os itens). Clicar no ícone da UniSystem minimiza: barra estreita só com os ícones dos menus principais; ao passar o mouse num ícone, aparece ao lado só uma etiqueta pequena com o nome do menu; clicar no ícone abre a primeira página dele. Clicar de novo expande; não há botão de seta. O estado escolhido se mantém ao navegar entre telas (detalhe em DECISOES 4.0).
 - Não usar o nome UniGestor.
 - Pensar na escala real: muitos talhões, operações e insumos (tabelas legíveis, filtros).
 
@@ -78,15 +78,15 @@ Protótipo navegável e preenchível do Plano de Safra (UniSystem), usado para v
 ## Referencias
 Imagens em referencias/ são só referência visual. Quando divergirem dos documentos em docs/, os documentos valem.
 
-## Documentação do CRM (crm-docs)
-Os Word das chamadas do CRM ficam em `crm-docs/`. O AutoDoc (Claudinho, Gepeto e orquestrador) foi desativado em 07/12/2026.
-- A usuária põe em `revisando/` o Word a trabalhar. O Claude Code lê os comentários dela e aplica as correções.
+## Documentação do CRM (crm)
+Os Word das chamadas do CRM ficam em `crm/`, uma pasta por entrega (`entrega-1-plano-safra/`, `entrega-2-ordens-servico/`). A pasta do Word em trabalho (antes `revisando/`) será definida com a usuária na próxima documentação. O AutoDoc (Claudinho, Gepeto e orquestrador) foi desativado em 07/12/2026.
+- A usuária indica o Word a trabalhar. O Claude Code lê os comentários dela e aplica as correções.
 - Nunca inventar: dúvida vira pergunta para a usuária, uma por vez.
 - Responder no próprio Word a cada comentário tratado, sem excluir comentários; marcar como resolvido quando o assunto estiver resolvido.
 - Todo trecho alterado ganha um comentário do Claude dizendo o que mudou.
 - Mudança que afeta o protótipo: mudar o protótipo e o Word juntos, com os prints atualizados.
-- Ao terminar, substituir o original em `revisando/`, acrescentando `_Claude` ao nome (sem o prefixo "CH 00000"). Depois de aprovado, a usuária move o Word para `_crm/`.
+- Ao terminar, entregar o Word com `_Claude` no nome. Depois de aprovado, a usuária o coloca na pasta da entrega.
 - Uma branch por documentação, a partir da `main`; commit só com a aprovação da usuária, e o push fica com ela.
 - Cada requisito uma única vez, na parte mais apropriada. Sem a seção Cenários de teste (decisão de 07/12/2026): não escrever nem acrescentar cenários.
 - Prints: ao abrir um tópico novo, primeiro o contexto (print da página com o botão destacado), depois o detalhe (print numerado da janela).
-- Guia de redação: a skill `redacao-documentacao-funcional` (`.claude/skills/redacao-documentacao-funcional/SKILL.md`), que já inclui os padrões da humanizer. Usar sempre que escrever ou revisar um Word de `crm-docs/`.
+- Guia de redação: a skill `redacao-documentacao-funcional` (`.claude/skills/redacao-documentacao-funcional/SKILL.md`), que já inclui os padrões da humanizer. Usar sempre que escrever ou revisar um Word de `crm/`.
