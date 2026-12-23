@@ -142,7 +142,16 @@ window.Telas.inicioPlano = (function () {
     delete estados[plano.id];
     const redesenhar = () => { caixa.innerHTML = desenhar(plano); };
     ligar(el, plano, { redesenhar, aoComecar: (grupos, aviso) => aoComecar(grupos, aviso) });
-    return redesenhar;
+    // A opção marcada depende da cultura, escolhida na etapa 1: cultura nova começa do zero (Usar tarefas, ou a cópia
+    // se ela não tem tarefa). Voltar e avançar com a mesma cultura mantém o que foi escolhido
+    let cultura = null;
+    return () => {
+      if (plano.cultura !== cultura) {
+        cultura = plano.cultura;
+        Object.assign(estadoDe(plano), { opcao: semTarefa(plano) ? 'copiar' : 'modelo', copiarDe: '', tentou: false });
+      }
+      redesenhar();
+    };
   }
 
   return { abrir, embutir, copiaveis };

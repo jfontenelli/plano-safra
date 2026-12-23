@@ -684,3 +684,57 @@ window.DADOS = {
     }
   ]
 };
+
+// Biblioteca agronômica do monitoramento (Cadastros › Culturas › guias Pragas e Doenças), por cultura.
+// A UniSystem traz uma lista padrão por cultura (curadoria com clientes); cada cliente inclui, edita e exclui na sua.
+// Soja: alvos e períodos da planilha levantada com os clientes (base_conhecimento/monitoramento/
+// monitoramento_soja_pragas_doencas.xlsx); método, nível de ação (MIP) de lagartas e percevejos e a classificação
+// da ferrugem vêm da Embrapa Soja; os demais valores são ilustrativos. Milho: exemplo ilustrativo.
+// classificacao: [Baixa, Média, Alta]; periodos: texto livre, em DAE (dias após a emergência)
+DADOS.bibliotecaMonitoramento = {
+  Soja: {
+    pragas: [
+      { nome: 'Lagarta-do-cartucho', cientifico: 'Spodoptera frugiperda', metodo: 'Visual', unidade: 'lagartas/m²', fases: 'Pré-plantio',
+        classificacao: ['< 1', '1 a 2', '> 2'], nivelAcao: '2 lagartas/m²' },
+      { nome: 'Lagarta-rosca', cientifico: 'Agrotis ipsilon', metodo: 'Visual', unidade: '% de plantas cortadas', fases: 'VC a V2',
+        classificacao: ['< 2%', '2 a 5%', '> 5%'], nivelAcao: '5% de plantas cortadas' },
+      { nome: 'Raspador', cientifico: '', metodo: 'Visual', unidade: '% de plantas atacadas', fases: 'VC a R3',
+        classificacao: ['< 5%', '5 a 10%', '> 10%'], nivelAcao: '10% de plantas atacadas' },
+      { nome: 'Cascudinho-metaleiro', cientifico: '', metodo: 'Pano de batida', unidade: 'insetos/m', fases: 'V1 a R6',
+        classificacao: ['< 2', '2 a 4', '> 4'], nivelAcao: '4 insetos/m' },
+      { nome: 'Percevejo-marrom', cientifico: 'Euschistus heros', metodo: 'Pano de batida', unidade: 'percevejos/m', fases: 'V1 a R6',
+        classificacao: ['< 1', '1 a 2', '> 2'], nivelAcao: '2 percevejos/m (grão) · 1 percevejo/m (semente)' },
+      { nome: 'Lagartas desfolhadoras', cientifico: 'Chrysodeixis includens, Anticarsia gemmatalis', metodo: 'Pano de batida', unidade: 'lagartas/m e % de desfolha',
+        fases: 'V3 a R6', classificacao: ['< 10/m', '10 a 20/m', '> 20/m'],
+        nivelAcao: '30% de desfolha (vegetativo) · 15% (reprodutivo) · 20 lagartas grandes/m' },
+      { nome: 'Larva-minadora', cientifico: '', metodo: 'Visual', unidade: '% de folíolos minados', fases: 'V3 a V5',
+        classificacao: ['< 10%', '10 a 20%', '> 20%'], nivelAcao: '20% de folíolos minados' }
+    ],
+    doencas: [
+      { nome: 'Mancha-parda (septoriose)', cientifico: 'Septoria glycines', avaliacao: 'Severidade (% da folha)', parte: 'Folha · terço inferior',
+        fases: 'VC a R6', classificacao: ['< 5%', '5 a 15%', '> 15%'] },
+      { nome: 'Antracnose', cientifico: 'Colletotrichum truncatum', avaliacao: 'Incidência (% de plantas)', parte: 'Haste e vagem',
+        fases: 'V3 a R6', classificacao: ['< 5%', '5 a 10%', '> 10%'] },
+      { nome: 'Ferrugem-asiática', cientifico: 'Phakopsora pachyrhizi', avaliacao: 'Severidade (% da folha)', parte: 'Folha · terço inferior',
+        fases: 'R2 a R6', classificacao: ['Ausente', 'Primeiros focos', 'Disseminada'] },
+      { nome: 'Crestamento foliar (cercosporiose)', cientifico: 'Cercospora kikuchii', avaliacao: 'Severidade (% da folha)', parte: 'Folha · terço superior',
+        fases: 'R5 a R6', classificacao: ['< 5%', '5 a 15%', '> 15%'] }
+    ]
+  },
+  Milho: {
+    pragas: [
+      { nome: 'Lagarta-do-cartucho', cientifico: 'Spodoptera frugiperda', metodo: 'Visual', unidade: '% de plantas com cartucho atacado', fases: 'V2 a V8',
+        classificacao: ['< 10%', '10 a 20%', '> 20%'], nivelAcao: '20% de plantas atacadas' },
+      { nome: 'Cigarrinha-do-milho', cientifico: 'Dalbulus maidis', metodo: 'Visual', unidade: 'insetos/planta', fases: 'VE a V8',
+        classificacao: ['< 1', '1 a 3', '> 3'], nivelAcao: '1 inseto/planta até V8' },
+      { nome: 'Percevejo-barriga-verde', cientifico: 'Dichelops melacanthus', metodo: 'Visual', unidade: 'percevejos/m', fases: 'VE a V3',
+        classificacao: ['< 0,5', '0,5 a 1', '> 1'], nivelAcao: '1 percevejo/m' }
+    ],
+    doencas: [
+      { nome: 'Cercosporiose', cientifico: 'Cercospora zeae-maydis', avaliacao: 'Severidade (% da folha)', parte: 'Folha · terço médio',
+        fases: 'V10 a R2', classificacao: ['< 5%', '5 a 15%', '> 15%'] },
+      { nome: 'Ferrugem-polissora', cientifico: 'Puccinia polysora', avaliacao: 'Severidade (% da folha)', parte: 'Folha · terço superior',
+        fases: 'V10 a R2', classificacao: ['Ausente', 'Primeiros focos', 'Disseminada'] }
+    ]
+  }
+};

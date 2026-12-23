@@ -83,7 +83,7 @@ window.Planos = (function () {
     return (DADOS.modelosCultura || {})[cultura] || DADOS.modeloOperacoes;
   }
 
-  // 17/12/2026: a cultura tem tarefa cadastrada no ERP Compass (Cadastros › Tarefas)? Sem tarefa, o plano não é criado
+  // 17/12/2026: a cultura tem tarefa cadastrada no ERP Compass (Cadastros › Culturas › guia Tarefas)? Sem tarefa, o plano não é criado
   function temTarefas(cultura) {
     const m = cultura === 'Soja' ? DADOS.modeloOperacoes : (DADOS.modelosCultura || {})[cultura];
     return !!m && m.some((g) => g.operacoes.length);

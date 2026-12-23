@@ -25,11 +25,10 @@ window.Telas.cadastros = (function () {
   const GUIAS = [
     ['safras', 'Safras', 'Consulte as safras cadastradas no ERP Compass.'],
     ['talhoes', 'Mapa de talhões', 'Visualize os talhões do ERP Compass por fazenda e desenhe, importe ou edite seus limites no mapa.'],
-    ['culturas', 'Culturas', 'Consulte as informações das culturas cadastradas no ERP Compass.'], // guias Variedades · Ciclos
-    ['operacoes', 'Tarefas', 'Consulte os grupos de tarefa e as tarefas cadastradas no ERP Compass.']
+    ['culturas', 'Culturas', 'Consulte as informações das culturas cadastradas no ERP Compass.'] // guias Variedades · Ciclos · Tarefas · Pragas e doenças
   ];
   // Nome de cada página no menu: a trilha acima do título usa o nome idêntico ao do menu
-  const NOME_MENU = { safras: 'Safras', talhoes: 'Talhões', culturas: 'Culturas', operacoes: 'Tarefas' };
+  const NOME_MENU = { safras: 'Safras', talhoes: 'Talhões', culturas: 'Culturas' };
   const ERP = 'ERP Compass';
   // Exemplo: na São José, alguns talhões começam sem polígono, para mostrar o preenchimento
   // na Primavera, só o T01 começa com polígono (arquivos de exemplo em geometria/)
@@ -38,7 +37,7 @@ window.Telas.cadastros = (function () {
   // Talhões abre na primeira empresa em ordem alfabética e, nela, na primeira fazenda em ordem alfabética (com a Filial e o
   // Aglomerado dela); Limpar filtros volta para ela
   const empresaInicial = () => [...DADOS.empresas].sort((x, y) => x.localeCompare(y, 'pt-BR'))[0] || '';
-  const ui = { guia: 'safras', fazenda: null, talhao: null, selecionados: new Set(), filtroGeo: 'todos', listaRecolhida: false, culturasRecolhida: false, opsRecolhida: false, busca: '', buscaPonto: null, semAviso: new Set(), cultura: null /* abre na primeira cultura em ordem alfabética (preparar) */, culturaOp: null /* também em Tarefas */, safraCiclo: null, guiaCultura: 'variedades', filtroCiclo: { variedade: 'todos', regiao: 'todos' },
+  const ui = { guia: 'safras', fazenda: null, talhao: null, selecionados: new Set(), filtroGeo: 'todos', listaRecolhida: false, culturasRecolhida: false, opsRecolhida: false, busca: '', buscaPonto: null, semAviso: new Set(), cultura: null /* abre na primeira cultura em ordem alfabética (preparar); vale para todas as guias de Culturas */, safraCiclo: null, guiaCultura: 'variedades', filtroCiclo: { variedade: 'todos', regiao: 'todos' },
     filtro: { empresa: empresaInicial(), filial: '', aglomerado: '' } };
   let conteudo = null; let mapa = null; let camadas = {};
   // Polígono em desenho ou edição: { talhao, modo: 'desenhar' | 'editar', novo, camada }
@@ -94,25 +93,42 @@ window.Telas.cadastros = (function () {
     const data = `${dd(carregadoEm.getDate())}/${dd(carregadoEm.getMonth() + 1)}/${carregadoEm.getFullYear()}`;
     return `<span class="cag-etiqueta cad-atualizado">${Icones.sincronizar} Dados atualizados em ${data} às ${hora}</span>`;
   }
+  // Cadastros: etiqueta à direita da trilha, "ERP Compass · 22/12/2026 às 16:09" (origem e última atualização)
+  function seloErp() {
+    const dd = (n) => String(n).padStart(2, '0');
+    const hora = `${dd(carregadoEm.getHours())}:${dd(carregadoEm.getMinutes())}`;
+    const data = `${dd(carregadoEm.getDate())}/${dd(carregadoEm.getMonth() + 1)}/${carregadoEm.getFullYear()}`;
+    return `<span class="cag-etiqueta cad-atualizado cad-topo__etiqueta" title="Última atualização dos dados recebidos do ${ERP}.">${Icones.sincronizar} ${ERP} · ${data} às ${hora}</span>`;
+  }
 
   // ===== Casca: cabeçalho com as guias =====
   function desenhar(guia) {
     preparar();
     if (guia === 'fazendas') guia = 'talhoes'; // endereço antigo
+    // Tarefas virou guia de Culturas (22/12/2026): o endereço antigo abre Culturas na guia Tarefas
+    if (guia === 'operacoes') { guia = 'culturas'; ui.guiaCultura = 'tarefas'; history.replaceState(null, '', '#/cadastros/culturas'); }
     if (GUIAS.some(([g]) => g === guia)) ui.guia = guia;
-    const corpo = { talhoes: guiaTalhoes, safras: guiaSafras, culturas: guiaCulturas, operacoes: guiaOperacoes }[ui.guia]();
+    const corpo = { talhoes: guiaTalhoes, safras: guiaSafras, culturas: guiaCulturas }[ui.guia]();
     const [, titulo, subtitulo] = GUIAS.find(([g]) => g === ui.guia);
     // Trilha acima do título: "Cadastros › <página>", pequena, para saber que está em Cadastros
     // Talhões: cabeçalho baixo, com o subtítulo logo abaixo do título
-    const compacto = ui.guia === 'talhoes';
-    return `
-      <header class="cabecalho cad-cabecalho ${compacto ? 'cad-cabecalho--compacto' : ''}">
-        <div>
-          <p class="cad-trilha">Cadastros › <strong>${NOME_MENU[ui.guia]}</strong></p>
+    // Todas as páginas de Cadastros: só a trilha "Cadastros › <página>" (› <cultura> em Culturas,
+    // › Fazenda <fazenda> em Talhões), em letra maior, que serve de título da página; sem título e sem subtítulo;
+    // a etiqueta do ERP Compass fica à direita da trilha, no cabeçalho
+    const cult = ['safras', 'culturas', 'talhoes'].includes(ui.guia);
+    const culturaAtual = ui.guia === 'culturas' ? ui.cultura : ui.guia === 'talhoes' && ui.fazenda ? `Fazenda ${ui.fazenda}` : '';
+    const compacto = false;
+    const conteudoCab = cult
+      ? `<h1 class="cad-trilha cad-trilha--titulo">Cadastros › ${culturaAtual ? `${NOME_MENU[ui.guia]} › <strong>${esc(culturaAtual)}</strong>` : `<strong>${NOME_MENU[ui.guia]}</strong>`}</h1>`
+      : `<p class="cad-trilha">Cadastros › <strong>${NOME_MENU[ui.guia]}</strong></p>
           <h1 class="cabecalho__titulo">${titulo}</h1>
-          <p class="cabecalho__subtitulo">${subtitulo}</p>
+          <p class="cabecalho__subtitulo">${subtitulo}</p>`;
+    return `
+      <header class="cabecalho cad-cabecalho ${compacto ? 'cad-cabecalho--compacto' : ''} ${cult ? 'cad-cabecalho--trilha' : ''}">
+        <div>
+          ${conteudoCab}
         </div>
-        ${seloAtualizacao()}
+        ${cult ? seloErp() : seloAtualizacao()}
       </header>
       <div class="cad" id="cad" data-guia="${ui.guia}">${corpo}</div>`;
   }
@@ -1562,7 +1578,6 @@ window.Telas.cadastros = (function () {
       <section class="cartao cad-safras">
         <div class="cad-safras__topo">
           <h2 class="cad-safras__titulo">Safras cadastradas</h2>
-          <span class="cad-safras__etiqueta">Consulta · ${ERP}</span>
         </div>
         ${linhas ? `<div class="tabela-rolagem"><table class="tabela">
           <thead><tr><th>Safra</th><th>Data início</th><th>Data fim</th><th>Ano agrícola</th></tr></thead>
@@ -1629,13 +1644,13 @@ window.Telas.cadastros = (function () {
   function painelCultura(c) {
     const vs = DADOS.variedades.filter((v) => v.cultura === c.nome).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')); // ordem alfabética
     return `
-      <section class="cartao">
+      <section class="cartao ${ui.guiaCultura === 'tarefas' ? 'cad-ops-quadro' : ''}">
         <div class="cad-topo cad-topo--cultura">
           ${navegacaoCulturas(c)}<h2 class="cad-topo__titulo">${esc(c.nome)}</h2>
-          <span class="cad-safras__etiqueta cad-topo__etiqueta">Consulta · ${ERP}</span>
         </div>
         ${guiasCultura()}
-        <div class="cad-cultura__corpo">${ui.guiaCultura === 'ciclos' ? tabelaCiclos(c, vs) : listaVariedades(c, vs)}</div>
+        ${ui.guiaCultura === 'tarefas' ? `<div class="cad-tarefas">${tarefasDaCultura(c.nome)}</div>`
+          : `<div class="cad-cultura__corpo">${ui.guiaCultura === 'ciclos' ? tabelaCiclos(c, vs) : ['pragas', 'doencas'].includes(ui.guiaCultura) ? tabelaBiblioteca(c.nome, ui.guiaCultura) : listaVariedades(c, vs)}</div>`}
       </section>`;
   }
 
@@ -1655,17 +1670,120 @@ window.Telas.cadastros = (function () {
     return `<div class="op-navegacao">${botao(todas[i - 1], 'anterior')}${botao(todas[i + 1], 'proxima')}</div>`;
   }
 
-  // Guias Variedades · Ciclos. Fenologia e Pragas e doenças ficam para entregas posteriores
-  const GUIAS_CULTURA = [['variedades', 'Variedades'], ['ciclos', 'Ciclos']];
+  // Guias Variedades · Ciclos · Tarefas · Pragas · Doenças (Tarefas, antes item do menu, 22/12/2026;
+  // Pragas e Doenças em construção: a biblioteca agronômica do monitoramento)
+  const GUIAS_CULTURA = [['variedades', 'Variedades'], ['ciclos', 'Ciclos'], ['tarefas', 'Tarefas'], ['pragas', 'Pragas'], ['doencas', 'Doenças']];
   const guiasCultura = () => `<div class="cad-cult-guias" role="tablist" aria-label="Informações da cultura">${GUIAS_CULTURA.map(([id, nome]) =>
     `<button class="cad-cult-guia ${ui.guiaCultura === id ? 'cad-cult-guia--ativa' : ''}" type="button" role="tab" aria-selected="${ui.guiaCultura === id}"
       data-acao="guia-cultura" data-cguia="${id}">${nome}</button>`).join('')}</div>`;
 
-  // Variedades: só o nome, em ordem alfabética
+  // ===== Pragas e Doenças: a biblioteca agronômica do monitoramento, por cultura =====
+  // Cadastrada aqui (não vem do ERP Compass): + Adicionar e o lápis de cada linha abrem a mesma janela.
+  // Pragas: Foto · Nome · Nome científico · Amostragem (método e unidade) · Fase fenológica · Classificação da infestação · Nível de ação (MIP)
+  // Doenças: Foto · Nome · Agente causal · Avaliação · Parte da planta · Fase fenológica · Classificação da infestação
+  const NIVEIS_INF = ['Baixa', 'Média', 'Alta'];
+  const bibDa = (cultura, tipo) => {
+    const b = (DADOS.bibliotecaMonitoramento ||= {});
+    const c = (b[cultura] ||= { pragas: [], doencas: [] });
+    return (c[tipo] ||= []);
+  };
+  // Foto: miniatura na primeira coluna; sem foto, um ícone (inseto nas pragas, folha nas doenças)
+  const ICONE_PRAGA = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="4.5" ry="6"/><circle cx="12" cy="6.5" r="2.5"/><path d="M7.5 11H4M7.5 15H4M7.8 18.5 5 20.5M16.5 11H20M16.5 15H20M16.2 18.5 19 20.5M10.5 4.5 9 2.5M13.5 4.5 15 2.5M12 8v12"/></svg>';
+  const ICONE_DOENCA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15Z"/><path d="M5 19l8-8"/><circle cx="12.5" cy="9" r="1"/><circle cx="15.5" cy="12" r="1"/><circle cx="10" cy="13.5" r="1"/></svg>';
+  const fotoCel = (x, praga) => x.foto
+    ? `<img class="cad-bib__foto" src="${x.foto}" alt="Foto de ${esc(x.nome)}">`
+    : `<span class="cad-bib__foto cad-bib__foto--vazia" title="Sem foto">${praga ? ICONE_PRAGA : ICONE_DOENCA}</span>`;
+  const classifCel = (cl) => `<ul class="cad-bib__classif">${NIVEIS_INF.map((n, i) =>
+    `<li><span class="cad-bib__nivel cad-bib__nivel--${i}">${n}</span> ${esc(cl?.[i] || '—')}</li>`).join('')}</ul>`;
+  function tabelaBiblioteca(cultura, tipo) {
+    const itens = bibDa(cultura, tipo).map((x, i) => [x, i]).sort(([a], [b]) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    const praga = tipo === 'pragas'; const nomeTipo = praga ? 'praga' : 'doença';
+    const topo = `<div class="cad-bib__topo"><p class="cad-nota cad-nota--solta">${praga
+        ? 'A UniSystem fornece uma lista padrão de pragas por cultura. Inclua, edite ou exclua pragas conforme o manejo da sua empresa.'
+        : 'A UniSystem fornece uma lista padrão de doenças por cultura. Inclua, edite ou exclua doenças conforme o manejo da sua empresa.'}</p>
+      <button class="botao botao--primario" type="button" data-acao="bib-adicionar">${Icones.mais} Adicionar</button></div>`;
+    if (!itens.length) return `${topo}<div class="cad-vazio"><h3>Nenhuma ${nomeTipo} cadastrada para ${esc(cultura)}</h3></div>`;
+    const cab = '<th>Foto</th>' + (praga
+      ? '<th>Nome</th><th>Nome científico</th><th>Amostragem</th><th>Fase fenológica</th><th>Classificação da infestação</th><th>Nível de ação (MIP)</th>'
+      : '<th>Nome</th><th>Agente causal</th><th>Avaliação</th><th>Parte da planta</th><th>Fase fenológica</th><th>Classificação da infestação</th>');
+    const linha = ([x, i]) => `<tr>
+        <td class="cad-bib__celfoto">${fotoCel(x, praga)}</td>
+        <td class="cad-bib__nome">${esc(x.nome)}</td>
+        <td class="cad-bib__cientifico">${x.cientifico ? esc(x.cientifico) : '—'}</td>
+        ${praga ? `<td>${esc(x.metodo || '—')}${x.unidade ? `<span class="cad-bib__sub">${esc(x.unidade)}</span>` : ''}</td>`
+          : `<td>${esc(x.avaliacao || '—')}</td><td>${esc(x.parte || '—')}</td>`}
+        <td>${esc(x.fases || '—')}</td>
+        <td>${classifCel(x.classificacao)}</td>
+        ${praga ? `<td>${esc(x.nivelAcao || '—')}</td>` : ''}
+        <td class="cad-bib__acoes"><button class="botao-icone" type="button" data-acao="bib-editar" data-i="${i}"
+          title="Editar ${esc(x.nome)}" aria-label="Editar ${esc(x.nome)}">${Icones.lapis}</button><button class="botao-icone" type="button" data-acao="bib-excluir" data-i="${i}"
+          title="Excluir ${esc(x.nome)}" aria-label="Excluir ${esc(x.nome)}">${Icones.lixeira}</button></td></tr>`;
+    return `${topo}<div class="tabela-rolagem"><table class="tabela cad-bib"><thead><tr>${cab}<th><span class="cad-oculto">Ações</span></th></tr></thead>
+      <tbody>${itens.map(linha).join('')}</tbody></table></div>`;
+  }
+  // Janela Nova praga · Editar praga (e Nova doença · Editar doença): Nome é obrigatório
+  function janelaBiblioteca(i) {
+    const tipo = ui.guiaCultura; const praga = tipo === 'pragas'; const lista = bibDa(ui.cultura, tipo);
+    const x = i == null ? { classificacao: [] } : lista[i];
+    const t = praga ? 'praga' : 'doença';
+    const campo = (id, rotulo, valor, extra = '') => `<div class="campo"><label class="campo__rotulo" for="bib-${id}">${rotulo}</label>
+        <input class="campo__controle" id="bib-${id}" value="${esc(valor || '')}" ${extra}></div>`;
+    const opcoes = (lista, atual) => ['', ...lista].map((o) => `<option ${o === (atual || '') ? 'selected' : ''} value="${esc(o)}">${o || 'Selecione'}</option>`).join('');
+    const modal = Modal.abrir(`
+      <div class="modal__corpo">
+        <button class="modal__fechar" type="button" aria-label="Fechar" data-fechar>${Icones.fechar}</button>
+        <h2 class="modal__titulo" id="modal-titulo">${i == null ? (praga ? 'Nova praga' : 'Nova doença') : (praga ? 'Editar praga' : 'Editar doença')}</h2>
+        <p class="modal__subtitulo">${esc(ui.cultura)}</p>
+        <div class="cad-bib__form">
+          <div class="campo cad-bib__largo cad-bib__campo-foto"><span class="campo__rotulo">Foto</span>
+            <div class="cad-bib__foto-linha"><span id="bib-foto-previa">${fotoCel(x, praga)}</span>
+              <label class="botao botao--secundario cad-bib__foto-botao">Escolher imagem<input type="file" id="bib-foto" accept="image/*" hidden></label>
+              <button class="botao botao--secundario" type="button" id="bib-foto-remover" ${x.foto ? '' : 'hidden'}>Remover</button></div></div>
+          <div class="campo"><label class="campo__rotulo" for="bib-nome">Nome <span class="obrigatorio">*</span></label>
+            <input class="campo__controle" id="bib-nome" value="${esc(x.nome || '')}"><p class="erro-campo" id="bib-nome-erro" hidden>Informe o nome.</p></div>
+          ${campo('cientifico', praga ? 'Nome científico' : 'Agente causal', x.cientifico)}
+          ${praga ? `<div class="campo"><label class="campo__rotulo" for="bib-metodo">Método de amostragem</label>
+              <select class="campo__controle" id="bib-metodo">${opcoes(['Pano de batida', 'Visual', 'Armadilha'], x.metodo)}</select></div>
+            ${campo('unidade', 'Unidade de contagem', x.unidade, 'placeholder="Ex.: percevejos/m"')}`
+          : `<div class="campo"><label class="campo__rotulo" for="bib-avaliacao">Avaliação</label>
+              <select class="campo__controle" id="bib-avaliacao">${opcoes(['Incidência (% de plantas)', 'Severidade (% da folha)'], x.avaliacao)}</select></div>
+            ${campo('parte', 'Parte da planta', x.parte, 'placeholder="Ex.: Folha · terço inferior"')}`}
+          <div class="cad-bib__largo">${campo('fases', 'Fase fenológica', x.fases, 'placeholder="Ex.: V3 a R5"')}</div>
+          <fieldset class="cad-bib__largo cad-bib__faixas"><legend class="campo__rotulo">Classificação da infestação</legend>
+            ${NIVEIS_INF.map((n, k) => `<label class="cad-bib__faixa"><span class="cad-bib__nivel cad-bib__nivel--${k}">${n}</span>
+              <input class="campo__controle" id="bib-classif-${k}" value="${esc(x.classificacao?.[k] || '')}" aria-label="Classificação ${n}"></label>`).join('')}
+          </fieldset>
+          ${praga ? `<div class="cad-bib__largo">${campo('nivel', 'Nível de ação (MIP)', x.nivelAcao, 'placeholder="Ex.: 2 percevejos/m"')}</div>` : ''}
+        </div>
+      </div>
+      <div class="modal__rodape">
+        <button class="botao botao--secundario" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao--primario" type="button" id="bib-salvar">Salvar</button>
+      </div>`, { classe: 'modal--cad-bib' });
+    const raiz = modal.elemento; const v = (id) => raiz.querySelector(`#bib-${id}`)?.value.trim() || '';
+    raiz.querySelector('#bib-nome').focus();
+    // Foto escolhida no computador: fica só na memória do navegador, como os demais dados do protótipo
+    let foto = x.foto || '';
+    const mostrarFoto = () => { raiz.querySelector('#bib-foto-previa').innerHTML = fotoCel({ foto, nome: v('nome') }, praga); raiz.querySelector('#bib-foto-remover').hidden = !foto; };
+    raiz.querySelector('#bib-foto').addEventListener('change', (e) => {
+      const arq = e.target.files[0]; if (!arq) return;
+      const leitor = new FileReader(); leitor.onload = () => { foto = leitor.result; mostrarFoto(); }; leitor.readAsDataURL(arq);
+    });
+    raiz.querySelector('#bib-foto-remover').addEventListener('click', () => { foto = ''; raiz.querySelector('#bib-foto').value = ''; mostrarFoto(); });
+    raiz.querySelector('#bib-salvar').addEventListener('click', () => {
+      const erro = raiz.querySelector('#bib-nome-erro');
+      if (!v('nome')) { erro.hidden = false; raiz.querySelector('#bib-nome').classList.add('campo__controle--erro'); raiz.querySelector('#bib-nome').focus(); return; }
+      const novo = { foto, nome: v('nome'), cientifico: v('cientifico'), fases: v('fases'), classificacao: NIVEIS_INF.map((_, k) => v(`classif-${k}`)),
+        ...(praga ? { metodo: v('metodo'), unidade: v('unidade'), nivelAcao: v('nivel') } : { avaliacao: v('avaliacao'), parte: v('parte') }) };
+      if (i == null) lista.push(novo); else lista[i] = novo;
+      modal.fechar(); redesenhar(); salvo(`${praga ? 'Praga' : 'Doença'} ${novo.nome} ${i == null ? 'adicionada' : 'atualizada'}`);
+    });
+  }
+
+  // Variedades: só o nome, em ordem alfabética (a origem está na etiqueta do ERP Compass, na linha da cultura)
   function listaVariedades(c, vs) {
     if (!vs.length) return `<div class="cad-vazio"><h3>Nenhuma variedade de ${esc(c.nome)}</h3></div>`;
-    return `<p class="cad-nota cad-nota--solta">Variedades cadastradas no ${ERP}.</p>
-      <div class="tabela-rolagem"><table class="tabela cad-variedades"><thead><tr><th>Variedade</th></tr></thead>
+    return `<div class="tabela-rolagem"><table class="tabela cad-variedades"><thead><tr><th>Variedade</th></tr></thead>
       <tbody>${vs.map((v) => `<tr><td>${esc(v.nome)}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
@@ -1743,8 +1861,8 @@ window.Telas.cadastros = (function () {
   }
   // Move o grupo gi para antes (ou depois) do grupo alvo, sem passar da Colheita (sempre a última)
   function moverGrupo(gi, alvo, depois) {
-    const grupos = modelo(ui.culturaOp) || []; if (gi === alvo) return;
-    const ordem = ordemGrupos(ui.culturaOp, grupos).filter((i) => i !== gi);
+    const grupos = modelo(ui.cultura) || []; if (gi === alvo) return;
+    const ordem = ordemGrupos(ui.cultura, grupos).filter((i) => i !== gi);
     const livres = ordem.filter((i) => tipoMostrado(grupos[i].tipo) !== 'Colheita').length;
     const pos = Math.max(0, Math.min(ordem.indexOf(alvo) + (depois ? 1 : 0), livres));
     ordem.splice(pos, 0, gi);
@@ -1758,7 +1876,7 @@ window.Telas.cadastros = (function () {
   function aplicarOrdem(grupos, ordem) {
     const novos = ordem.map((i) => grupos[i]);
     grupos.splice(0, grupos.length, ...novos);
-    ordemSalva[ui.culturaOp] = grupos.map((_, i) => i);
+    ordemSalva[ui.cultura] = grupos.map((_, i) => i);
   }
   // Arrastar pela alça; a linha verde mostra onde o grupo vai entrar. Pelo teclado, na alça, as setas ↑ ↓ movem uma posição
   function ligarOrdemGrupos(raiz) {
@@ -1794,7 +1912,7 @@ window.Telas.cadastros = (function () {
       const alca = e.target.closest && e.target.closest('[data-arrastar]');
       if (!alca || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
       e.preventDefault();
-      const gi = Number(alca.dataset.arrastar); const ordem = ordemGrupos(ui.culturaOp, modelo(ui.culturaOp) || []);
+      const gi = Number(alca.dataset.arrastar); const ordem = ordemGrupos(ui.cultura, modelo(ui.cultura) || []);
       const vizinho = ordem[ordem.indexOf(gi) + (e.key === 'ArrowUp' ? -1 : 1)];
       if (vizinho !== undefined) moverGrupo(gi, vizinho, e.key === 'ArrowDown');
     });
@@ -1802,17 +1920,15 @@ window.Telas.cadastros = (function () {
   // Recolher e expandir o grupo: a tabela de tarefas some e volta; começa expandido
   const gruposRecolhidos = new Set(); // "cultura|grupo"
   function alternarGrupo(gi) {
-    const g = (modelo(ui.culturaOp) || [])[gi]; if (!g) return;
-    const chave = `${ui.culturaOp}|${g.nome}`;
+    const g = (modelo(ui.cultura) || [])[gi]; if (!g) return;
+    const chave = `${ui.cultura}|${g.nome}`;
     if (gruposRecolhidos.has(chave)) gruposRecolhidos.delete(chave); else gruposRecolhidos.add(chave);
     redesenhar(); conteudo.querySelector(`[data-acao="recolher-grupo"][data-g="${gi}"]`)?.focus();
   }
 
-  function guiaOperacoes() {
-    if (!DADOS.cadastroCulturas.some((c) => c.nome === ui.culturaOp)) ui.culturaOp = (DADOS.cadastroCulturas[0] || {}).nome;
-    const cultura = ui.culturaOp; const c = DADOS.cadastroCulturas.find((x) => x.nome === cultura); const grupos = modelo(cultura) || [];
-    const lista = listaCulturas({ atual: cultura, acao: 'cultura-op', recolhida: ui.opsRecolhida, alternar: 'alternar-ops', titulo: 'Culturas', // o mesmo padrão de Culturas
-      sub: (x) => { const n = (modelo(x.nome) || []).length; return n ? `${n} ${n === 1 ? 'grupo de tarefa' : 'grupos de tarefa'}` : 'Nenhum grupo'; } });
+  // Guia Tarefas de Culturas: a instrução e os grupos de tarefa da cultura, um embaixo do outro
+  function tarefasDaCultura(cultura) {
+    const grupos = modelo(cultura) || [];
     const corpo = !grupos.length
       ? `<div class="cad-vazio"><h3>Nenhum grupo de tarefa para ${esc(cultura || '')}</h3><p>Os grupos e as tarefas desta cultura são cadastrados no ${ERP}.</p></div>`
       : ordemGrupos(cultura, grupos).map((gi) => {
@@ -1826,7 +1942,7 @@ window.Telas.cadastros = (function () {
               aria-label="${recolhido ? 'Expandir' : 'Recolher'} o grupo ${esc(g.nome)}" title="${recolhido ? 'Expandir' : 'Recolher'} o grupo">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             <strong class="cad-grupo__nome">${esc(g.nome)}</strong>
-            <div class="cad-grupo__tipo"><span id="cad-tipo-${gi}">Tipo</span>
+            <div class="cad-grupo__tipo"><span id="cad-tipo-${gi}" class="cad-oculto">Tipo</span>
               <!-- lista própria, com a etiqueta "Já vinculado" à direita de Plantio e Colheita quando já são de
                    outro grupo da cultura (só um grupo de cada por cultura); a opção escolhida tem o ✓ -->
               <details class="cad-tipo" data-g="${gi}">
@@ -1853,7 +1969,7 @@ window.Telas.cadastros = (function () {
               <circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></button>`}</div>
           </div>
           ${g.operacoes.length ? `<table class="tabela tabela--compacta cad-ops">
-            <thead><tr><th>Tarefa</th><th class="tabela__numero"><span class="titulo-dica" title="Dias após o plantio. Negativo = antes do plantio">DAP</span></th></tr></thead>
+            <thead class="cad-oculto"><tr><th>Tarefa</th><th>DAP</th></tr></thead>
             <tbody>${tarefasEmOrdem(g).map(([o, oi]) => `<tr>
               <td>${esc(o.nome)}</td>
               <td class="tabela__numero">${g.tipo === 'Colheita'
@@ -1864,23 +1980,18 @@ window.Telas.cadastros = (function () {
             </tr>`).join('')}</tbody></table>` : '<p class="cad-nota">Nenhuma tarefa neste grupo.</p>'}
         </section>`;
       }).join('');
-    return `
-      <div class="cad-duas ${ui.opsRecolhida ? 'cad-duas--recolhida' : ''}">
-        ${lista}
-        <div class="cad-coluna"><section class="cartao cad-ops-quadro">
-          <div class="cad-topo cad-topo--cultura">${c ? navegacaoCulturas(c, 'cultura-op') : ''}<h2 class="cad-topo__titulo">${esc(cultura || '')}</h2>
-            <span class="cad-safras__etiqueta cad-topo__etiqueta">Consulta · ${ERP}</span></div>
-          ${grupos.length ? `<p class="cad-nota cad-nota--ops">Defina o tipo do grupo de tarefa e preencha o DAP de cada tarefa. As tarefas serão utilizadas no plano de safra da cultura.</p>` : ''}
-          ${corpo}
-        </section></div>
-      </div>`;
+    // Um título só para todos os grupos: Grupo / Tarefa · Tipo · Dias Após o Plantio (DAP), com as colunas alinhadas
+    return `${grupos.length ? `<p class="cad-nota cad-nota--ops">Configure os tipos de tarefa e o DAP padrão para os planos de safra desta cultura.</p>
+          <div class="cad-tarefas__cab" aria-hidden="true"><span>Grupo / Tarefa</span><span>Tipo</span><span></span>
+            <span class="cad-tarefas__periodo titulo-dica" title="Utilize valores negativos de DAP para tarefas realizadas antes do plantio.">Dias Após o Plantio (DAP)</span><span></span></div>` : ''}
+          ${corpo}`;
   }
 
 
   // ===== Eventos =====
   // Tipo do grupo: Plantio = Sementes; Aplicação de insumos mantém Defensivos/Fertilidade quando já era um deles
   function definirTipo(gi, v) {
-    const grupos = modelo(ui.culturaOp) || []; const g = grupos[gi]; if (!g) return;
+    const grupos = modelo(ui.cultura) || []; const g = grupos[gi]; if (!g) return;
     if (v !== tipoMostrado(g.tipo)) {
       if (TIPOS_UNICOS.includes(v) && grupos.some((x) => x !== g && tipoMostrado(x.tipo) === v)) return; // "Já vinculado"
       const eraColheita = tipoMostrado(g.tipo) === 'Colheita';
@@ -1888,11 +1999,11 @@ window.Telas.cadastros = (function () {
       // passou a Colheita, o DAP das tarefas é apagado (a colheita é pelo ciclo)
       if (v === 'Colheita') {
         g.operacoes.forEach((o) => { o.dap = undefined; });
-        if (ordemSalva[ui.culturaOp]) aplicarOrdem(grupos, ordemGrupos(ui.culturaOp, grupos)); // e vai para o fim da ordem
+        if (ordemSalva[ui.cultura]) aplicarOrdem(grupos, ordemGrupos(ui.cultura, grupos)); // e vai para o fim da ordem
       }
       // deixou de ser Colheita, entra no lugar da ordem alfabética entre os outros grupos
-      if (eraColheita && ordemSalva[ui.culturaOp]) {
-        const ordem = ordemGrupos(ui.culturaOp, grupos).filter((i) => i !== gi);
+      if (eraColheita && ordemSalva[ui.cultura]) {
+        const ordem = ordemGrupos(ui.cultura, grupos).filter((i) => i !== gi);
         const livres = ordem.filter((i) => tipoMostrado(grupos[i].tipo) !== 'Colheita');
         const depois = livres.find((i) => grupos[i].nome.localeCompare(g.nome, 'pt-BR') > 0);
         ordem.splice(depois === undefined ? livres.length : ordem.indexOf(depois), 0, gi);
@@ -1937,13 +2048,23 @@ window.Telas.cadastros = (function () {
         if (seta) { const bs = [...conteudo.querySelectorAll('.cad-topo--cultura .op-navegar')]; (bs.find((b) => !b.disabled && b.querySelector('path')?.getAttribute('d') === seta) || bs.find((b) => !b.disabled))?.focus(); }
       },
       'cultura-op'() {
-        ui.culturaOp = alvo.dataset.nome; const seta = alvo.classList.contains('op-navegar') && alvo.querySelector('path')?.getAttribute('d');
+        ui.cultura = alvo.dataset.nome; const seta = alvo.classList.contains('op-navegar') && alvo.querySelector('path')?.getAttribute('d');
         redesenhar();
         if (seta) { const bs = [...conteudo.querySelectorAll('.cad-topo--cultura .op-navegar')]; (bs.find((b) => !b.disabled && b.querySelector('path')?.getAttribute('d') === seta) || bs.find((b) => !b.disabled))?.focus(); }
       },
       'alternar-ops'() { ui.opsRecolhida = !ui.opsRecolhida; redesenhar(); conteudo.querySelector('[data-acao="alternar-ops"]')?.focus(); },
       // Limpar filtros dos Ciclos: safra de hoje, todas as variedades e regiões, sem pesquisa
       'limpar-ciclos'() { ui.safraCiclo = null; ui.filtroCiclo = { variedade: 'todos', regiao: 'todos' }; caixaFiltro.busca = {}; caixaFiltro.filtroAberto = null; redesenhar(); },
+      'bib-adicionar': () => janelaBiblioteca(null),
+      'bib-editar': () => janelaBiblioteca(Number(alvo.dataset.i)),
+      // Excluir: confirmação; a lista é de cada cliente (parte da lista padrão da UniSystem)
+      'bib-excluir'() {
+        const praga = ui.guiaCultura === 'pragas'; const lista = bibDa(ui.cultura, ui.guiaCultura); const x = lista[Number(alvo.dataset.i)]; if (!x) return;
+        Modal.confirmar({ titulo: praga ? 'Excluir praga?' : 'Excluir doença?',
+          texto: `${praga ? 'A praga' : 'A doença'} <strong>${esc(x.nome)}</strong> será removida da lista de ${esc(ui.cultura)}.`,
+          botoes: [{ rotulo: 'Cancelar' }, { rotulo: 'Excluir', classe: 'perigo', acao: () => {
+            lista.splice(lista.indexOf(x), 1); redesenhar(); salvo(`${praga ? 'Praga' : 'Doença'} ${x.nome} excluída`); } }] });
+      },
       'guia-cultura'() { ui.guiaCultura = alvo.dataset.cguia; redesenhar(); conteudo.querySelector(`[data-acao="guia-cultura"][data-cguia="${ui.guiaCultura}"]`)?.focus(); },
       'alternar-culturas'() { ui.culturasRecolhida = !ui.culturasRecolhida; redesenhar(); conteudo.querySelector('[data-acao="alternar-culturas"]')?.focus(); },
     };
@@ -1970,12 +2091,12 @@ window.Telas.cadastros = (function () {
     }
     if (c === 'cal-filtro' && el.dataset.filtro === 'talhao') { aoMarcarTalhao(el); return; }
     if (c === 'cal-filtro' && (el.dataset.filtro === 'variedade' || el.dataset.filtro === 'regiao')) { aoMarcarCiclo(el); return; }
-    if (c === 'cultura-op') { ui.culturaOp = el.value; redesenhar(); return; }
+    if (c === 'cultura-op') { ui.cultura = el.value; redesenhar(); return; }
     if (c === 'safra-ciclo') { ui.safraCiclo = el.value; redesenhar(); conteudo.querySelector('#cad-f-safra')?.focus(); return; }
     // DAP padrão da operação: número inteiro (negativo = antes do plantio); vazio, sem DAP. Reordena o grupo pelo DAP
     // Tipo do grupo: Plantio = Sementes; Aplicação de insumos mantém Defensivos/Fertilidade quando já era um deles
     if (c === 'op-dap') {
-      const g = (modelo(ui.culturaOp) || [])[el.dataset.g]; const o = g && g.operacoes[el.dataset.o]; if (!o) return;
+      const g = (modelo(ui.cultura) || [])[el.dataset.g]; const o = g && g.operacoes[el.dataset.o]; if (!o) return;
       const v = el.value.trim(); const n = v === '' ? null : Number(v.replace(',', '.'));
       if (v !== '' && !Number.isFinite(n)) { el.value = o.dap ?? ''; Aviso.mostrar('Informe o DAP em dias (número inteiro).'); return; }
       o.dap = n === null ? undefined : Math.round(n);

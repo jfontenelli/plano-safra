@@ -36,8 +36,8 @@
     'planejado-executado': { titulo: 'Operações', menu: 'planejado-executado',
                         desenhar: (guia) => temPlanos() ? Telas.monitoramentoAplicacoes.desenhar(guia) : Telas.semPlanos('planejado-executado'),
                         aoMostrar: (conteudo, guia) => { if (temPlanos()) Telas.monitoramentoAplicacoes.aoMostrar(conteudo, guia); } },
-    // Cadastros: #/cadastros/<guia> (talhoes, safras, culturas, operacoes)
-    // cada guia é um item do grupo Cadastros no menu (cadastros-talhoes, -safras, -culturas, -operacoes)
+    // Cadastros: #/cadastros/<guia> (talhoes, safras, culturas; operacoes abre Culturas na guia Tarefas)
+    // cada guia é um item do grupo Cadastros no menu (cadastros-talhoes, -safras, -culturas)
     'cadastros':      { titulo: () => `${Telas.cadastros.titulo()} · Cadastros`, menu: () => `cadastros-${Telas.cadastros.guia()}`,
                         desenhar: (guia) => Telas.cadastros.desenhar(guia),
                         aoMostrar: (conteudo) => Telas.cadastros.aoMostrar(conteudo) }
